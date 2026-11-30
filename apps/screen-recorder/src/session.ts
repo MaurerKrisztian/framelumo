@@ -4,6 +4,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { requestPersistentStorage } from '@framelumo/media';
+import { areaPixels, type Rect } from './recorder/area';
 import { createCompositor, type BubbleLayout, type Compositor } from './recorder/compositor';
 import { getCamera, getMicrophone, getScreen, mediaErrorText, stopStream } from './recorder/devices';
 import { cleanupUnfinished, deleteRecording, listRecordings, openRecording, renameRecording, saveMeta, type RecordingMeta, type StoredRecording } from './recorder/library';
@@ -11,7 +12,7 @@ import { AudioMixer } from './recorder/mixer';
 import { Recorder, RecordingError } from './recorder/recorder';
 import { defaultName, outputSize, QUALITY_BOX, recordingBitrate, type RecorderSettings } from './recorder/settings';
 
-export type Phase = 'setup' | 'countdown' | 'recording' | 'saving' | 'review';
+export type Phase = 'setup' | 'select' | 'countdown' | 'recording' | 'saving' | 'review';
 
 export interface Review {
   meta: RecordingMeta;
@@ -25,6 +26,10 @@ interface State {
   micStream: MediaStream | null;
   /** What is being recorded, for the live preview. */
   liveStream: MediaStream | null;
+  /** The shared screen while the user selects the area to record. */
+  selectStream: MediaStream | null;
+  /** Frame size of the recording in progress (for the live preview's shape). */
+  liveSize: { width: number; height: number } | null;
   paused: boolean;
   /** The shared screen has sound (the user ticked "Share audio"). */
   capturingSystemAudio: boolean;
@@ -39,6 +44,8 @@ let state: State = {
   cameraStream: null,
   micStream: null,
   liveStream: null,
+  selectStream: null,
+  liveSize: null,
   paused: false,
   capturingSystemAudio: false,
   error: null,
@@ -152,34 +159,66 @@ function releaseActive() {
   active = null;
 }
 
+/** The shared screen waiting for the user to select an area. */
+let pending: { settings: RecorderSettings; display: MediaStream } | null = null;
+
 export async function startRecording(s: RecorderSettings): Promise<void> {
   if (state.phase !== 'setup') return;
   set({ error: null });
   void requestPersistentStorage();
   let display: MediaStream | null = null;
-  try {
-    // 1. Ask what to share (screen mode). Closing the dialog just returns to setup.
-    if (s.mode === 'screen') {
-      const box = QUALITY_BOX[s.quality];
-      try {
-        display = await getScreen({ audio: s.systemAudio, fps: s.fps, maxWidth: Math.max(box.width, box.height), maxHeight: Math.max(box.width, box.height) });
-      } catch (e) {
-        const msg = mediaErrorText(e, 'screen');
-        if (msg) set({ error: msg });
-        return;
-      }
-    } else if (!state.cameraStream && !(await enableCamera(s.cameraId))) {
+  // 1. Ask what to share (screen mode). Closing the dialog just returns to setup.
+  if (s.mode === 'screen') {
+    const box = QUALITY_BOX[s.quality];
+    try {
+      display = await getScreen({ audio: s.systemAudio, fps: s.fps, maxWidth: Math.max(box.width, box.height), maxHeight: Math.max(box.width, box.height) });
+    } catch (e) {
+      const msg = mediaErrorText(e, 'screen');
+      if (msg) set({ error: msg });
       return;
     }
+    // Recording part of it: show the shared screen so the user can select the area first.
+    if (s.area === 'select') {
+      pending = { settings: s, display };
+      display.getVideoTracks()[0]?.addEventListener('ended', cancelArea, { once: true });
+      set({ phase: 'select', selectStream: display });
+      return;
+    }
+  } else if (!state.cameraStream && !(await enableCamera(s.cameraId))) {
+    return;
+  }
+  await beginCapture(s, display, null);
+}
+
+/** Records the selected area (fractions of the shared frame), or everything when `crop` is null. */
+export async function confirmArea(crop: Rect | null): Promise<void> {
+  if (state.phase !== 'select' || !pending) return;
+  const { settings, display } = pending;
+  pending = null;
+  await beginCapture(settings, display, crop);
+}
+
+/** Stops sharing and goes back to the setup screen. */
+export function cancelArea() {
+  if (!pending) return;
+  stopStream(pending.display);
+  pending = null;
+  set({ phase: 'setup', selectStream: null });
+}
+
+async function beginCapture(s: RecorderSettings, captured: MediaStream | null, crop: Rect | null): Promise<void> {
+  let display = captured;
+  try {
     // The microphone is opened after the screen picker (which needs the click's user activation).
     if (s.mic && !state.micStream && !(await enableMic(s.micId, s.noiseSuppression))) {
       stopStream(display);
+      set({ phase: 'setup', selectStream: null });
       return;
     }
 
     // 2. Countdown, so the first seconds aren't spent switching windows.
     if (s.countdown) {
-      set({ phase: 'countdown' });
+      set({ phase: 'countdown', selectStream: null });
       const ok = await wait(3);
       if (!ok || (display && !display.getVideoTracks()[0]?.readyState?.startsWith('live'))) {
         stopStream(display);
@@ -193,12 +232,15 @@ export async function startRecording(s: RecorderSettings): Promise<void> {
     const source = s.mode === 'screen' ? display!.getVideoTracks()[0] : camTrack;
     if (!source) throw new RecordingError('Nothing to record: no screen or camera was selected.');
     const settings = source.getSettings();
-    const size = outputSize(settings.width ?? 1920, settings.height ?? 1080, s.quality);
+    const frame = { width: settings.width ?? 1920, height: settings.height ?? 1080 };
+    const area = crop ? areaPixels(crop, frame) : frame;
+    const size = outputSize(area.width, area.height, s.quality);
     const fps = s.mode === 'camera' ? Math.min(s.fps, Math.round(settings.frameRate ?? 30) || 30) : s.fps;
+    const bubble = s.mode === 'screen' && s.camera && camTrack ? camTrack : null;
     let compositor: Compositor | null = null;
     let video: MediaStreamTrack = source;
-    if (s.mode === 'screen' && s.camera && camTrack) {
-      compositor = createCompositor(source, camTrack, { ...size, fps, layout: layoutFrom(s) });
+    if (s.mode === 'screen' && (bubble || crop)) {
+      compositor = createCompositor(source, bubble, { ...size, fps, layout: layoutFrom(s), crop });
       video = compositor.track;
     }
     const audioTracks = [...(s.mic ? (state.micStream?.getAudioTracks() ?? []) : []), ...(display?.getAudioTracks() ?? [])];
@@ -223,13 +265,15 @@ export async function startRecording(s: RecorderSettings): Promise<void> {
       phase: 'recording',
       paused: false,
       countdown: 0,
+      selectStream: null,
       liveStream: new MediaStream([video]),
+      liveSize: size,
       capturingSystemAudio: !!active.display?.getAudioTracks().length,
     });
   } catch (e) {
     stopStream(display);
     releaseActive();
-    set({ phase: 'setup', countdown: 0, error: e instanceof RecordingError ? e.message : `Couldn't start recording: ${(e as Error)?.message ?? e}` });
+    set({ phase: 'setup', countdown: 0, selectStream: null, error: e instanceof RecordingError ? e.message : `Couldn't start recording: ${(e as Error)?.message ?? e}` });
   }
 }
 

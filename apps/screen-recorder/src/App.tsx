@@ -3,6 +3,7 @@ import { Infinity as InfinityIcon, Lock, MonitorPlay, Pause, Zap } from 'lucide-
 import { AppShell, Notice, Spinner, Toaster, useBeforeUnload, usePersistentState } from '@framelumo/ui';
 import { Setup } from './components/Setup';
 import { Countdown, Recording } from './components/Recording';
+import { AreaSelector } from './components/AreaSelector';
 import { Review } from './components/Review';
 import { Library } from './components/Library';
 import { canEncode } from './recorder/devices';
@@ -12,7 +13,7 @@ import { cancelCountdown, clearError, initLibrary, useSession } from './session'
 const ACCENT: [string, string] = ['#f43f5e', '#a78bfa'];
 
 export function App() {
-  const { phase, countdown, error, review } = useSession();
+  const { phase, countdown, error, review, selectStream } = useSession();
   const [stored, setStored] = usePersistentState<RecorderSettings>('framelumo.recorder.settings', DEFAULT_SETTINGS);
   const settings = useMemo(() => sanitizeSettings(stored), [stored]);
 
@@ -20,6 +21,7 @@ export function App() {
   // The shared window usually gets the focus, so show the countdown in the tab title too.
   useEffect(() => {
     if (phase === 'countdown') document.title = `Recording in ${countdown}…`;
+    else if (phase === 'select') document.title = 'Select the area to record · Screen Recorder';
     else if (phase === 'setup' || phase === 'review') document.title = 'Screen Recorder · Framelumo';
   }, [phase, countdown]);
   useBeforeUnload(phase === 'recording' || phase === 'countdown' || phase === 'saving', 'A recording is in progress.');
@@ -84,6 +86,7 @@ export function App() {
         </>
       )}
 
+      {phase === 'select' && selectStream && <AreaSelector stream={selectStream} settings={settings} onSettings={setStored} />}
       {phase === 'countdown' && <Countdown value={countdown} onCancel={cancelCountdown} />}
       {phase === 'recording' && <Recording settings={settings} onSettings={setStored} />}
       {phase === 'saving' && (

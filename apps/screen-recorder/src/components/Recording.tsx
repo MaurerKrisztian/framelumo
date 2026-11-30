@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Pause, PictureInPicture2, Play, Square, Trash2 } from 'lucide-react';
 import { Button, useTicker } from '@framelumo/ui';
@@ -40,7 +40,7 @@ function copyStyles(target: Window) {
 }
 
 export function Recording({ settings, onSettings }: { settings: RecorderSettings; onSettings: (s: RecorderSettings) => void }) {
-  const { liveStream, paused, capturingSystemAudio, phase } = useSession();
+  const { liveStream, liveSize, paused, capturingSystemAudio, phase } = useSession();
   const video = useRef<HTMLVideoElement>(null);
   const [pip, setPip] = useState<Window | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -89,7 +89,7 @@ export function Recording({ settings, onSettings }: { settings: RecorderSettings
 
   return (
     <div className="sr-recording">
-      <div className="sr-live">
+      <div className="sr-live" style={{ '--ar': liveSize ? liveSize.width / liveSize.height : 16 / 9 } as CSSProperties}>
         <video ref={video} autoPlay muted playsInline />
         {paused && <div className="sr-paused">Paused</div>}
       </div>

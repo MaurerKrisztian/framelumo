@@ -1,4 +1,5 @@
 /** Recorder settings (saved in localStorage) and pure helpers for sizes, bitrates and the camera bubble. */
+import { ASPECTS, isRect, type AspectPreset, type Rect } from './area';
 
 export type Mode = 'screen' | 'camera';
 export type Quality = '720p' | '1080p' | '1440p' | 'max';
@@ -22,6 +23,11 @@ export interface RecorderSettings {
   fps: 30 | 60;
   format: 'mp4' | 'webm';
   countdown: boolean;
+  /** Record everything that is shared, or only a selected part of it. */
+  area: 'full' | 'select';
+  /** The last selected part (fractions of the shared frame), offered again next time. */
+  areaRect: Rect | null;
+  areaAspect: AspectPreset;
 }
 
 export const DEFAULT_SETTINGS: RecorderSettings = {
@@ -39,6 +45,9 @@ export const DEFAULT_SETTINGS: RecorderSettings = {
   fps: 30,
   format: 'mp4',
   countdown: true,
+  area: 'full',
+  areaRect: null,
+  areaAspect: 'free',
 };
 
 /** Largest frame each quality setting records (bigger screens are scaled down). */
@@ -99,5 +108,8 @@ export function sanitizeSettings(s: RecorderSettings): RecorderSettings {
   if (out.fps !== 30 && out.fps !== 60) out.fps = 30;
   if (out.format !== 'mp4' && out.format !== 'webm') out.format = 'mp4';
   if (out.mode !== 'screen' && out.mode !== 'camera') out.mode = 'screen';
+  if (out.area !== 'full' && out.area !== 'select') out.area = 'full';
+  if (!isRect(out.areaRect)) out.areaRect = null;
+  if (!(out.areaAspect in ASPECTS)) out.areaAspect = 'free';
   return out;
 }

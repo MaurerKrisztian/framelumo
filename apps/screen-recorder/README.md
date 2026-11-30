@@ -7,6 +7,9 @@ on your device. No sign-up, no time limit, no watermark, nothing uploaded.
 
 - **Sources**: screen, window or tab (the browser's own picker), or camera only. Optional **camera bubble**
   (circle or rounded, three sizes, any corner, movable while recording).
+- **Record an area**: after choosing what to share, draw a box on a live preview (free, 16:9, 9:16, 1:1 or
+  4:3) to record only that part. It is cropped while recording, scales with a resized window, and is
+  remembered for next time (`src/recorder/area.ts`, `src/components/AreaSelector.tsx`).
 - **Sound**: microphone (with noise suppression and a level meter) and computer/tab sound (Chrome and Edge),
   mixed into one track.
 - **Recording**: 3-second countdown, pause and resume, timer and file size, **floating controls** that stay on

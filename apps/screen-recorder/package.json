@@ -9,7 +9,7 @@
     "title": "Screen Recorder",
     "order": 50,
     "icon": "favicon.svg",
-    "description": "Record your screen, a window or a tab with your camera and microphone. Saves straight to MP4 on your device, with no time limit and no watermark.",
+    "description": "Record your screen, a window, a tab or just a selected area, with your camera and microphone. Saves straight to MP4 on your device, with no time limit and no watermark.",
     "preview": "preview.svg",
     "accent": [
       "#f43f5e",
@@ -17,9 +17,9 @@
     ],
     "tags": [
       "MP4",
+      "Record an area",
       "Camera bubble",
       "Mic + system audio",
-      "Pause & resume",
       "No time limit"
     ]
   },

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, CameraOff, Circle, Mic, MicOff, Monitor, Square, Timer, Volume2, Webcam } from 'lucide-react';
+import { Camera, CameraOff, Circle, Crop, Mic, MicOff, Monitor, Square, Timer, Volume2, Webcam } from 'lucide-react';
 import { Button, Choices, Field, Meter, Notice, Segmented, Select, Switch } from '@framelumo/ui';
 import { canCaptureScreen, canShareSystemAudio, listDevices, permissionState, type Device } from '../recorder/devices';
 import { watchLevel } from '../recorder/mixer';
+import { DEFAULT_AREA } from '../recorder/area';
 import { bubbleRect, QUALITY_BOX, type BubbleSize, type Corner, type Quality, type RecorderSettings } from '../recorder/settings';
 import { disableCamera, disableMic, enableCamera, enableMic, startRecording, useSession } from '../session';
 
@@ -51,7 +52,11 @@ export function Setup({ settings, onChange }: { settings: RecorderSettings; onCh
             Start recording
           </Button>
           <p className="fl-hint">
-            {mode === 'screen' ? 'Next, your browser asks which screen, window or tab to share.' : 'Records your camera and microphone.'}
+            {mode === 'camera'
+              ? 'Records your camera and microphone.'
+              : settings.area === 'select'
+                ? 'Next, your browser asks which screen, window or tab to share, then you select the part to record.'
+                : 'Next, your browser asks which screen, window or tab to share.'}
             {settings.countdown ? ' Recording starts after a 3-second countdown.' : ''}
           </p>
         </div>
@@ -75,6 +80,21 @@ export function Setup({ settings, onChange }: { settings: RecorderSettings; onCh
             ]}
           />
         </Field>
+        {mode === 'screen' && (
+          <div className="sr-area-field">
+            <Field label="Area" hint={settings.area === 'select' ? 'After you choose a screen or window, you draw a box around the part to record.' : undefined}>
+              <Segmented<'full' | 'select'>
+                label="Area to record"
+                options={[
+                  { value: 'full', label: 'Everything shared' },
+                  { value: 'select', label: 'Select an area' },
+                ]}
+                value={settings.area}
+                onChange={(a) => set('area', a)}
+              />
+            </Field>
+          </div>
+        )}
 
         <div className="sr-sources">
           {mode === 'screen' && (
@@ -192,7 +212,12 @@ function Stage({ settings, cameraStream, onCorner, onEnableCamera }: { settings:
   const W = 1600;
   const H = 900;
   const screen = settings.mode === 'screen';
-  const r = bubbleRect(W, H, settings.bubbleSize, settings.bubbleCorner);
+  // With a selected area, the recording is that area, so the bubble sits in its corner.
+  const area = screen && settings.area === 'select' ? (settings.areaRect ?? DEFAULT_AREA) : null;
+  const ax = area ? area.x * W : 0;
+  const ay = area ? area.y * H : 0;
+  const b = bubbleRect(area ? area.w * W : W, area ? area.h * H : H, settings.bubbleSize, settings.bubbleCorner);
+  const r = { x: ax + b.x, y: ay + b.y, size: b.size };
   const pct = (v: number, of: number) => `${(v / of) * 100}%`;
   const showCam = !screen || settings.camera;
   return (
@@ -202,6 +227,13 @@ function Stage({ settings, cameraStream, onCorner, onEnableCamera }: { settings:
           <Monitor />
           <span>Your screen, window or tab</span>
         </div>
+      )}
+      {area && (
+        <div
+          className="sr-stage-area"
+          style={{ left: `${area.x * 100}%`, top: `${area.y * 100}%`, width: `${area.w * 100}%`, height: `${area.h * 100}%` }}
+          aria-hidden="true"
+        />
       )}
       {showCam && (
         <div
@@ -226,7 +258,7 @@ function Stage({ settings, cameraStream, onCorner, onEnableCamera }: { settings:
         </div>
       )}
       <div className="sr-stage-badges">
-        {screen && <span className="fl-badge"><Monitor /> Screen</span>}
+        {screen && <span className="fl-badge">{area ? <Crop /> : <Monitor />} {area ? 'Selected area' : 'Screen'}</span>}
         {showCam && <span className="fl-badge">{cameraStream ? <Camera /> : <CameraOff />} Camera</span>}
         {settings.mic && <span className="fl-badge"><Mic /> Mic</span>}
         {!settings.mic && <span className="fl-badge"><MicOff /> No mic</span>}

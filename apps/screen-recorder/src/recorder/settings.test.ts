@@ -38,5 +38,10 @@ describe('misc', () => {
   it('names recordings by date and repairs settings', () => {
     expect(defaultName(new Date(2026, 10, 30, 9, 5, 7))).toBe('Screen recording 2026-11-30 at 09.05.07');
     expect(sanitizeSettings({ ...DEFAULT_SETTINGS, fps: 25 as 30, quality: '8k' as '720p' })).toMatchObject({ fps: 30, quality: '1080p' });
+    expect(sanitizeSettings({ ...DEFAULT_SETTINGS, area: 'x' as 'full', areaRect: { x: 0.9, y: 0, w: 0.5, h: 1 }, areaAspect: '2:1' as 'free' })).toMatchObject({
+      area: 'full',
+      areaRect: null,
+      areaAspect: 'free',
+    });
   });
 });

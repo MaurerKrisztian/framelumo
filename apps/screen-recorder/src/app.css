@@ -306,10 +306,13 @@
 
 .sr-live {
   position: relative;
+  /* The shape of the recording (a selected area can be any shape), as large as fits. */
+  width: min(100%, calc(62vh * var(--ar, 1.7778)));
+  aspect-ratio: var(--ar, 1.7778);
+  margin: 0 auto;
   border-radius: 14px;
   overflow: hidden;
   background: #000;
-  aspect-ratio: 16 / 9;
   border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
@@ -619,4 +622,135 @@
 .sr-cam-enable svg {
   width: 26px;
   height: 26px;
+}
+
+/* ---------- area selection ---------- */
+
+.sr-area-field {
+  margin-top: 14px;
+}
+
+.sr-stage-area {
+  position: absolute;
+  border: 2px dashed color-mix(in srgb, var(--accent) 80%, white);
+  border-radius: 4px;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.sr-area {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sr-area-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sr-area-head h2 {
+  font-size: 20px;
+}
+
+.sr-area-head .fl-seg {
+  width: 330px;
+  max-width: 100%;
+}
+
+.sr-area-stage {
+  position: relative;
+  /* Exactly the shape of the shared picture, as large as fits (pointer maths relies on this). */
+  width: min(100%, calc(68vh * var(--ar, 1.7778)));
+  aspect-ratio: var(--ar, 1.7778);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #000;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.sr-area-stage video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.sr-area-sel {
+  position: absolute;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.58);
+  outline: 2px solid var(--accent);
+  cursor: move;
+}
+
+.sr-area-sel:focus-visible {
+  outline: 3px solid #fff;
+}
+
+.sr-area-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, transparent calc(33.33% - 0.5px), rgba(255, 255, 255, 0.28) calc(33.33% - 0.5px), rgba(255, 255, 255, 0.28) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(255, 255, 255, 0.28) calc(66.66% - 0.5px), rgba(255, 255, 255, 0.28) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(33.33% - 0.5px), rgba(255, 255, 255, 0.28) calc(33.33% - 0.5px), rgba(255, 255, 255, 0.28) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(255, 255, 255, 0.28) calc(66.66% - 0.5px), rgba(255, 255, 255, 0.28) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px));
+}
+
+.sr-area-h {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 3px;
+  background: #fff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.sr-area-h-nw { left: 0; top: 0; cursor: nwse-resize; }
+.sr-area-h-n { left: 50%; top: 0; cursor: ns-resize; }
+.sr-area-h-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.sr-area-h-e { left: 100%; top: 50%; cursor: ew-resize; }
+.sr-area-h-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.sr-area-h-s { left: 50%; top: 100%; cursor: ns-resize; }
+.sr-area-h-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.sr-area-h-w { left: 0; top: 50%; cursor: ew-resize; }
+
+/* Bigger touch targets on phones and tablets. */
+@media (pointer: coarse) {
+  .sr-area-h {
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+  }
+}
+
+.sr-area-size {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sr-area-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }

@@ -9,7 +9,7 @@ A monorepo of client-side web tools, built into **one static website** and deplo
 | `/music-visualizer/`     | `apps/music-visualizer`   | Beat-synced music visualizer (Canvasbeats)                           |
 | `/video-compressor/`     | `apps/video-compressor`   | Compress to a size limit (Discord 20 MB…), convert, GIF, extract audio |
 | `/subtitle-generator/`   | `apps/subtitle-generator` | Whisper speech-to-text on the device; edit, SRT/VTT, burn-in, MKV    |
-| `/screen-recorder/`      | `apps/screen-recorder`    | Screen/window/tab + camera bubble + mic/system audio → MP4           |
+| `/screen-recorder/`      | `apps/screen-recorder`    | Screen/window/tab or a selected area + camera bubble + mic/system audio → MP4 |
 
 Until a custom domain is set the site lives at `https://maurerkrisztian.github.io/framelumo/`.
 
