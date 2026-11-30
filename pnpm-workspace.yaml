@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Dependency install scripts. Only esbuild (used by Vite 5 in music-visualizer) needs one; the others
+# build Node-native extras of @huggingface/transformers that the browser app never uses.
+allowBuilds:
+  esbuild: true
+  onnxruntime-node: false
+  protobufjs: false

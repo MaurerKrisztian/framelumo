@@ -1,0 +1,16 @@
+node_modules
+dist
+.turbo
+.vite
+*.tsbuildinfo
+*.log
+*.local
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# generated test media (apps/quick-cut: pnpm --filter @framelumo/quick-cut fixtures)
+test-fixtures
+# full downloads for apps/music-visualizer/scripts/fetch-cc-samples.py
+apps/music-visualizer/dev/cc-cache

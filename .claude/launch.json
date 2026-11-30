@@ -1,0 +1,10 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "site-preview", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "preview"], "port": 4170 },
+    { "name": "site-preview-gh-pages", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "preview", "--base", "/framelumo/", "--port", "4171"], "port": 4171 },
+    { "name": "home-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:home", "--", "--strictPort"], "port": 5170 },
+    { "name": "quick-cut-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:quick-cut", "--", "--strictPort"], "port": 5173 },
+    { "name": "music-visualizer-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:music-visualizer", "--", "--strictPort"], "port": 5174 }
+  ]
+}

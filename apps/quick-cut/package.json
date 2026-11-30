@@ -1,0 +1,56 @@
+{
+  "name": "@framelumo/quick-cut",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Fast, private, fully client-side video & audio editor that runs in the browser (WebCodecs + WebGL2).",
+  "type": "module",
+  "framelumo": {
+    "slug": "quick-cut",
+    "title": "QuickCut",
+    "order": 10,
+    "icon": "favicon.svg",
+    "description": "Cut, trim and merge video & audio, add text, filters and transitions, then export MP4, WebM, GIF, MP3 or WAV."
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "fixtures": "node scripts/make-fixtures.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource/anton": "5.3.0",
+    "@fontsource/bebas-neue": "5.3.0",
+    "@fontsource/caveat": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/lobster": "5.3.0",
+    "@fontsource/montserrat": "5.3.0",
+    "@fontsource/oswald": "5.3.0",
+    "@fontsource/pacifico": "5.3.0",
+    "@fontsource/permanent-marker": "5.3.0",
+    "@fontsource/playfair-display": "5.3.0",
+    "@fontsource/poppins": "5.3.0",
+    "@huggingface/transformers": "4.3.2",
+    "@mediabunny/aac-encoder": "1.66.0",
+    "@mediabunny/mp3-encoder": "1.66.0",
+    "gifenc": "1.0.3",
+    "immer": "11.2.10",
+    "lucide-react": "1.73.0",
+    "mediabunny": "1.66.0",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

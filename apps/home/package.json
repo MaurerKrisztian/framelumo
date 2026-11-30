@@ -1,0 +1,19 @@
+{
+  "name": "@framelumo/home",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Landing page served at the site root; lists every tool in apps/.",
+  "framelumo": {
+    "root": true,
+    "title": "Home"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "8.3.8"
+  }
+}

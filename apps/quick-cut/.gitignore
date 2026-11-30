@@ -1,0 +1,6 @@
+node_modules
+dist
+test-fixtures
+*.log
+.DS_Store
+.vite

@@ -1,0 +1,24 @@
+{
+  "name": "framelumo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:home": "pnpm --filter @framelumo/home dev",
+    "dev:quick-cut": "pnpm --filter @framelumo/quick-cut dev",
+    "dev:music-visualizer": "pnpm --filter @framelumo/music-visualizer dev",
+    "build": "turbo run build && node scripts/assemble-site.mjs",
+    "assemble": "node scripts/assemble-site.mjs",
+    "preview": "node scripts/preview.mjs",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint"
+  },
+  "devDependencies": {
+    "turbo": "2.11.13"
+  }
+}
