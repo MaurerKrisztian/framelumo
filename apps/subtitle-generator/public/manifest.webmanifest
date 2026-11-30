@@ -1,0 +1,11 @@
+{
+  "name": "Subtitle Generator — Framelumo",
+  "short_name": "Subtitles",
+  "description": "Automatic subtitles with AI that runs on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0b10",
+  "theme_color": "#0a0b10",
+  "icons": [{ "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

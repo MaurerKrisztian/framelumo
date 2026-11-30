@@ -1,6 +1,6 @@
 import { Captions, Download, Loader2, Lock, Paintbrush, Trash2, Wand2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DEFAULT_CAPTION_OPTIONS, toSRT, toVTT } from '../../captions/captions';
+import { DEFAULT_CAPTION_OPTIONS, toSRT, toVTT } from '@framelumo/whisper';
 import {
   applyCaptions,
   CAPTION_STYLES,

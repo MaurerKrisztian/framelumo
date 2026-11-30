@@ -1,0 +1,49 @@
+{
+  "name": "@framelumo/screen-recorder",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Record the screen, a window or a tab with camera and microphone straight to MP4, in the browser.",
+  "type": "module",
+  "framelumo": {
+    "slug": "screen-recorder",
+    "title": "Screen Recorder",
+    "order": 50,
+    "icon": "favicon.svg",
+    "description": "Record your screen, a window or a tab with your camera and microphone. Saves straight to MP4 on your device, with no time limit and no watermark.",
+    "preview": "preview.svg",
+    "accent": [
+      "#f43f5e",
+      "#a78bfa"
+    ],
+    "tags": [
+      "MP4",
+      "Camera bubble",
+      "Mic + system audio",
+      "Pause & resume",
+      "No time limit"
+    ]
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "lucide-react": "1.73.0",
+    "mediabunny": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

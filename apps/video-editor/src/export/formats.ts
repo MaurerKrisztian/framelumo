@@ -1,6 +1,6 @@
+import { ensureAudioEncoder } from '@framelumo/media';
 import {
   type AudioCodec,
-  canEncodeAudio,
   getEncodableVideoCodecs,
   MkvOutputFormat,
   MovOutputFormat,
@@ -138,29 +138,8 @@ export const AUDIO_CODEC_LABEL: Record<string, string> = {
   'pcm-s16': 'PCM 16-bit',
 };
 
-let aacRegistered = false;
-let mp3Registered = false;
-
 /** Makes sure an encoder exists for the codec, loading a WASM polyfill if the browser lacks one. */
-export async function ensureAudioEncoder(codec: AudioCodec): Promise<boolean> {
-  if (codec.startsWith('pcm')) return true;
-  if (await canEncodeAudio(codec).catch(() => false)) return true;
-  try {
-    if (codec === 'aac' && !aacRegistered) {
-      const { registerAacEncoder } = await import('@mediabunny/aac-encoder');
-      registerAacEncoder();
-      aacRegistered = true;
-    } else if (codec === 'mp3' && !mp3Registered) {
-      const { registerMp3Encoder } = await import('@mediabunny/mp3-encoder');
-      registerMp3Encoder();
-      mp3Registered = true;
-    }
-  } catch (e) {
-    console.warn('Encoder polyfill failed to load', e);
-    return false;
-  }
-  return canEncodeAudio(codec).catch(() => false);
-}
+export { ensureAudioEncoder };
 
 /** First audio codec of the format that can be encoded (with polyfills). */
 export async function pickAudioCodec(format: FormatInfo, preferred?: AudioCodec | null): Promise<AudioCodec | null> {

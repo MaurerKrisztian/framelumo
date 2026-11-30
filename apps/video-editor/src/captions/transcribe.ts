@@ -5,58 +5,25 @@
 import { createClip, DEFAULT_TEXT_STYLE } from '../core/defaults';
 import { addTrack, clipEnd, round, trackClips } from '../core/timeline';
 import type { Clip, ID, Project, TextStyle, TimeRange } from '../core/types';
+import {
+  groupWords,
+  SAMPLE_RATE as SR,
+  transcribeAudio,
+  WhisperClient,
+  wrapLines,
+  type Caption,
+  type CaptionOptions,
+  type ModelSize,
+  type WhisperDevice,
+} from '@framelumo/whisper';
 import { AudioMixer } from '../export/audio-mix';
 import { getProject, useEditor } from '../state/store';
-import { groupWords, rms, splitWindows, wrapLines, type Caption, type CaptionOptions, type Word } from './captions';
-import type { WhisperDevice, WhisperRequest, WhisperResponse } from './whisper.worker';
+
+// Speech recognition itself (Whisper worker, models, languages, caption grouping) lives in the
+// shared @framelumo/whisper package; this module connects it to the timeline.
+export { LANGUAGES, MODELS, type ModelSize } from '@framelumo/whisper';
 
 export const SUBTITLE_TRACK = 'Subtitles';
-const SR = 16000; // Whisper's input sample rate
-const SILENCE_RMS = 0.004;
-
-export type ModelSize = 'tiny' | 'base' | 'small';
-
-export const MODELS: Record<ModelSize, { id: string; label: string; mb: number; hint: string }> = {
-  tiny: { id: 'onnx-community/whisper-tiny_timestamped', label: 'Fast', mb: 41, hint: 'Quick, good for clear English' },
-  base: { id: 'onnx-community/whisper-base_timestamped', label: 'Balanced', mb: 77, hint: 'Better accuracy, still fast' },
-  small: { id: 'onnx-community/whisper-small_timestamped', label: 'Accurate', mb: 249, hint: 'Best for other languages; slow without a GPU' },
-};
-
-export const LANGUAGES: { code: string | null; name: string }[] = [
-  { code: null, name: 'Auto-detect' },
-  { code: 'en', name: 'English' },
-  { code: 'hu', name: 'Hungarian' },
-  { code: 'de', name: 'German' },
-  { code: 'fr', name: 'French' },
-  { code: 'es', name: 'Spanish' },
-  { code: 'it', name: 'Italian' },
-  { code: 'pt', name: 'Portuguese' },
-  { code: 'nl', name: 'Dutch' },
-  { code: 'pl', name: 'Polish' },
-  { code: 'cs', name: 'Czech' },
-  { code: 'sk', name: 'Slovak' },
-  { code: 'ro', name: 'Romanian' },
-  { code: 'uk', name: 'Ukrainian' },
-  { code: 'ru', name: 'Russian' },
-  { code: 'tr', name: 'Turkish' },
-  { code: 'el', name: 'Greek' },
-  { code: 'sv', name: 'Swedish' },
-  { code: 'da', name: 'Danish' },
-  { code: 'no', name: 'Norwegian' },
-  { code: 'fi', name: 'Finnish' },
-  { code: 'hr', name: 'Croatian' },
-  { code: 'sr', name: 'Serbian' },
-  { code: 'bg', name: 'Bulgarian' },
-  { code: 'ja', name: 'Japanese' },
-  { code: 'zh', name: 'Chinese' },
-  { code: 'ko', name: 'Korean' },
-  { code: 'ar', name: 'Arabic' },
-  { code: 'he', name: 'Hebrew' },
-  { code: 'hi', name: 'Hindi' },
-  { code: 'id', name: 'Indonesian' },
-  { code: 'vi', name: 'Vietnamese' },
-  { code: 'th', name: 'Thai' },
-];
 
 export type CaptionStyleId = 'classic' | 'bold' | 'clean';
 
@@ -88,81 +55,6 @@ export function captionLayout(id: CaptionStyleId, p: Project): { style: TextStyl
     maxWords: portrait ? 5 : square ? 6 : 8,
     y: portrait ? 0.72 : 0.87,
   };
-}
-
-// ---------------------------------------------------------------------------
-// Worker client
-// ---------------------------------------------------------------------------
-
-class WhisperClient {
-  private worker: Worker | null = null;
-  private pending = new Map<number, { resolve: (w: Word[]) => void; reject: (e: Error) => void }>();
-  private loadWaiter: { resolve: (d: WhisperDevice) => void; reject: (e: Error) => void } | null = null;
-  private onDownload: ((loaded: number, total: number) => void) | null = null;
-  private nextId = 1;
-  device: WhisperDevice | null = null;
-
-  private ensure(): Worker {
-    if (this.worker) return this.worker;
-    const w = new Worker(new URL('./whisper.worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (e: MessageEvent<WhisperResponse>) => {
-      const m = e.data;
-      if (m.type === 'download') this.onDownload?.(m.loaded, m.total);
-      else if (m.type === 'ready') {
-        this.device = m.device;
-        this.loadWaiter?.resolve(m.device);
-        this.loadWaiter = null;
-      } else if (m.type === 'result') {
-        this.pending.get(m.id)?.resolve(m.words);
-        this.pending.delete(m.id);
-      } else if (m.type === 'error') {
-        const err = new Error(m.message);
-        if (m.id !== undefined) {
-          this.pending.get(m.id)?.reject(err);
-          this.pending.delete(m.id);
-        } else {
-          this.loadWaiter?.reject(err);
-          this.loadWaiter = null;
-        }
-      }
-    };
-    w.onerror = (e) => this.failAll(new Error(e.message || 'Speech recognition worker crashed'));
-    this.worker = w;
-    return w;
-  }
-
-  private failAll(err: Error) {
-    this.loadWaiter?.reject(err);
-    this.loadWaiter = null;
-    for (const p of this.pending.values()) p.reject(err);
-    this.pending.clear();
-  }
-
-  load(model: string, preferGpu: boolean, onDownload: (loaded: number, total: number) => void): Promise<WhisperDevice> {
-    const w = this.ensure();
-    this.onDownload = onDownload;
-    return new Promise((resolve, reject) => {
-      this.loadWaiter = { resolve, reject };
-      w.postMessage({ type: 'load', model, preferGpu } satisfies WhisperRequest);
-    });
-  }
-
-  transcribe(audio: Float32Array, language: string | null, task: 'transcribe' | 'translate'): Promise<Word[]> {
-    const w = this.ensure();
-    const id = this.nextId++;
-    return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      w.postMessage({ type: 'transcribe', id, audio, language, task } satisfies WhisperRequest, [audio.buffer]);
-    });
-  }
-
-  /** Stops any running work immediately (the model reloads from the browser cache next time). */
-  terminate() {
-    this.worker?.terminate();
-    this.worker = null;
-    this.device = null;
-    this.failAll(new DOMException('Canceled', 'AbortError'));
-  }
 }
 
 const whisper = new WhisperClient();
@@ -232,40 +124,30 @@ async function extractAudio(p: Project, range: TimeRange, onProgress: (f: number
 
 export async function transcribe(opts: TranscribeOptions, onProgress: (p: TranscribeProgress) => void, signal: AbortSignal): Promise<TranscribeResult> {
   const started = performance.now();
-  const onAbort = () => whisper.terminate();
-  signal.addEventListener('abort', onAbort, { once: true });
-  try {
-    const { project, range } = sourceProject(getProject(), opts.scope, useEditor.getState().selection);
-    if (range.end - range.start < 0.2) throw new Error('The timeline is empty.');
+  const { project, range } = sourceProject(getProject(), opts.scope, useEditor.getState().selection);
+  if (range.end - range.start < 0.2) throw new Error('The timeline is empty.');
 
-    onProgress({ stage: 'Preparing audio', progress: 0 });
-    const audio = await extractAudio(project, range, (f) => onProgress({ stage: 'Preparing audio', progress: f }), signal);
+  onProgress({ stage: 'Preparing audio', progress: 0 });
+  const audio = await extractAudio(project, range, (f) => onProgress({ stage: 'Preparing audio', progress: f }), signal);
 
-    onProgress({ stage: 'Loading speech model', progress: 0 });
-    const model = MODELS[opts.model];
-    const device = await whisper.load(model.id, opts.preferGpu, (loaded, total) =>
-      onProgress({ stage: `Downloading speech model (${Math.round(total / 1e6)} MB, once)`, progress: total ? loaded / total : 0 }),
-    );
-
-    const windows = splitWindows(audio, SR, 28, 8);
-    const words: Word[] = [];
-    for (let i = 0; i < windows.length; i++) {
-      if (signal.aborted) throw new DOMException('Canceled', 'AbortError');
-      onProgress({ stage: `Transcribing (${i + 1}/${windows.length})`, progress: i / windows.length });
-      const w = windows[i];
-      if (rms(audio, w.start, w.end) < SILENCE_RMS) continue; // silence: nothing to say, avoids hallucinations
-      const chunk = audio.slice(w.start, w.end);
-      const offset = range.start + w.start / SR;
-      const found = await whisper.transcribe(chunk, opts.language, opts.task);
-      for (const x of found) words.push({ text: x.text, start: x.start + offset, end: x.end + offset });
-    }
-    onProgress({ stage: 'Building subtitles', progress: 1 });
-    const captions = groupWords(words, opts.captions).filter((c) => c.start < range.end);
-    for (const c of captions) c.end = Math.min(c.end, range.end);
-    return { captions, range, device: whisper.device ?? device, seconds: (performance.now() - started) / 1000 };
-  } finally {
-    signal.removeEventListener('abort', onAbort);
-  }
+  const { words, device } = await transcribeAudio(
+    audio,
+    { language: opts.language, task: opts.task, model: opts.model, preferGpu: opts.preferGpu },
+    {
+      client: whisper,
+      offset: range.start,
+      signal,
+      onProgress: (p) => {
+        if (p.stage === 'loading') onProgress({ stage: 'Loading speech model', progress: 0 });
+        else if (p.stage === 'downloading') onProgress({ stage: `Downloading speech model (${Math.round(p.total / 1e6)} MB, once)`, progress: p.total ? p.loaded / p.total : 0 });
+        else onProgress({ stage: `Transcribing (${p.window + 1}/${p.windows})`, progress: p.window / p.windows });
+      },
+    },
+  );
+  onProgress({ stage: 'Building subtitles', progress: 1 });
+  const captions = groupWords(words, opts.captions).filter((c) => c.start < range.end);
+  for (const c of captions) c.end = Math.min(c.end, range.end);
+  return { captions, range, device, seconds: (performance.now() - started) / 1000 };
 }
 
 // ---------------------------------------------------------------------------

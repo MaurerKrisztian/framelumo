@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cleanText, DEFAULT_CAPTION_OPTIONS, groupWords, segmentsToWords, splitWindows, toSRT, toVTT, wrapLines, type Word } from './captions';
+import { cleanText, DEFAULT_CAPTION_OPTIONS, groupWords, segmentsToWords, splitWindows, wrapLines, type Word } from './captions';
+import { toSRT, toVTT } from './subtitles';
 
 const words = (spec: [string, number, number][]): Word[] => spec.map(([text, start, end]) => ({ text, start, end }));
 
@@ -71,6 +72,13 @@ describe('groupWords', () => {
       ]),
     );
     expect(caps.map((c) => c.text)).toEqual(['See you in the next video!']);
+  });
+
+  it('lets the last word of a sentence stay with its caption', () => {
+    const spec: [string, number, number][] = ['Today', 'we', 'are', 'testing', 'automatic', 'captions', 'on', 'a', 'short', 'video.', 'The', 'speech'].map((w, i) => [` ${w}`, i * 0.3, i * 0.3 + 0.25]);
+    const caps = groupWords(words(spec), { ...DEFAULT_CAPTION_OPTIONS, maxWords: 9 });
+    expect(caps[0].text).toBe('Today we are testing automatic captions on a short video.');
+    expect(caps[1].text).toBe('The speech');
   });
 
   it('skips hallucinated annotations', () => {

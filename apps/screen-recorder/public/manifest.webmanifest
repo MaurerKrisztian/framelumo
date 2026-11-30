@@ -1,0 +1,11 @@
+{
+  "name": "Screen Recorder — Framelumo",
+  "short_name": "Recorder",
+  "description": "Record your screen, camera and microphone to MP4, privately in your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0b10",
+  "theme_color": "#0a0b10",
+  "icons": [{ "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

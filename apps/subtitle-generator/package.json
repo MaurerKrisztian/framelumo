@@ -1,0 +1,51 @@
+{
+  "name": "@framelumo/subtitle-generator",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Automatic subtitles with Whisper running on your device: transcribe, edit, export SRT/VTT/TXT or burn captions into the video.",
+  "type": "module",
+  "framelumo": {
+    "slug": "subtitle-generator",
+    "title": "Subtitle Generator",
+    "order": 40,
+    "icon": "favicon.svg",
+    "description": "Turn speech in any video or audio into subtitles with AI that runs on your device. Edit them, then download SRT, VTT or text, or burn them into the video.",
+    "preview": "preview.svg",
+    "accent": [
+      "#facc15",
+      "#fb923c"
+    ],
+    "tags": [
+      "Whisper AI",
+      "30+ languages",
+      "SRT · VTT · TXT",
+      "Burn-in captions",
+      "Translate to English"
+    ]
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/montserrat": "5.3.0",
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "@framelumo/whisper": "workspace:*",
+    "lucide-react": "1.73.0",
+    "mediabunny": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

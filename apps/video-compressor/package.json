@@ -1,0 +1,50 @@
+{
+  "name": "@framelumo/video-compressor",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Compress videos to a size limit (Discord, email) or convert between video, GIF and audio formats, entirely in the browser.",
+  "type": "module",
+  "framelumo": {
+    "slug": "video-compressor",
+    "title": "Video Compressor & Converter",
+    "order": 30,
+    "icon": "favicon.svg",
+    "description": "Shrink videos to fit Discord's 20 MB limit or any size, or convert between MP4, WebM, MOV, MKV, GIF, MP3 and more. Batch, fast and private.",
+    "preview": "preview.svg",
+    "accent": [
+      "#22d3ee",
+      "#34d399"
+    ],
+    "tags": [
+      "Discord-ready",
+      "Exact size target",
+      "MP4 · WebM · MOV",
+      "GIF",
+      "MP3 · WAV",
+      "Batch"
+    ]
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "lucide-react": "1.73.0",
+    "mediabunny": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

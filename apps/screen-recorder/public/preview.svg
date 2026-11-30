@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="A screen being recorded with a camera bubble in the corner and recording controls">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b0f17"/>
+      <stop offset="1" stop-color="#0a0b10"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f43f5e"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c1d95"/>
+      <stop offset="1" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <clipPath id="bubble"><circle cx="388" cy="168" r="40"/></clipPath>
+    <style>
+      .dot { animation: blink 1.4s ease-in-out infinite; }
+      .cur { animation: move 6s ease-in-out infinite; }
+      @keyframes blink { 50% { opacity: .3; } }
+      @keyframes move { 0%, 100% { transform: translate(0, 0); } 40% { transform: translate(90px, 40px); } 70% { transform: translate(30px, 70px); } }
+      @media (prefers-reduced-motion: reduce) { .dot, .cur { animation: none; } }
+    </style>
+  </defs>
+  <rect width="480" height="300" fill="url(#bg)"/>
+  <!-- recorded window -->
+  <rect x="26" y="22" width="428" height="214" rx="10" fill="#12141b" stroke="url(#acc)" stroke-width="2"/>
+  <rect x="26" y="22" width="428" height="26" rx="10" fill="#1a1d27"/>
+  <rect x="26" y="38" width="428" height="10" fill="#1a1d27"/>
+  <circle cx="42" cy="35" r="4" fill="#f43f5e"/><circle cx="56" cy="35" r="4" fill="#f59e0b"/><circle cx="70" cy="35" r="4" fill="#22c55e"/>
+  <rect x="96" y="30" width="200" height="10" rx="5" fill="#262a35"/>
+  <!-- slide content -->
+  <rect x="46" y="66" width="170" height="14" rx="4" fill="#e8eaf0" opacity=".9"/>
+  <rect x="46" y="90" width="230" height="7" rx="3.5" fill="#3a4050"/>
+  <rect x="46" y="104" width="200" height="7" rx="3.5" fill="#3a4050"/>
+  <rect x="46" y="118" width="215" height="7" rx="3.5" fill="#3a4050"/>
+  <rect x="46" y="140" width="96" height="68" rx="6" fill="#f43f5e" opacity=".75"/>
+  <rect x="150" y="160" width="40" height="48" rx="6" fill="#a78bfa" opacity=".8"/>
+  <rect x="198" y="124" width="40" height="84" rx="6" fill="#22d3ee" opacity=".7"/>
+  <rect x="246" y="148" width="40" height="60" rx="6" fill="#f59e0b" opacity=".7"/>
+  <path class="cur" d="M300 80 l0 18 l5 -5 l4 9 l4 -2 l-4 -9 l7 0 z" fill="#fff" stroke="#000" stroke-width="1"/>
+  <!-- camera bubble -->
+  <circle cx="388" cy="168" r="42" fill="#000" opacity=".4"/>
+  <g clip-path="url(#bubble)">
+    <rect x="348" y="128" width="80" height="80" fill="url(#face)"/>
+    <circle cx="388" cy="160" r="15" fill="#fbcfe8"/>
+    <path d="M358 210 Q388 172 418 210 Z" fill="#fbcfe8"/>
+  </g>
+  <circle cx="388" cy="168" r="40" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <!-- control bar -->
+  <rect x="96" y="250" width="288" height="36" rx="18" fill="#191b24" stroke="#2c303d"/>
+  <circle class="dot" cx="120" cy="268" r="6" fill="#f43f5e"/>
+  <text x="134" y="273" font-family="ui-monospace, Menlo, monospace" font-size="14" font-weight="700" fill="#f1f2f6">01:24</text>
+  <text x="186" y="272" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#7c8496">MP4 · 38 MB</text>
+  <rect x="268" y="257" width="48" height="22" rx="7" fill="#2a2e3b"/>
+  <rect x="285" y="262" width="4" height="12" rx="1" fill="#e8eaf0"/><rect x="293" y="262" width="4" height="12" rx="1" fill="#e8eaf0"/>
+  <rect x="322" y="257" width="54" height="22" rx="7" fill="url(#acc)"/>
+  <rect x="343" y="263" width="10" height="10" rx="2" fill="#fff"/>
+</svg>

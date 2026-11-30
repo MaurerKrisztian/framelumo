@@ -83,7 +83,11 @@ export function groupWords(input: Word[], opts: CaptionOptions = DEFAULT_CAPTION
       const tooMany = cur.length >= opts.maxWords;
       const tooSlow = w.end - cur[0].start > opts.maxDuration;
       const sentenceBreak = SENTENCE_END.test(prev.text) && cur.length >= 2;
-      if (gap > opts.gapSplit || tooLong || tooMany || tooSlow || sentenceBreak) {
+      // A word that finishes the sentence may stretch the limits a little, so a caption doesn't
+      // end one word short of the full stop ("…on a short" / "video. The…").
+      const finishesSentence =
+        SENTENCE_END.test(w.text) && cur.length < opts.maxWords + 2 && curChars() + 1 + w.text.length <= maxChars * 1.15 && w.end - cur[0].start <= opts.maxDuration * 1.2;
+      if (gap > opts.gapSplit || ((tooLong || tooMany || tooSlow) && !finishesSentence) || sentenceBreak) {
         groups.push(cur);
         cur = [];
       }
@@ -153,24 +157,6 @@ export function wrapLines(text: string, maxCharsPerLine: number): string {
     }
   }
   return best;
-}
-
-function stamp(t: number, sep: ',' | '.'): string {
-  const ms = Math.max(0, Math.round(t * 1000));
-  const h = Math.floor(ms / 3600000);
-  const m = Math.floor((ms % 3600000) / 60000);
-  const s = Math.floor((ms % 60000) / 1000);
-  const r = ms % 1000;
-  const p = (n: number, w = 2) => String(n).padStart(w, '0');
-  return `${p(h)}:${p(m)}:${p(s)}${sep}${p(r, 3)}`;
-}
-
-export function toSRT(caps: Caption[]): string {
-  return caps.map((c, i) => `${i + 1}\n${stamp(c.start, ',')} --> ${stamp(c.end, ',')}\n${c.text}\n`).join('\n');
-}
-
-export function toVTT(caps: Caption[]): string {
-  return `WEBVTT\n\n${caps.map((c) => `${stamp(c.start, '.')} --> ${stamp(c.end, '.')}\n${c.text}\n`).join('\n')}`;
 }
 
 /**

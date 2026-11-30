@@ -2,11 +2,14 @@
 
 A monorepo of client-side web tools, built into **one static website** and deployed to **GitHub Pages**:
 
-| URL                    | Source                  |
-| ---------------------- | ----------------------- |
-| `/`                    | `apps/home` (tool list) |
-| `/video-editor/`       | `apps/video-editor`     |
-| `/music-visualizer/`   | `apps/music-visualizer` |
+| URL                      | Source                    | What it does                                                         |
+| ------------------------ | ------------------------- | -------------------------------------------------------------------- |
+| `/`                      | `apps/home`               | Tool list                                                            |
+| `/video-editor/`         | `apps/video-editor`       | Multi-track video & audio editor                                     |
+| `/music-visualizer/`     | `apps/music-visualizer`   | Beat-synced music visualizer (Canvasbeats)                           |
+| `/video-compressor/`     | `apps/video-compressor`   | Compress to a size limit (Discord 20 MB…), convert, GIF, extract audio |
+| `/subtitle-generator/`   | `apps/subtitle-generator` | Whisper speech-to-text on the device; edit, SRT/VTT, burn-in, MKV    |
+| `/screen-recorder/`      | `apps/screen-recorder`    | Screen/window/tab + camera bubble + mic/system audio → MP4           |
 
 Until a custom domain is set the site lives at `https://maurerkrisztian.github.io/framelumo/`.
 
@@ -27,12 +30,15 @@ pnpm install
 ```
 
 ```bash
-pnpm dev                         # every app at once: home :5170, video-editor :5173, music-visualizer :5174
+pnpm dev                         # every app at once (ports below)
 ```
 
 ```bash
-pnpm dev:video-editor            # one app (also dev:home, dev:music-visualizer)
+pnpm dev:video-editor            # one app (also dev:home, dev:music-visualizer, dev:video-compressor, …)
 ```
+
+Dev ports: home 5170, video-editor 5173, music-visualizer 5174, video-compressor 5175,
+subtitle-generator 5176, screen-recorder 5177.
 
 ```bash
 pnpm build                       # build all apps, then assemble them into dist/
@@ -86,8 +92,30 @@ and must not assume it is at the domain root (no absolute `/foo` URLs, service w
 3. Set `base: './'` and a free `server.port` in its Vite config.
 4. `pnpm install`, then `pnpm build && pnpm preview`. It appears on the home page and in the sitemap.
 
-Shared code can go in `packages/<name>` (already part of the workspace) and be added to an app with
-`"@framelumo/<name>": "workspace:*"`.
+Shared code goes in `packages/<name>` and is added to an app with `"@framelumo/<name>": "workspace:*"`.
+
+## Shared packages
+
+Packages are plain TypeScript source (no build step): apps compile them with their own Vite and `tsc`, so a
+change in a package shows up in every app immediately. Each package has `typecheck` and (where it has tests)
+`test` scripts, run by Turborepo with the rest.
+
+| Package              | What it holds                                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `@framelumo/ui`      | React UI kit: `AppShell` (header, privacy badge, footer), drop zone + page-wide drop/paste, buttons, segmented controls, choice tiles, trim slider, dialogs, toasts, hooks. Import `@framelumo/ui/styles.css` once. |
+| `@framelumo/media`   | Media helpers on Mediabunny/WebCodecs: `probe`, `convertMedia` / `convertToSize` (re-encodes until a file fits a size limit), `videoToGif`, size/bitrate planning (`planForSize`), codec checks with WASM AAC/MP3 fallbacks, OPFS storage, downloads, hand-off between tools. |
+| `@framelumo/whisper` | On-device speech recognition: the Whisper worker (Transformers.js + ONNX Runtime, WebGPU or WASM), `decodeSpeechAudio`, `transcribeAudio`, caption grouping, SRT/VTT parsing and writing. Used by the subtitle generator and the video editor. |
+
+`scripts/vite-offline.mjs` is a Vite plugin that gives a tool an offline service worker (`offlineServiceWorker({ cachePrefix })`).
+
+### Passing files between tools
+
+Every tool is served from the same origin, so they share the browser's Origin Private File System. A tool
+calls `sendToTool('video-compressor', file, { intent: 'discord' })`; the file is stored in OPFS and the other
+tool opens with `#handoff=<id>` and picks it up with `receiveHandoff()`. Nothing is uploaded. This is how the
+screen recorder offers "Compress for Discord", "Add subtitles" and "Edit in Video Editor". In development each
+app runs on its own port (a separate origin), so hand-off only works in the assembled site
+(`pnpm build && pnpm preview`).
 
 ## Deploying
 

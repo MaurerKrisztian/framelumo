@@ -1,0 +1,11 @@
+{
+  "name": "Video Compressor & Converter — Framelumo",
+  "short_name": "Compressor",
+  "description": "Compress videos to any size or convert formats, privately in your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0b10",
+  "theme_color": "#0a0b10",
+  "icons": [{ "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

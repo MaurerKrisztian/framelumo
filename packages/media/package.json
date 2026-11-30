@@ -1,0 +1,27 @@
+{
+  "name": "@framelumo/media",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Shared media helpers for Framelumo tools: probing, conversion and compression (Mediabunny + WebCodecs), GIF encoding, on-device storage, downloads and handing files between tools.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mediabunny/aac-encoder": "1.66.0",
+    "@mediabunny/mp3-encoder": "1.66.0",
+    "gifenc": "1.0.3"
+  },
+  "peerDependencies": {
+    "mediabunny": "1.66.0"
+  },
+  "devDependencies": {
+    "mediabunny": "1.66.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.0"
+  }
+}

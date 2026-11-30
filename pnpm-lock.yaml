@@ -320,6 +320,132 @@ importers:
         specifier: 3.2.7
         version: 3.2.7(@types/node@26.6.11)(lightningcss@1.33.0)(supports-color@7.2.0)
 
+  apps/screen-recorder:
+    dependencies:
+      '@framelumo/media':
+        specifier: workspace:*
+        version: link:../../packages/media
+      '@framelumo/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      lucide-react:
+        specifier: 1.73.0
+        version: 1.73.0(@types/react@19.3.0)(react@19.3.1)
+      mediabunny:
+        specifier: 1.66.0
+        version: 1.66.0
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-react':
+        specifier: 6.3.0
+        version: 6.3.0(vite@8.3.8(@types/node@26.6.11))
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vite:
+        specifier: 8.3.8
+        version: 8.3.8(@types/node@26.6.11)
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@types/node@26.6.11)(vite@8.3.8(@types/node@26.6.11))
+
+  apps/subtitle-generator:
+    dependencies:
+      '@fontsource/montserrat':
+        specifier: 5.3.0
+        version: 5.3.0
+      '@framelumo/media':
+        specifier: workspace:*
+        version: link:../../packages/media
+      '@framelumo/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@framelumo/whisper':
+        specifier: workspace:*
+        version: link:../../packages/whisper
+      lucide-react:
+        specifier: 1.73.0
+        version: 1.73.0(@types/react@19.3.0)(react@19.3.1)
+      mediabunny:
+        specifier: 1.66.0
+        version: 1.66.0
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-react':
+        specifier: 6.3.0
+        version: 6.3.0(vite@8.3.8(@types/node@26.6.11))
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vite:
+        specifier: 8.3.8
+        version: 8.3.8(@types/node@26.6.11)
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@types/node@26.6.11)(vite@8.3.8(@types/node@26.6.11))
+
+  apps/video-compressor:
+    dependencies:
+      '@framelumo/media':
+        specifier: workspace:*
+        version: link:../../packages/media
+      '@framelumo/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      lucide-react:
+        specifier: 1.73.0
+        version: 1.73.0(@types/react@19.3.0)(react@19.3.1)
+      mediabunny:
+        specifier: 1.66.0
+        version: 1.66.0
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-react':
+        specifier: 6.3.0
+        version: 6.3.0(vite@8.3.8(@types/node@26.6.11))
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vite:
+        specifier: 8.3.8
+        version: 8.3.8(@types/node@26.6.11)
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@types/node@26.6.11)(vite@8.3.8(@types/node@26.6.11))
+
   apps/video-editor:
     dependencies:
       '@fontsource-variable/inter':
@@ -358,15 +484,12 @@ importers:
       '@fontsource/poppins':
         specifier: 5.3.0
         version: 5.3.0
-      '@huggingface/transformers':
-        specifier: 4.3.2
-        version: 4.3.2(@types/node@26.6.11)
-      '@mediabunny/aac-encoder':
-        specifier: 1.66.0
-        version: 1.66.0(mediabunny@1.66.0)
-      '@mediabunny/mp3-encoder':
-        specifier: 1.66.0
-        version: 1.66.0(mediabunny@1.66.0)
+      '@framelumo/media':
+        specifier: workspace:*
+        version: link:../../packages/media
+      '@framelumo/whisper':
+        specifier: workspace:*
+        version: link:../../packages/whisper
       gifenc:
         specifier: 1.0.3
         version: 1.0.3
@@ -379,9 +502,6 @@ importers:
       mediabunny:
         specifier: 1.66.0
         version: 1.66.0
-      onnxruntime-web:
-        specifier: 1.31.0-dev.20260914-8d85527a0
-        version: 1.31.0-dev.20260914-8d85527a0
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -401,6 +521,75 @@ importers:
       '@vitejs/plugin-react':
         specifier: 6.3.0
         version: 6.3.0(vite@8.3.8(@types/node@26.6.11))
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vite:
+        specifier: 8.3.8
+        version: 8.3.8(@types/node@26.6.11)
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@types/node@26.6.11)(vite@8.3.8(@types/node@26.6.11))
+
+  packages/media:
+    dependencies:
+      '@mediabunny/aac-encoder':
+        specifier: 1.66.0
+        version: 1.66.0(mediabunny@1.66.0)
+      '@mediabunny/mp3-encoder':
+        specifier: 1.66.0
+        version: 1.66.0(mediabunny@1.66.0)
+      gifenc:
+        specifier: 1.0.3
+        version: 1.0.3
+    devDependencies:
+      mediabunny:
+        specifier: 1.66.0
+        version: 1.66.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@types/node@26.6.11)(vite@8.3.8(@types/node@26.6.11))
+
+  packages/ui:
+    dependencies:
+      '@fontsource-variable/inter':
+        specifier: 5.3.0
+        version: 5.3.0
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.0)
+      lucide-react:
+        specifier: 1.73.0
+        version: 1.73.0(@types/react@19.3.0)(react@19.3.1)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/whisper:
+    dependencies:
+      '@huggingface/transformers':
+        specifier: 4.3.2
+        version: 4.3.2(@types/node@26.6.11)
+      onnxruntime-web:
+        specifier: 1.31.0-dev.20260914-8d85527a0
+        version: 1.31.0-dev.20260914-8d85527a0
+    devDependencies:
+      mediabunny:
+        specifier: 1.66.0
+        version: 1.66.0
       typescript:
         specifier: 5.9.3
         version: 5.9.3
