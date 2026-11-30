@@ -75,16 +75,16 @@ Part of the framelumo monorepo (see the root README). From the repository root:
 
 ```bash
 pnpm install
-pnpm dev:quick-cut                              # http://localhost:5173
-pnpm --filter @framelumo/quick-cut test         # unit tests (Vitest)
-pnpm --filter @framelumo/quick-cut typecheck
-pnpm --filter @framelumo/quick-cut build        # production build in apps/quick-cut/dist/
-pnpm --filter @framelumo/quick-cut fixtures     # optional: generate test media with ffmpeg into test-fixtures/
+pnpm dev:video-editor                           # http://localhost:5173
+pnpm --filter @framelumo/video-editor test      # unit tests (Vitest)
+pnpm --filter @framelumo/video-editor typecheck
+pnpm --filter @framelumo/video-editor build     # production build in apps/video-editor/dist/
+pnpm --filter @framelumo/video-editor fixtures  # optional: generate test media with ffmpeg into test-fixtures/
 ```
 
 ## Deploying
 
-The build uses relative asset paths, so it works at any path. The root workflow deploys it to `/quick-cut/`
+The build uses relative asset paths, so it works at any path. The root workflow deploys it to `/video-editor/`
 of the framelumo site on GitHub Pages. No special headers (COOP/COEP) are required.
 
 ## Browser support

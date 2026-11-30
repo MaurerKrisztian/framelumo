@@ -8,6 +8,12 @@
       "env": ["SITE_URL", "CUSTOM_DOMAIN"],
       "outputs": ["dist/**"]
     },
+    "@framelumo/home#build": {
+      "dependsOn": ["^build"],
+      "env": ["SITE_URL", "CUSTOM_DOMAIN"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/*/package.json"],
+      "outputs": ["dist/**"]
+    },
     "test": {
       "dependsOn": ["^build"],
       "outputs": []

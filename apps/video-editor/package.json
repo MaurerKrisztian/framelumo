@@ -1,15 +1,28 @@
 {
-  "name": "@framelumo/quick-cut",
+  "name": "@framelumo/video-editor",
   "private": true,
   "version": "1.0.0",
   "description": "Fast, private, fully client-side video & audio editor that runs in the browser (WebCodecs + WebGL2).",
   "type": "module",
   "framelumo": {
-    "slug": "quick-cut",
-    "title": "QuickCut",
+    "slug": "video-editor",
+    "title": "Video Editor",
     "order": 10,
     "icon": "favicon.svg",
-    "description": "Cut, trim and merge video & audio, add text, filters and transitions, then export MP4, WebM, GIF, MP3 or WAV."
+    "description": "Cut, trim and merge video & audio, add text, filters and transitions, then export MP4, WebM, GIF, MP3 or WAV.",
+    "preview": "preview.svg",
+    "accent": [
+      "#7c5cff",
+      "#22d3ee"
+    ],
+    "tags": [
+      "MP4",
+      "WebM",
+      "GIF",
+      "Text & titles",
+      "Transitions",
+      "Auto captions"
+    ]
   },
   "scripts": {
     "dev": "vite",

@@ -5,7 +5,7 @@ A monorepo of client-side web tools, built into **one static website** and deplo
 | URL                    | Source                  |
 | ---------------------- | ----------------------- |
 | `/`                    | `apps/home` (tool list) |
-| `/quick-cut/`          | `apps/quick-cut`        |
+| `/video-editor/`       | `apps/video-editor`     |
 | `/music-visualizer/`   | `apps/music-visualizer` |
 
 Until a custom domain is set the site lives at `https://maurerkrisztian.github.io/framelumo/`.
@@ -27,11 +27,11 @@ pnpm install
 ```
 
 ```bash
-pnpm dev                         # every app at once: home :5170, quick-cut :5173, music-visualizer :5174
+pnpm dev                         # every app at once: home :5170, video-editor :5173, music-visualizer :5174
 ```
 
 ```bash
-pnpm dev:quick-cut               # one app (also dev:home, dev:music-visualizer)
+pnpm dev:video-editor            # one app (also dev:home, dev:music-visualizer)
 ```
 
 ```bash
@@ -51,7 +51,7 @@ pnpm test && pnpm lint && pnpm typecheck
 ```
 
 Run any script of one app with `pnpm --filter @framelumo/<app> <script>`, for example
-`pnpm --filter @framelumo/quick-cut fixtures`.
+`pnpm --filter @framelumo/video-editor fixtures`.
 
 ## How the site is assembled
 
@@ -64,10 +64,13 @@ Apps are discovered from `apps/*/package.json`: any package with a `framelumo` f
 
 ```jsonc
 "framelumo": {
-  "slug": "quick-cut",          // URL folder: /quick-cut/ (lowercase-kebab-case, unique)
-  "title": "QuickCut",          // shown on the home page
+  "slug": "video-editor",       // URL folder: /video-editor/ (lowercase-kebab-case, unique)
+  "title": "Video Editor",      // shown on the home page
   "description": "…",           // shown on the home page
   "icon": "favicon.svg",        // optional, a file in the app's public/ folder
+  "preview": "preview.svg",     // optional, card illustration (480×300) in the app's public/ folder
+  "accent": ["#7c5cff", "#22d3ee"], // optional, card glow / border colours
+  "tags": ["MP4", "GIF"],       // optional, feature chips on the card
   "order": 10                   // optional, sort order on the home page
 }
 ```
@@ -104,10 +107,10 @@ One-time setup: **Settings → Pages → Build and deployment → Source: GitHub
 
 ## Subfolders vs. subdomains
 
-The site uses **subfolders** (`yourdomain.com/quick-cut/`):
+The site uses **subfolders** (`yourdomain.com/video-editor/`):
 
 - **SEO:** everything is one site, so links and authority earned by any tool help all of them and the home
-  page. Search engines tend to treat subdomains (`quick-cut.yourdomain.com`) as separate sites that each
+  page. Search engines tend to treat subdomains (`video-editor.yourdomain.com`) as separate sites that each
   build authority on their own.
 - **Hosting:** one GitHub Pages site serves exactly one domain or subdomain. Subdomains would need one repository
   (or another host) per tool.

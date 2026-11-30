@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "dev:home": "pnpm --filter @framelumo/home dev",
-    "dev:quick-cut": "pnpm --filter @framelumo/quick-cut dev",
+    "dev:video-editor": "pnpm --filter @framelumo/video-editor dev",
     "dev:music-visualizer": "pnpm --filter @framelumo/music-visualizer dev",
     "build": "turbo run build && node scripts/assemble-site.mjs",
     "assemble": "node scripts/assemble-site.mjs",

@@ -3,6 +3,40 @@ import site from '../../site.config.mjs';
 import { listTools } from '../../scripts/tools.mjs';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const isColor = (c) => typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c);
+
+/** Accent pair for a tool's card glow; falls back to the site colours. */
+function accents(tool) {
+  const [a, b] = Array.isArray(tool.accent) ? tool.accent : [tool.accent];
+  const a1 = isColor(a) ? a : '#8b7bff';
+  return [a1, isColor(b) ? b : a1];
+}
+
+function card(t) {
+  const [a1, a2] = accents(t);
+  const href = `./${esc(t.slug)}/`;
+  const tags = (t.tags ?? []).map((tag) => `<li>${esc(tag)}</li>`).join('');
+  const art = t.preview
+    ? `<img src="${href}${esc(t.preview)}" alt="" width="480" height="300" loading="lazy" decoding="async" />`
+    : t.icon
+      ? `<img class="card-art-icon" src="${href}${esc(t.icon)}" alt="" width="96" height="96" loading="lazy" />`
+      : '';
+  return `
+        <li class="card" style="--a1:${a1};--a2:${a2}">
+          <a href="${href}">
+            <div class="card-art">${art}</div>
+            <div class="card-body">
+              <div class="card-head">
+                ${t.icon ? `<img class="card-icon" src="${href}${esc(t.icon)}" alt="" width="32" height="32" loading="lazy" />` : ''}
+                <h3>${esc(t.title)}</h3>
+              </div>
+              <p>${esc(t.description)}</p>
+              ${tags ? `<ul class="tags" aria-label="Features">${tags}</ul>` : ''}
+              <span class="card-cta">Open ${esc(t.title)} <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        </li>`;
+}
 
 /** Renders the tool list into index.html at build time, so the page is plain static HTML (good for SEO). */
 function renderTools() {
@@ -10,35 +44,33 @@ function renderTools() {
     name: 'framelumo-tools',
     transformIndexHtml(html) {
       const tools = listTools();
-      const cards = tools
-        .map(
-          (t) => `
-        <li>
-          <a class="card" href="./${esc(t.slug)}/">
-            ${t.icon ? `<img class="card-icon" src="./${esc(t.slug)}/${esc(t.icon)}" alt="" width="40" height="40" loading="lazy" />` : ''}
-            <span class="card-body">
-              <span class="card-title">${esc(t.title)}</span>
-              <span class="card-desc">${esc(t.description)}</span>
-            </span>
-            <span class="card-arrow" aria-hidden="true">→</span>
-          </a>
-        </li>`,
-        )
-        .join('');
+      const primary = tools[0];
       const jsonLd = {
         '@context': 'https://schema.org',
-        '@type': 'ItemList',
-        itemListElement: tools.map((t, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          url: `${site.siteUrl}/${t.slug}/`,
-          name: t.title,
-        })),
+        '@graph': [
+          { '@type': 'WebSite', name: site.name, url: `${site.siteUrl}/`, description: site.tagline },
+          {
+            '@type': 'ItemList',
+            itemListElement: tools.map((t, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              url: `${site.siteUrl}/${t.slug}/`,
+              name: t.title,
+            })),
+          },
+        ],
       };
+      const repoLink = site.repoUrl
+        ? `<a href="${esc(site.repoUrl)}" rel="noopener">GitHub</a>`
+        : '';
       return html
         .replaceAll('%SITE_NAME%', esc(site.name))
         .replaceAll('%SITE_TAGLINE%', esc(site.tagline))
-        .replace('<!--tools-->', cards)
+        .replaceAll('%TOOL_COUNT%', String(tools.length))
+        .replaceAll('%PRIMARY_URL%', primary ? `./${esc(primary.slug)}/` : '#tools')
+        .replaceAll('%PRIMARY_TITLE%', primary ? esc(primary.title) : 'the tools')
+        .replaceAll('<!--repo-link-->', repoLink)
+        .replace('<!--tools-->', tools.map(card).join(''))
         .replace('<!--json-ld-->', `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`);
     },
   };

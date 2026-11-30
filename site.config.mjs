@@ -20,5 +20,7 @@ export default {
   customDomain: process.env.CUSTOM_DOMAIN || null,
 
   name: 'Framelumo',
+  /** Source repository, linked from the home page. Set to null to hide the link. */
+  repoUrl: 'https://github.com/MaurerKrisztian/framelumo',
   tagline: 'Fast, private creative tools that run entirely in your browser. Nothing is uploaded.',
 };

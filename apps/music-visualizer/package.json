@@ -9,7 +9,19 @@
     "title": "Canvasbeats — Music Visualizer",
     "order": 20,
     "icon": "logo.svg",
-    "description": "Beat-synced visuals for any genre and podcasts. Detects kicks, BPM and drops and exports YouTube-ready MP4 videos."
+    "description": "Beat-synced visuals for any genre and podcasts. Detects kicks, BPM and drops and exports YouTube-ready MP4 videos.",
+    "preview": "preview.svg",
+    "accent": [
+      "#ff4f8b",
+      "#ffb547"
+    ],
+    "tags": [
+      "50+ looks",
+      "Beat sync",
+      "BPM detection",
+      "MP4 export",
+      "Podcasts"
+    ]
   },
   "scripts": {
     "dev": "vite",

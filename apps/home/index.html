@@ -3,33 +3,86 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0d0e12" />
+    <meta name="theme-color" content="#07070c" />
     <meta name="color-scheme" content="dark" />
     <meta name="description" content="%SITE_TAGLINE%" />
-    <meta property="og:title" content="%SITE_NAME%" />
+    <meta property="og:title" content="%SITE_NAME% — Free browser tools for video, audio and music" />
     <meta property="og:description" content="%SITE_TAGLINE%" />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="stylesheet" href="./src/style.css" />
     <title>%SITE_NAME% — Free browser tools for video, audio and music</title>
     <!--json-ld-->
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="./"><img src="./favicon.svg" alt="" width="28" height="28" />%SITE_NAME%</a>
+    <a class="skip" href="#tools">Skip to tools</a>
+
+    <header class="nav">
+      <a class="brand" href="./"><img src="./favicon.svg" alt="" width="28" height="28" /><span>%SITE_NAME%</span></a>
+      <nav aria-label="Main">
+        <a href="#tools">Tools</a>
+        <a href="#why">Why %SITE_NAME%</a>
+        <!--repo-link-->
+      </nav>
     </header>
+
     <main>
       <section class="hero">
-        <h1>%SITE_NAME%</h1>
-        <p>%SITE_TAGLINE%</p>
+        <canvas class="hero-canvas" aria-hidden="true"></canvas>
+        <div class="hero-inner">
+          <p class="pill"><span class="dot" aria-hidden="true"></span>Free · No sign-up · No watermark</p>
+          <h1>Make videos and visuals <span class="grad">right in your browser.</span></h1>
+          <p class="lead">%SITE_TAGLINE%</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="%PRIMARY_URL%">Open %PRIMARY_TITLE% <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="#tools">See all %TOOL_COUNT% tools</a>
+          </div>
+        </div>
       </section>
-      <section aria-labelledby="tools-heading">
-        <h2 id="tools-heading">Tools</h2>
-        <ul class="tools"><!--tools--></ul>
+
+      <section id="tools" class="section" aria-labelledby="tools-heading">
+        <div class="section-head">
+          <p class="eyebrow">Tools</p>
+          <h2 id="tools-heading">Pick a tool and start creating</h2>
+        </div>
+        <ul class="cards"><!--tools--></ul>
+      </section>
+
+      <section id="why" class="section" aria-labelledby="why-heading">
+        <div class="section-head">
+          <p class="eyebrow">Why %SITE_NAME%</p>
+          <h2 id="why-heading">Pro-grade tools without the upload</h2>
+        </div>
+        <ul class="features">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg>
+            <h3>Private by design</h3>
+            <p>Your files are processed on your own device. Nothing is uploaded to a server, ever.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+            <h3>GPU-fast</h3>
+            <p>WebGL and WebCodecs use your graphics card for smooth previews and quick exports.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12h8M12 8v8" /></svg>
+            <h3>Free, no account</h3>
+            <p>No sign-up, no watermark, no trial. Open a tool and start working.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
+            <h3>Nothing to install</h3>
+            <p>Runs in any modern browser on Windows, macOS, Linux and ChromeOS.</p>
+          </li>
+        </ul>
       </section>
     </main>
-    <footer class="site-footer">
+
+    <footer class="footer">
+      <a class="brand" href="./"><img src="./favicon.svg" alt="" width="22" height="22" /><span>%SITE_NAME%</span></a>
       <p>Everything runs locally in your browser. Your files never leave your device.</p>
+      <nav aria-label="Footer"><a href="#tools">Tools</a><!--repo-link--></nav>
     </footer>
+
+    <script type="module" src="./src/main.js"></script>
   </body>
 </html>
