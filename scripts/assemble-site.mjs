@@ -2,6 +2,7 @@
 //
 //   dist/                 ← apps/home/dist
 //   dist/<slug>/          ← apps/<tool>/dist   (one folder per tool)
+//   dist/<slug>/<page>/   ← further pages of a multi-page tool (framelumo.pages)
 //   dist/sitemap.xml, robots.txt, 404.html, .nojekyll, CNAME (when a custom domain is set)
 //
 // It also adds a canonical link and og:url to each app's index.html so search engines index the
@@ -55,11 +56,18 @@ function setCanonical(file, url) {
 
 const pageUrl = (slug) => `${site.siteUrl}/${slug ? `${slug}/` : ''}`;
 if (home) setCanonical(join(out, 'index.html'), pageUrl(''));
-for (const tool of tools) setCanonical(join(out, tool.slug, 'index.html'), pageUrl(tool.slug));
+for (const tool of tools) {
+  setCanonical(join(out, tool.slug, 'index.html'), pageUrl(tool.slug));
+  for (const page of tool.pages ?? []) {
+    const file = join(out, tool.slug, page.path, 'index.html');
+    if (!existsSync(file)) throw new Error(`${tool.name}: page "${page.path}" is listed in framelumo.pages but ${page.path}/index.html wasn't built`);
+    setCanonical(file, pageUrl(`${tool.slug}/${page.path}`));
+  }
+}
 
 // sitemap.xml + robots.txt
 const today = new Date().toISOString().slice(0, 10);
-const urls = [...(home ? [pageUrl('')] : []), ...tools.map((t) => pageUrl(t.slug))];
+const urls = [...(home ? [pageUrl('')] : []), ...tools.flatMap((t) => [pageUrl(t.slug), ...(t.pages ?? []).map((pg) => pageUrl(`${t.slug}/${pg.path}`))])];
 writeFileSync(
   join(out, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>
@@ -105,4 +113,7 @@ if (site.customDomain) writeFileSync(join(out, 'CNAME'), `${site.customDomain}\n
 
 console.log(`Assembled ${out}`);
 if (home) console.log(`  /            ← ${home.name}`);
-for (const t of tools) console.log(`  /${t.slug}/ ← ${t.name}`);
+for (const t of tools) {
+  console.log(`  /${t.slug}/ ← ${t.name}`);
+  for (const pg of t.pages ?? []) console.log(`  /${t.slug}/${pg.path}/ ← ${t.name}`);
+}

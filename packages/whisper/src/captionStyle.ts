@@ -1,6 +1,7 @@
 /**
  * Caption looks and the one function that draws them. The preview over the player and the burned-in
- * video both call `drawCaption`, so what you see is exactly what you get.
+ * video both call `drawCaption`, so what you see is exactly what you get. The "Bold" look uses
+ * Montserrat 900: apps that offer it import '@fontsource/montserrat/900.css'.
  */
 
 export type CaptionStyleId = 'classic' | 'bold' | 'clean' | 'outline';

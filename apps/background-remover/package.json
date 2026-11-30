@@ -1,0 +1,52 @@
+{
+  "name": "@framelumo/background-remover",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Remove the background from photos with AI that runs on your device: transparent PNG, solid colour, blur or a new background.",
+  "type": "module",
+  "framelumo": {
+    "slug": "background-remover",
+    "title": "Background Remover",
+    "order": 55,
+    "icon": "favicon.svg",
+    "description": "Cut out people, products and pets with AI that runs on your device. Get a transparent PNG, or put the subject on a colour, a blur or a new photo.",
+    "preview": "preview.svg",
+    "accent": [
+      "#c084fc",
+      "#f472b6"
+    ],
+    "tags": [
+      "On-device AI",
+      "Transparent PNG",
+      "New background",
+      "Batch + ZIP",
+      "Works offline"
+    ],
+    "budget": {
+      "initialKb": 115,
+      "totalMb": 33
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "@huggingface/transformers": "4.3.2",
+    "lucide-react": "1.73.0",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  }
+}

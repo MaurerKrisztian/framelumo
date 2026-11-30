@@ -24,7 +24,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/700.css';
 import './styles/app.css';
 
-import { cleanupHandoffs, receiveHandoff } from '@framelumo/media';
+import { cleanupHandoffs, incomingChecked, listenForIncomingFiles } from '@framelumo/media';
 import { App } from './App';
 import { importFiles } from './state/actions';
 import { requestPersistentStorage } from './state/persistence';
@@ -43,13 +43,19 @@ installShortcuts();
 void (async () => {
   const restored = await restoreLastSession();
   startAutosave();
-  // A file sent from another Framelumo tool ("Edit in Video Editor") opens in a new project.
-  const handoff = await receiveHandoff().catch(() => null);
-  if (handoff) {
-    if (Object.keys(getProject().clips).length) await newProject();
-    await importFiles([handoff.file], { addToTimeline: true });
-    useEditor.getState().toast('success', `Opened ${handoff.file.name}`, 2600);
-  } else if (restored) useEditor.getState().toast('success', 'Welcome back — your last project was restored.', 2600);
+  // Files sent from another Framelumo tool ("Edit in Video Editor"), shared from another app or
+  // opened with the installed app ("Open with…") start a new project.
+  let received = false;
+  listenForIncomingFiles(({ files }) => {
+    received = true;
+    void (async () => {
+      if (Object.keys(getProject().clips).length) await newProject();
+      await importFiles(files, { addToTimeline: true });
+      useEditor.getState().toast('success', files.length === 1 ? `Opened ${files[0].name}` : `Opened ${files.length} files`, 2600);
+    })();
+  });
+  await incomingChecked();
+  if (!received && restored) useEditor.getState().toast('success', 'Welcome back — your last project was restored.', 2600);
   void requestPersistentStorage();
   void cleanupHandoffs();
 })();

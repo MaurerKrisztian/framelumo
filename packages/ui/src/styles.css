@@ -1347,3 +1347,117 @@ textarea.fl-input {
   background-size: var(--meter-full, 100%) 100%;
   transition: width 0.06s linear;
 }
+
+/* ---------- open in another tool ---------- */
+
+.fl-openin {
+  position: relative;
+  display: inline-flex;
+}
+
+.fl-openin-block {
+  display: flex;
+}
+
+.fl-openin-caret {
+  width: 14px !important;
+  height: 14px !important;
+  margin-left: -2px;
+  opacity: 0.7;
+}
+
+.fl-openin-menu {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  min-width: 260px;
+  max-width: min(340px, calc(100vw - 32px));
+  max-height: min(70vh, 520px);
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: var(--shadow);
+  animation: fl-pop 0.14s ease-out;
+}
+
+.fl-openin-block .fl-openin-menu {
+  left: 0;
+  right: auto;
+  width: 100%;
+  max-width: none;
+}
+
+.fl-openin-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fl-openin-item:hover,
+.fl-openin-item:focus-visible {
+  background: var(--surface-4);
+  outline: none;
+}
+
+.fl-openin-item > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.fl-openin-item > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fl-openin-label {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.fl-openin-hint {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.fl-openin-sep {
+  margin: 6px 10px 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+.fl-openin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fl-openin-list .fl-section-title {
+  margin-bottom: 0;
+}
+
+.fl-support {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}

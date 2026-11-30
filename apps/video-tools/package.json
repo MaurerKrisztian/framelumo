@@ -1,0 +1,120 @@
+{
+  "name": "@framelumo/video-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Small single-purpose video tools that run in the browser: rotate and flip, remove audio, change speed, merge clips, extract frames and inspect files.",
+  "type": "module",
+  "framelumo": {
+    "slug": "video-tools",
+    "title": "Quick Video Tools",
+    "order": 70,
+    "icon": "favicon.svg",
+    "description": "Small tools for everyday fixes: rotate and flip, remove audio, change speed, merge clips, extract frames and look inside files.",
+    "preview": "preview.svg",
+    "accent": [
+      "#fb923c",
+      "#f472b6"
+    ],
+    "tags": [
+      "Rotate",
+      "Mute",
+      "Speed",
+      "Merge",
+      "Frames",
+      "Media info"
+    ],
+    "pages": [
+      {
+        "path": "rotate-video",
+        "title": "Rotate & Flip Video",
+        "description": "Turn sideways phone videos upright or mirror them. Rotation is lossless when possible, so the quality stays the same.",
+        "icon": "icons/rotate-video.svg",
+        "tags": [
+          "90\u00b0 \u00b7 180\u00b0",
+          "Mirror",
+          "No quality loss"
+        ]
+      },
+      {
+        "path": "mute-video",
+        "title": "Remove Audio from Video",
+        "description": "Mute a video by removing its sound track. Takes seconds because the picture is copied, not re-encoded.",
+        "icon": "icons/mute-video.svg",
+        "tags": [
+          "Instant",
+          "No re-encoding",
+          "MP4 \u00b7 MOV \u00b7 WebM"
+        ]
+      },
+      {
+        "path": "change-video-speed",
+        "title": "Change Video Speed",
+        "description": "Speed up or slow down a video from 0.25\u00d7 to 16\u00d7. Keep the voices natural, change their pitch, or drop the sound.",
+        "icon": "icons/change-video-speed.svg",
+        "tags": [
+          "Slow motion",
+          "Time-lapse",
+          "Natural pitch"
+        ]
+      },
+      {
+        "path": "merge-videos",
+        "title": "Merge Videos",
+        "description": "Join several clips into one video in the order you choose. Different sizes and formats are fine.",
+        "icon": "icons/merge-videos.svg",
+        "tags": [
+          "Any order",
+          "Mixed formats",
+          "MP4 \u00b7 WebM"
+        ]
+      },
+      {
+        "path": "extract-frames",
+        "title": "Extract Frames",
+        "description": "Save stills from a video every few seconds, a set number of frames, or the exact moment you pick. Make a contact sheet too.",
+        "icon": "icons/extract-frames.svg",
+        "tags": [
+          "JPG \u00b7 PNG \u00b7 WebP",
+          "Contact sheet",
+          "ZIP"
+        ]
+      },
+      {
+        "path": "media-info",
+        "title": "Media Info",
+        "description": "See what is inside a video or audio file: container, codecs, bitrate, frame rate, resolution, color, tracks and tags.",
+        "icon": "icons/media-info.svg",
+        "tags": [
+          "Codecs",
+          "Bitrate",
+          "Copy as text"
+        ]
+      }
+    ],
+    "budget": {
+      "initialKb": 100,
+      "totalMb": 4
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "lucide-react": "1.73.0",
+    "mediabunny": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  }
+}

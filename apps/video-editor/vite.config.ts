@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [
     react(),
     // Offline support. Speech recognition (Whisper worker + ONNX Runtime, ~30 MB) is cached on first use instead.
-    offlineServiceWorker({ cachePrefix: 'quickcut', onDemand: /ort-wasm|whisper\.worker/, extra: ['favicon.svg', 'manifest.webmanifest'] }),
+    offlineServiceWorker({ cachePrefix: 'quickcut', onDemand: /ort-wasm|whisper\.worker/, extra: ['favicon.svg', 'manifest.webmanifest'], shareTarget: true }),
   ],
   worker: {
     format: 'es',

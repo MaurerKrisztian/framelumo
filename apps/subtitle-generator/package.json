@@ -18,10 +18,14 @@
     "tags": [
       "Whisper AI",
       "30+ languages",
-      "SRT · VTT · TXT",
+      "SRT \u00b7 VTT \u00b7 TXT",
       "Burn-in captions",
       "Translate to English"
-    ]
+    ],
+    "budget": {
+      "initialKb": 320,
+      "totalMb": 36
+    }
   },
   "scripts": {
     "dev": "vite",

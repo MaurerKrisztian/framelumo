@@ -14,8 +14,11 @@ import {
   Quality,
   StreamTarget,
   type AudioCodec,
+  type AudioSource,
   type ConversionAudioOptions,
+  type ConversionOptions,
   type ConversionVideoOptions,
+  type Input,
   type QualityLevel,
   type Target,
   type VideoCodec,
@@ -102,7 +105,8 @@ export const isAbortError = (e: unknown) => (e instanceof DOMException && e.name
 // Output destination: a scratch file on disk, or memory as a fallback
 // ---------------------------------------------------------------------------
 
-interface OutputSink {
+/** Where an output file is written: a scratch file on disk (OPFS) when possible, else memory. */
+export interface OutputSink {
   kind: 'disk' | 'memory';
   target: Target;
   bytes(): number;
@@ -112,7 +116,7 @@ interface OutputSink {
   release(): Promise<void>;
 }
 
-async function createSink(name: string): Promise<OutputSink> {
+export async function createSink(name: string): Promise<OutputSink> {
   let written = 0;
   const track = (t: Target) => {
     t.on('write', ({ end }) => {
@@ -381,5 +385,69 @@ export async function convertToSize(
     } finally {
       opts.signal?.removeEventListener('abort', forward);
     }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Custom conversions
+// ---------------------------------------------------------------------------
+
+/** An audio track a tool makes itself (e.g. re-timed sound), muxed next to the converted video. */
+export interface ExtraAudio {
+  source: AudioSource;
+  /** Upper bound of audio packets (MP4 on disk reserves room for its index). */
+  maxPackets: number;
+  /** Adds all the samples, then closes the source. */
+  feed: () => Promise<void>;
+}
+
+/**
+ * Runs a Mediabunny conversion with options the caller builds (rotate, drop the audio, re-time or
+ * draw frames…) into a scratch file on disk, with progress and cancel. `extraAudio` adds an audio
+ * track the caller fills while the conversion runs.
+ */
+export async function convertWith(
+  file: Blob,
+  outName: string,
+  format: Exclude<FormatId, 'gif'>,
+  options: (input: Input) => Promise<Omit<ConversionOptions, 'input' | 'output'>>,
+  run: { onProgress?: (fraction: number) => void; signal?: AbortSignal } = {},
+  extraAudio?: (input: Input) => Promise<ExtraAudio | null>,
+): Promise<File> {
+  if (run.signal?.aborted) throw abortError();
+  const fmt = FORMAT_MAP[format];
+  const input = openInput(file);
+  const sink = await createSink(outName);
+  const output = new Output({ format: fmt.create(sink.kind), target: sink.target });
+  let conversion: Conversion | null = null;
+  const onAbort = () => void conversion?.cancel();
+  run.signal?.addEventListener('abort', onAbort, { once: true });
+  try {
+    const extra = extraAudio ? await extraAudio(input) : null;
+    if (extra) output.addAudioTrack(extra.source, { maximumPacketCount: extra.maxPackets });
+    conversion = await Conversion.init({ input, output, composable: !!extra, showWarnings: false, ...(await options(input)) });
+    for (const d of conversion.discardedTracks) {
+      const reason = DISCARD_REASON[d.reason];
+      if (reason && d.track.isVideoTrack()) throw new Error(`The ${codecLabel(await d.track.getCodec())} video can't be converted: ${reason}.`);
+    }
+    if (!conversion.isValid) throw new Error('This file can’t be converted in your browser.');
+    conversion.onProgress = (p) => run.onProgress?.(p);
+    if (extra) {
+      await output.start();
+      await Promise.all([conversion.execute(), extra.feed()]);
+      await output.finalize();
+    } else {
+      await conversion.execute();
+    }
+    if (run.signal?.aborted) throw abortError();
+    return await sink.finish(outName, fmt.mime);
+  } catch (e) {
+    await output.cancel().catch(() => {});
+    await sink.discard();
+    if (isAbortError(e) || run.signal?.aborted) throw abortError();
+    throw e;
+  } finally {
+    run.signal?.removeEventListener('abort', onAbort);
+    input.dispose();
   }
 }

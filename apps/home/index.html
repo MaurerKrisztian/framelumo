@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#07070c" />
     <meta name="color-scheme" content="dark" />
+    <meta name="framelumo:root" content="./" />
     <meta name="description" content="%SITE_TAGLINE%" />
-    <meta property="og:title" content="%SITE_NAME% — Free browser tools for video, audio and music" />
+    <meta property="og:title" content="%SITE_NAME% — Free browser tools for video, audio, images and music" />
     <meta property="og:description" content="%SITE_TAGLINE%" />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <title>%SITE_NAME% — Free browser tools for video, audio and music</title>
+    <title>%SITE_NAME% — Free browser tools for video, audio, images and music</title>
     <!--json-ld-->
   </head>
   <body>
@@ -20,6 +21,7 @@
       <a class="brand" href="./"><img src="./favicon.svg" alt="" width="28" height="28" /><span>%SITE_NAME%</span></a>
       <nav aria-label="Main">
         <a href="#tools">Tools</a>
+        <a href="#quick">Quick tools</a>
         <a href="#why">Why %SITE_NAME%</a>
         <!--repo-link-->
       </nav>
@@ -45,6 +47,35 @@
           <h2 id="tools-heading">Pick a tool and start creating</h2>
         </div>
         <ul class="cards"><!--tools--></ul>
+      </section>
+
+      <section id="quick" class="section" aria-labelledby="quick-heading">
+        <div class="section-head">
+          <p class="eyebrow">Quick tools</p>
+          <h2 id="quick-heading">Small fixes, done in seconds</h2>
+        </div>
+        <ul class="quick"><!--quick-tools--></ul>
+      </section>
+
+      <section id="your-files" class="section" aria-labelledby="files-heading" hidden>
+        <div class="section-head">
+          <p class="eyebrow">On this device</p>
+          <h2 id="files-heading">Your files &amp; storage</h2>
+          <p class="section-lead">Recordings and files passed between tools stay in this browser until you delete them. Nothing here was ever uploaded.</p>
+        </div>
+        <div class="files-grid">
+          <div class="panel">
+            <h3>Recent files</h3>
+            <ul class="recent" data-recent></ul>
+            <p class="muted" data-recent-empty hidden>No recordings or hand-offs right now.</p>
+          </div>
+          <div class="panel">
+            <h3>Storage</h3>
+            <div class="meter" data-meter><span></span></div>
+            <p class="muted" data-usage></p>
+            <ul class="storage" data-storage></ul>
+          </div>
+        </div>
       </section>
 
       <section id="why" class="section" aria-labelledby="why-heading">

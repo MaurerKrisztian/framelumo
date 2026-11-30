@@ -1,0 +1,380 @@
+/* Image Compressor. Shared look comes from @framelumo/ui; these are app layout styles. */
+
+.ic-center {
+  text-align: center;
+}
+
+.ic-landing {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+/* ---------- workspace ---------- */
+
+.ic-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 22px;
+  align-items: start;
+}
+
+.ic-side {
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
+}
+
+@media (max-width: 980px) {
+  .ic-layout {
+    grid-template-columns: 1fr;
+  }
+  .ic-side {
+    position: static;
+    order: -1;
+  }
+}
+
+.ic-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.ic-saved {
+  color: #86efac;
+  font-weight: 600;
+}
+
+.ic-grew {
+  color: #fcd34d;
+  font-weight: 600;
+}
+
+.ic-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ic-card {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  animation: fl-fade 0.2s ease-out;
+}
+
+.ic-card.is-running {
+  border-color: var(--accent-line);
+}
+
+.ic-card.is-done {
+  border-color: color-mix(in srgb, var(--success) 28%, var(--border));
+}
+
+.ic-card.is-error {
+  border-color: rgba(244, 63, 94, 0.35);
+}
+
+.ic-thumb {
+  position: relative;
+  flex: none;
+  width: 112px;
+  height: 84px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: zoom-in;
+  /* checkerboard so transparency is visible */
+  background:
+    repeating-conic-gradient(#20232e 0 25%, #2a2e3b 0 50%) 0 0 / 14px 14px;
+}
+
+.ic-thumb:disabled {
+  cursor: default;
+}
+
+.ic-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.ic-thumb-zoom {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.ic-thumb:hover .ic-thumb-zoom,
+.ic-thumb:focus-visible .ic-thumb-zoom {
+  opacity: 1;
+}
+
+.ic-thumb-zoom svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (max-width: 560px) {
+  .ic-thumb {
+    width: 76px;
+    height: 64px;
+  }
+}
+
+.ic-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ic-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ic-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-top: 5px;
+}
+
+.ic-meta {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ic-after {
+  color: var(--text);
+}
+
+.ic-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--accent);
+}
+
+.ic-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #fda4af;
+}
+
+.ic-error > svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.ic-error > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.ic-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.ic-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* ---------- settings ---------- */
+
+.ic-settings .fl-field + .fl-field {
+  margin-top: 16px;
+}
+
+.ic-size-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ic-chip {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ic-chip:hover {
+  color: var(--text);
+}
+
+.ic-chip.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.ic-color {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ic-color input[type='color'] {
+  width: 44px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.ic-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.ic-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+/* ---------- compare ---------- */
+
+.ic-compare-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.ic-compare-bar .fl-seg {
+  width: 160px;
+}
+
+.ic-compare {
+  position: relative;
+  max-height: 66vh;
+  overflow: auto;
+  border-radius: 10px;
+  background:
+    repeating-conic-gradient(#20232e 0 25%, #2a2e3b 0 50%) 0 0 / 16px 16px;
+  touch-action: none;
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.ic-compare-stage {
+  position: relative;
+  margin: 0 auto;
+}
+
+.ic-compare.is-fit .ic-compare-stage {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.ic-compare img {
+  display: block;
+  max-width: 100%;
+  max-height: 66vh;
+  margin: 0 auto;
+}
+
+.ic-compare.is-actual img {
+  max-width: none;
+  max-height: none;
+}
+
+.ic-compare-after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ic-compare-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+.ic-compare-tag {
+  position: absolute;
+  top: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.ic-compare-tag.is-before {
+  left: 8px;
+}
+
+.ic-compare-tag.is-after {
+  right: 8px;
+}
+
+.ic-compare-range {
+  margin-top: 10px;
+}

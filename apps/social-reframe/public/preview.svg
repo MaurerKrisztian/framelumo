@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="A landscape interview video with a vertical crop window following the speaker's face">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#15122a"/>
+      <stop offset="1" stop-color="#0a0b10"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#818cf8"/>
+      <stop offset="1" stop-color="#e879f9"/>
+    </linearGradient>
+    <linearGradient id="room" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e3a5f"/>
+      <stop offset="1" stop-color="#3b2557"/>
+    </linearGradient>
+    <clipPath id="src"><rect x="24" y="60" width="300" height="169" rx="8"/></clipPath>
+    <clipPath id="phone"><rect x="356" y="40" width="100" height="178" rx="12"/></clipPath>
+    <style>
+      .pan { animation: pan 5s ease-in-out infinite; }
+      @keyframes pan { 0%, 35% { transform: translateX(0); } 50%, 85% { transform: translateX(118px); } 100% { transform: translateX(0); } }
+      @media (prefers-reduced-motion: reduce) { .pan { animation: none; } }
+    </style>
+    <g id="scene">
+      <rect x="0" y="0" width="300" height="169" fill="url(#room)"/>
+      <rect x="0" y="120" width="300" height="49" fill="#1b1530"/>
+      <rect x="210" y="22" width="60" height="40" rx="3" fill="#2d3a63"/>
+      <circle cx="92" cy="70" r="20" fill="#f2c9a5"/>
+      <path d="M60 169c2-38 16-56 32-56s30 18 32 56z" fill="#6366f1"/>
+      <path d="M72 66c0-18 10-28 21-28 14 0 23 10 20 26-4-9-11-13-21-13-8 0-15 5-20 15z" fill="#3f2a1d"/>
+      <circle cx="208" cy="76" r="18" fill="#c99272"/>
+      <path d="M180 169c2-34 14-50 28-50s26 16 28 50z" fill="#db2777"/>
+      <path d="M190 72c0-15 8-24 18-24 12 0 20 9 18 22-4-8-10-11-18-11-7 0-13 4-18 13z" fill="#1f1611"/>
+    </g>
+  </defs>
+  <rect width="480" height="300" fill="url(#bg)"/>
+  <g clip-path="url(#src)">
+    <use href="#scene" x="24" y="60"/>
+    <rect x="24" y="60" width="300" height="169" fill="#05060a" opacity=".45"/>
+    <g class="pan">
+      <rect x="69" y="60" width="95" height="169" fill="none" stroke="url(#acc)" stroke-width="3"/>
+    </g>
+  </g>
+  <rect x="24" y="60" width="300" height="169" rx="8" fill="none" stroke="#2a3343"/>
+  <g clip-path="url(#phone)">
+    <rect x="356" y="40" width="100" height="178" fill="#000"/>
+    <use href="#scene" x="309" y="45" transform="scale(1.05) translate(-12 0)"/>
+    <rect x="368" y="150" width="76" height="22" rx="4" fill="#000" opacity=".55"/>
+    <text x="406" y="166" text-anchor="middle" font-family="Montserrat, Inter, sans-serif" font-size="12" font-weight="900" fill="#ffe600">SO TRUE</text>
+  </g>
+  <rect x="356" y="40" width="100" height="178" rx="12" fill="none" stroke="url(#acc)" stroke-width="2.5"/>
+  <g font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700" fill="#e0e7ff">
+    <rect x="24" y="252" width="56" height="22" rx="11" fill="#1e1b4b" stroke="#3730a3"/><text x="38" y="267">9:16</text>
+    <rect x="86" y="252" width="96" height="22" rx="11" fill="#1e1b4b" stroke="#3730a3"/><text x="98" y="267">Follows faces</text>
+    <rect x="188" y="252" width="76" height="22" rx="11" fill="#1e1b4b" stroke="#3730a3"/><text x="200" y="267">Captions</text>
+  </g>
+</svg>

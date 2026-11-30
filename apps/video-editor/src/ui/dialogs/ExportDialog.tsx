@@ -10,6 +10,8 @@ import { engine } from '../../playback/engine';
 import { downloadBlob } from '../../state/actions';
 import { useEditor } from '../../state/store';
 import { cls, Modal, Segmented, Toggle } from '../common/controls';
+import { ToolIcon, useHandoffSupported } from '@framelumo/ui';
+import { fileKind, handoffActions, sendToTool } from '@framelumo/media';
 
 const QUALITY: { value: QualityLevel; label: string; bpp: number }[] = [
   { value: 'low', label: 'Small', bpp: 0.045 },
@@ -410,6 +412,7 @@ export function ExportDialog() {
           {fmt.kind === 'video' && <video src={result.url} controls playsInline />}
           {fmt.kind === 'audio' && <audio src={result.url} controls />}
           {fmt.kind === 'gif' && <img src={result.url} alt="Exported GIF" style={{ objectFit: 'contain' }} />}
+          {fmt.kind !== 'gif' && <NextSteps blob={result.blob} filename={result.filename} />}
         </div>
       )}
 
@@ -424,5 +427,33 @@ export function ExportDialog() {
         </div>
       )}
     </Modal>
+  );
+}
+
+/** Buttons that open the exported file in another Framelumo tool (compress, subtitles, …). */
+function NextSteps({ blob, filename }: { blob: Blob; filename: string }) {
+  const supported = useHandoffSupported();
+  const file = useMemo(() => new File([blob], filename, { type: blob.type }), [blob, filename]);
+  const actions = handoffActions(fileKind(file), { exclude: 'video-editor', group: 'main' });
+  if (!supported || !actions.length) return null;
+  return (
+    <div className="export-next">
+      <span className="hint">Continue in another tool</span>
+      <div className="export-next-list">
+        {actions.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            className="btn small"
+            title={a.hint}
+            onClick={() =>
+              void sendToTool(a.slug, file, { from: 'video-editor', intent: a.intent, newTab: true }).catch((e: Error) => useEditor.getState().toast('error', e.message))
+            }
+          >
+            <ToolIcon id={a.id} size={14} /> {a.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

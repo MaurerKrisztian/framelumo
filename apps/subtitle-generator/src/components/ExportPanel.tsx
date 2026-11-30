@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 import { Clapperboard, Copy, Download, Layers } from 'lucide-react';
-import { Button, Dialog, ProgressBar, toast, useObjectUrl } from '@framelumo/ui';
+import { Button, Dialog, OpenInMenu, ProgressBar, toast, useObjectUrl } from '@framelumo/ui';
 import { copyText, downloadFile, formatBytes, formatDuration, isAbortError, type ConvertProgress, type MediaInfo } from '@framelumo/media';
 import { burnInSubtitles, downloadSubtitles, embedSubtitles, subtitleText } from '../export';
-import type { CaptionLook } from '../captionStyle';
+import type { CaptionLook } from '@framelumo/whisper';
 import type { Cue } from '../store';
 
 export function ExportPanel({ file, info, cues, look }: { file: File; info: MediaInfo; cues: Cue[]; look: CaptionLook }) {
@@ -95,6 +95,7 @@ function RenderDialog({ kind, file, info, cues, look, onClose }: { kind: 'burn' 
             <span className="fl-dim" style={{ marginRight: 'auto' }}>
               {result.name} · {formatBytes(result.size)}
             </span>
+            {kind === 'burn' && <OpenInMenu file={result} from="subtitle-generator" />}
             <Button variant="primary" icon={<Download />} onClick={() => downloadFile(result, result.name)}>
               Download
             </Button>

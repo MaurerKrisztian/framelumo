@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="A portrait photo with its background removed, shown on a transparent checkerboard">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1022"/>
+      <stop offset="1" stop-color="#0a0b10"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c084fc"/>
+      <stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+    <linearGradient id="scene" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#065f46"/>
+      <stop offset="1" stop-color="#a3e635"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fcd9b8"/>
+      <stop offset="1" stop-color="#e8b48c"/>
+    </linearGradient>
+    <pattern id="check" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#1c1f29"/>
+      <rect width="8" height="8" fill="#2a2e3b"/>
+      <rect x="8" y="8" width="8" height="8" fill="#2a2e3b"/>
+    </pattern>
+    <clipPath id="left"><rect x="34" y="40" width="190" height="220" rx="10"/></clipPath>
+    <clipPath id="right"><rect x="256" y="40" width="190" height="220" rx="10"/></clipPath>
+    <g id="person">
+      <path d="M40 260c4-52 34-78 60-78s56 26 60 78z" fill="#7c3aed"/>
+      <rect x="88" y="150" width="24" height="34" rx="10" fill="url(#skin)"/>
+      <ellipse cx="100" cy="128" rx="30" ry="36" fill="url(#skin)"/>
+      <path d="M68 124c-2-30 18-46 34-46 22 0 36 16 32 44-6-14-16-22-34-22-12 0-24 8-32 24z" fill="#3f2a1d"/>
+    </g>
+  </defs>
+  <rect width="480" height="300" fill="url(#bg)"/>
+  <g clip-path="url(#left)">
+    <rect x="34" y="40" width="190" height="220" fill="url(#scene)"/>
+    <circle cx="70" cy="80" r="26" fill="#d9f99d" opacity=".5"/>
+    <rect x="150" y="120" width="40" height="140" fill="#064e3b" opacity=".6"/>
+    <use href="#person" x="29" y="0"/>
+  </g>
+  <rect x="34" y="40" width="190" height="220" rx="10" fill="none" stroke="#2a3343"/>
+  <g clip-path="url(#right)">
+    <rect x="256" y="40" width="190" height="220" fill="url(#check)"/>
+    <use href="#person" x="251" y="0"/>
+  </g>
+  <rect x="256" y="40" width="190" height="220" rx="10" fill="none" stroke="url(#acc)" stroke-width="2"/>
+  <circle cx="240" cy="150" r="17" fill="url(#acc)"/>
+  <path d="M233 150h14M241 143l7 7-7 7" fill="none" stroke="#1a1022" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700" fill="#f5d0fe">
+    <rect x="266" y="270" width="96" height="20" rx="10" fill="#2a1236" stroke="#6b2a7d"/><text x="276" y="284">Transparent PNG</text>
+    <rect x="368" y="270" width="68" height="20" rx="10" fill="#2a1236" stroke="#6b2a7d"/><text x="378" y="284">On-device</text>
+  </g>
+</svg>

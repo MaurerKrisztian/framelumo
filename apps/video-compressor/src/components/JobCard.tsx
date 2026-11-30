@@ -1,6 +1,6 @@
 import { memo } from 'react';
-import { AlertTriangle, Check, Download, FileAudio, Film, Info, MoreHorizontal, Play, Scissors, Share2, X } from 'lucide-react';
-import { Badge, Button, ProgressBar } from '@framelumo/ui';
+import { AlertTriangle, Check, Download, FileAudio, Film, Info, Play, Scissors, Share2, X } from 'lucide-react';
+import { Badge, Button, OpenInMenu, ProgressBar } from '@framelumo/ui';
 import {
   canShareFile,
   codecLabel,
@@ -11,10 +11,8 @@ import {
   formatTimePrecise,
   percentChange,
   resolutionLabel,
-  sendToTool,
   shareFile,
 } from '@framelumo/media';
-import { toast } from '@framelumo/ui';
 import { cancelJob, removeJob, resultKey, type Job } from '../jobs';
 import { planJob } from '../plan';
 import type { Settings } from '../settings';
@@ -24,7 +22,6 @@ interface Props {
   settings: Settings;
   onTrim: (job: Job) => void;
   onPreview: (job: Job) => void;
-  canHandoff: boolean;
 }
 
 function sourceLine(job: Job): string {
@@ -45,7 +42,7 @@ function statusText(job: Job): string {
   return `${pass}${pct}${speed}${eta}`;
 }
 
-export const JobCard = memo(function JobCard({ job, settings, onTrim, onPreview, canHandoff }: Props) {
+export const JobCard = memo(function JobCard({ job, settings, onTrim, onPreview }: Props) {
   const plan = job.info ? planJob(job.info, settings, job.trim) : null;
   const result = job.result;
   const outdated = !!result && result.key !== resultKey(settings, job.trim);
@@ -156,33 +153,14 @@ export const JobCard = memo(function JobCard({ job, settings, onTrim, onPreview,
                   Share
                 </Button>
               )}
-              {canHandoff && result.plan.video && (
-                <details className="vc-menu">
-                  <summary className="fl-btn fl-btn-ghost fl-btn-sm fl-btn-icon" title="More actions" aria-label="More actions">
-                    <MoreHorizontal aria-hidden="true" />
-                  </summary>
-                  <div className="vc-menu-list">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.currentTarget.closest('details')?.removeAttribute('open');
-                        void handoff('video-editor', result.file);
-                      }}
-                    >
-                      Edit in Video Editor
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.currentTarget.closest('details')?.removeAttribute('open');
-                        void handoff('subtitle-generator', result.file);
-                      }}
-                    >
-                      Add subtitles
-                    </button>
-                  </div>
-                </details>
-              )}
+              <OpenInMenu
+                file={result.file}
+                from="video-compressor"
+                size="sm"
+                variant="ghost"
+                label="More"
+                exclude={result.file.type === 'image/gif' ? ['background-remover', 'image-compressor'] : undefined}
+              />
             </div>
           </div>
         )}
@@ -214,12 +192,3 @@ export const JobCard = memo(function JobCard({ job, settings, onTrim, onPreview,
     </li>
   );
 });
-
-async function handoff(slug: 'video-editor' | 'subtitle-generator', file: File) {
-  try {
-    toast(`Opening in ${slug === 'video-editor' ? 'Video Editor' : 'Subtitle Generator'}…`);
-    await sendToTool(slug, file, { from: 'video-compressor', newTab: true });
-  } catch (e) {
-    toast((e as Error).message, { tone: 'error' });
-  }
-}

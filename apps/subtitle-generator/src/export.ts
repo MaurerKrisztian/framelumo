@@ -22,7 +22,7 @@ import {
   type MediaInfo,
 } from '@framelumo/media';
 import { captionAt, toSRT, toTranscript, toVTT, type Caption } from '@framelumo/whisper';
-import { drawCaption, loadLookFonts, type CaptionLook } from './captionStyle';
+import { drawCaption, loadLookFonts, type CaptionLook } from '@framelumo/whisper';
 
 export type TextFormat = 'srt' | 'vtt' | 'txt';
 

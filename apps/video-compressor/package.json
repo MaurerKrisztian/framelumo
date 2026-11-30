@@ -18,11 +18,15 @@
     "tags": [
       "Discord-ready",
       "Exact size target",
-      "MP4 · WebM · MOV",
+      "MP4 \u00b7 WebM \u00b7 MOV",
       "GIF",
-      "MP3 · WAV",
+      "MP3 \u00b7 WAV",
       "Batch"
-    ]
+    ],
+    "budget": {
+      "initialKb": 310,
+      "totalMb": 4
+    }
   },
   "scripts": {
     "dev": "vite",

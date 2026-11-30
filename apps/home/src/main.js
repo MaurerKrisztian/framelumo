@@ -1,6 +1,7 @@
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import './style.css';
+import './files.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 

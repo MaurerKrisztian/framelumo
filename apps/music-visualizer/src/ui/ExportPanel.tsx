@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { handoffSupported, sendToTool } from '@framelumo/media/handoff';
+import { handoffActions } from '@framelumo/media/tools';
 import { engineImages, preview } from '../app/preview';
-import { appStore, getAudioBuffer, player, reactOptions } from '../app/session';
+import { appStore, getAudioBuffer, player, reactOptions, toast } from '../app/session';
 import { estimateBytes, isFramed, safeFileName, saveFile, supportsWebCodecs, targetBitrate, type ExportProgress, type ExportResult } from '../export/settings';
 import { recordRealtime, supportsRealtime } from '../export/realtime';
 import { ensureFont, fontsVersion, fontWeight } from '../project/fonts';
@@ -303,6 +305,7 @@ export function ExportPanel() {
                                         Close
                                     </button>
                                 </div>
+                                {job.blob && <ContinueIn blob={job.blob} fileName={job.result.fileName} />}
                             </>
                         )}
                         {job.error && (
@@ -340,6 +343,38 @@ function TimeInput({ label, value, onChange }: { label: string; value: number; o
             <button className="btn small ghost" onClick={() => onChange(player.currentTime)} title="Use the playhead position">
                 ← playhead
             </button>
+        </div>
+    );
+}
+
+/** Opens the rendered video in another Framelumo tool (compress for Discord, add subtitles, …). */
+function ContinueIn({ blob, fileName }: { blob: Blob; fileName: string }) {
+    const [supported, setSupported] = useState(false);
+    useEffect(() => {
+        let alive = true;
+        void handoffSupported().then((ok) => alive && setSupported(ok));
+        return () => {
+            alive = false;
+        };
+    }, []);
+    const file = useMemo(() => new File([blob], fileName, { type: blob.type || 'video/mp4' }), [blob, fileName]);
+    if (!supported) return null;
+    const actions = handoffActions('video', { exclude: 'music-visualizer', group: 'main' });
+    return (
+        <div className="continue-in">
+            <span className="lbl">Continue in another tool</span>
+            <div className="row">
+                {actions.map((a) => (
+                    <button
+                        key={a.id}
+                        className="btn ghost"
+                        title={a.hint}
+                        onClick={() => void sendToTool(a.slug, file, { from: 'music-visualizer', intent: a.intent, newTab: true }).catch((e: Error) => toast(e.message, 'error'))}
+                    >
+                        {a.label}
+                    </button>
+                ))}
+            </div>
         </div>
     );
 }

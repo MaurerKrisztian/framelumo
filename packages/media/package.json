@@ -5,7 +5,17 @@
   "type": "module",
   "description": "Shared media helpers for Framelumo tools: probing, conversion and compression (Mediabunny + WebCodecs), GIF encoding, on-device storage, downloads and handing files between tools.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./site": "./src/site.ts",
+    "./tools": "./src/tools.ts",
+    "./storage": "./src/storage.ts",
+    "./handoff": "./src/handoff.ts",
+    "./incoming": "./src/incoming.ts",
+    "./support": "./src/support.ts",
+    "./format": "./src/format.ts",
+    "./audio": "./src/audio.ts",
+    "./zip": "./src/zip.ts",
+    "./download": "./src/download.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

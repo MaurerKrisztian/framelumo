@@ -3,7 +3,7 @@ import { Music } from 'lucide-react';
 import { useObjectUrl } from '@framelumo/ui';
 import type { MediaInfo } from '@framelumo/media';
 import { captionAt } from '@framelumo/whisper';
-import { drawCaption, loadLookFonts, type CaptionLook } from '../captionStyle';
+import { drawCaption, loadLookFonts, type CaptionLook } from '@framelumo/whisper';
 import type { Cue } from '../store';
 
 export interface PlayerApi {

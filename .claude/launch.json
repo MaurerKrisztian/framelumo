@@ -8,6 +8,11 @@
     { "name": "music-visualizer-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:music-visualizer", "--", "--strictPort"], "port": 5174 },
     { "name": "video-compressor-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:video-compressor", "--", "--strictPort"], "port": 5175 },
     { "name": "subtitle-generator-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:subtitle-generator", "--", "--strictPort"], "port": 5176 },
-    { "name": "screen-recorder-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:screen-recorder", "--", "--strictPort"], "port": 5177 }
+    { "name": "screen-recorder-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:screen-recorder", "--", "--strictPort"], "port": 5177 },
+    { "name": "image-compressor-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:image-compressor", "--", "--strictPort"], "port": 5178 },
+    { "name": "background-remover-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:background-remover", "--", "--strictPort"], "port": 5179 },
+    { "name": "audio-cleaner-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:audio-cleaner", "--", "--strictPort"], "port": 5180 },
+    { "name": "social-reframe-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:social-reframe", "--", "--strictPort"], "port": 5181 },
+    { "name": "video-tools-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:video-tools", "--", "--strictPort"], "port": 5182 }
   ]
 }

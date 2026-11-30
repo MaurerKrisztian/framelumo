@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, FilePlus2, Gauge, Layers, Lock, Scissors, Trash2, Zap } from 'lucide-react';
-import { AppShell, Button, Choices, DropOverlay, DropZone, Notice, ProgressBar, Toaster, pickFiles, toast, useBeforeUnload, useFileDrop, usePersistentState } from '@framelumo/ui';
-import { downloadFiles, formatBytes, handoffSupported, MEDIA_ACCEPT, READABLE_FORMATS_TEXT, receiveHandoff } from '@framelumo/media';
+import { AppShell, BrowserSupport, Button, Choices, DropOverlay, DropZone, ProgressBar, Toaster, pickFiles, toast, useBeforeUnload, useFileDrop, useIncomingFiles, usePersistentState } from '@framelumo/ui';
+import { downloadFiles, filterMedia, formatBytes, MEDIA_ACCEPT, READABLE_FORMATS_TEXT } from '@framelumo/media';
 import { GOALS, SettingsPanel } from './components/SettingsPanel';
 import { JobCard } from './components/JobCard';
 import { TrimDialog } from './components/TrimDialog';
@@ -19,34 +19,27 @@ const ACTION_LABEL: Record<Goal, string> = {
   audio: 'Extract audio',
 };
 
-const missingWebCodecs = typeof VideoEncoder === 'undefined' || typeof VideoDecoder === 'undefined';
-
 export function App() {
   const [stored, setStored] = usePersistentState<Settings>('framelumo.compressor.settings', DEFAULT_SETTINGS);
   const settings = useMemo(() => sanitizeSettings(stored), [stored]);
   const { jobs, running } = useJobsState();
   const [trimJob, setTrimJob] = useState<string | null>(null);
   const [previewJob, setPreviewJob] = useState<string | null>(null);
-  const [canHandoff, setCanHandoff] = useState(false);
 
   const onFiles = useCallback((files: File[]) => addFiles(files), []);
   const dragging = useFileDrop(onFiles, { accept: MEDIA_ACCEPT }, (bad) =>
     toast(`${bad.length === 1 ? `"${bad[0].name}" isn't` : `${bad.length} files aren't`} video or audio. Supported: ${READABLE_FORMATS_TEXT}.`, { tone: 'error' }),
   );
 
-  // Files sent from another tool ("Compress for Discord" in the screen recorder, …).
-  const received = useRef(false);
-  useEffect(() => {
-    void handoffSupported().then(setCanHandoff);
-    if (received.current) return;
-    received.current = true;
-    void receiveHandoff().then((r) => {
-      if (!r) return;
-      if (r.intent === 'discord') setStored({ ...settings, goal: 'size', sizePreset: 'discord' });
-      addFiles([r.file]);
-      toast(`Added ${r.file.name}`, { tone: 'success' });
-    });
-  }, []);
+  // Files sent from another tool ("Compress for Discord" in the screen recorder, …), shared from
+  // another app or opened with the installed app.
+  useIncomingFiles((r) => {
+    const files = filterMedia(r.files, ['video', 'audio']);
+    if (!files.length) return;
+    if (r.intent === 'discord') setStored((s) => ({ ...sanitizeSettings(s), goal: 'size', sizePreset: 'discord' }));
+    addFiles(files);
+    toast(files.length === 1 ? `Added ${files[0].name}` : `Added ${files.length} files`, { tone: 'success' });
+  });
 
   useBeforeUnload(running, 'Files are still being processed.');
 
@@ -78,13 +71,7 @@ export function App() {
   return (
     <AppShell title="Video Compressor & Converter" icon="./favicon.svg" accent={ACCENT}>
       <DropOverlay visible={dragging} label="Drop to add videos" />
-      {missingWebCodecs && (
-        <div style={{ marginBottom: 16 }}>
-          <Notice tone="warn" title="Your browser can’t encode video">
-            This tool needs WebCodecs. Use a recent Chrome, Edge, Firefox or Safari. Audio conversion may still work.
-          </Notice>
-        </div>
-      )}
+      <BrowserSupport required={['video-encode']} optional={['storage']} />
 
       {jobs.length === 0 ? (
         <Landing onFiles={onFiles} dragging={dragging} onGoal={chooseGoal} settings={settings} />
@@ -109,7 +96,7 @@ export function App() {
             </div>
             <ul className="vc-jobs">
               {jobs.map((job) => (
-                <JobCard key={job.id} job={job} settings={settings} onTrim={(j: Job) => setTrimJob(j.id)} onPreview={(j: Job) => setPreviewJob(j.id)} canHandoff={canHandoff} />
+                <JobCard key={job.id} job={job} settings={settings} onTrim={(j: Job) => setTrimJob(j.id)} onPreview={(j: Job) => setPreviewJob(j.id)} />
               ))}
             </ul>
           </section>

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { incomingChecked, listenForIncomingFiles } from '@framelumo/media/incoming';
+import { siteRoot } from '@framelumo/media/site';
 import { appStore, loadAudio, loadLyricsFile, player, restoreSession, seek, startAutosave, startLive, stopLive, toast, togglePlay } from './app/session';
 import { canShareComputerAudio } from './audio/liveInput';
 import { isArtifactView, safeFileName, saveFile } from './export/settings';
@@ -104,7 +106,17 @@ export default function App() {
 
     useEffect(() => {
         startAutosave();
-        void restoreSession();
+        // Audio sent from another Framelumo tool, shared from another app or opened with the
+        // installed app ("Open with…") replaces the last session; otherwise that is restored.
+        let received = false;
+        const stop = listenForIncomingFiles(({ files }) => {
+            received = true;
+            void handleFiles(files);
+        });
+        void incomingChecked().then(() => {
+            if (!received) void restoreSession();
+        });
+        return stop;
     }, []);
 
     useEffect(() => {
@@ -192,6 +204,9 @@ export default function App() {
         <div className="app">
             <header className="topbar">
                 <div className="brand">
+                    <a className="brand-home" href={siteRoot()} title="All Framelumo tools">
+                        Framelumo
+                    </a>
                     <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={26} height={26} />
                     <span className="brand-name">Canvasbeats</span>
                     <span className="brand-tag">music visualizer</span>

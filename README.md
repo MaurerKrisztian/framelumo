@@ -4,12 +4,17 @@ A monorepo of client-side web tools, built into **one static website** and deplo
 
 | URL                      | Source                    | What it does                                                         |
 | ------------------------ | ------------------------- | -------------------------------------------------------------------- |
-| `/`                      | `apps/home`               | Tool list                                                            |
+| `/`                      | `apps/home`               | Tool list, quick tools, your files & storage                         |
 | `/video-editor/`         | `apps/video-editor`       | Multi-track video & audio editor                                     |
 | `/music-visualizer/`     | `apps/music-visualizer`   | Beat-synced music visualizer (Canvasbeats)                           |
 | `/video-compressor/`     | `apps/video-compressor`   | Compress to a size limit (Discord 20 MB…), convert, GIF, extract audio |
+| `/social-reframe/`       | `apps/social-reframe`     | 16:9 → 9:16 / 1:1 / 4:5 with face tracking (MediaPipe) and on-device captions |
 | `/subtitle-generator/`   | `apps/subtitle-generator` | Whisper speech-to-text on the device; edit, SRT/VTT, burn-in, MKV    |
+| `/audio-cleaner/`        | `apps/audio-cleaner`      | Noise removal (RNNoise), leveler, LUFS normalization, pause shortening, for audio and video |
 | `/screen-recorder/`      | `apps/screen-recorder`    | Screen/window/tab or a selected area + camera bubble + mic/system audio → MP4 |
+| `/background-remover/`   | `apps/background-remover` | On-device AI cut-outs: transparent PNG, colour, blur or a new background |
+| `/image-compressor/`     | `apps/image-compressor`   | JPG/PNG/WebP/AVIF (Squoosh codecs) to a quality or size limit, resize, batch ZIP |
+| `/video-tools/…`         | `apps/video-tools`        | Quick tools, one page each: rotate/flip, mute, speed, merge, extract frames, media info |
 
 Until a custom domain is set the site lives at `https://maurerkrisztian.github.io/framelumo/`.
 
@@ -38,7 +43,8 @@ pnpm dev:video-editor            # one app (also dev:home, dev:music-visualizer,
 ```
 
 Dev ports: home 5170, video-editor 5173, music-visualizer 5174, video-compressor 5175,
-subtitle-generator 5176, screen-recorder 5177.
+subtitle-generator 5176, screen-recorder 5177, image-compressor 5178, background-remover 5179,
+audio-cleaner 5180, social-reframe 5181, video-tools 5182.
 
 ```bash
 pnpm build                       # build all apps, then assemble them into dist/
@@ -54,6 +60,10 @@ pnpm preview --base /framelumo/  # same, mounted under the repo name like a proj
 
 ```bash
 pnpm test && pnpm lint && pnpm typecheck
+```
+
+```bash
+pnpm size                        # after pnpm build: first-load and total size of every app vs. its budget
 ```
 
 Run any script of one app with `pnpm --filter @framelumo/<app> <script>`, for example
@@ -77,7 +87,11 @@ Apps are discovered from `apps/*/package.json`: any package with a `framelumo` f
   "preview": "preview.svg",     // optional, card illustration (480×300) in the app's public/ folder
   "accent": ["#7c5cff", "#22d3ee"], // optional, card glow / border colours
   "tags": ["MP4", "GIF"],       // optional, feature chips on the card
-  "order": 10                   // optional, sort order on the home page
+  "order": 10,                  // optional, sort order on the home page
+  "budget": { "initialKb": 300, "totalMb": 10 }, // optional, checked by `pnpm size` (see below)
+  "pages": [                    // optional, further pages of a multi-page app (see "Quick tools")
+    { "path": "rotate-video", "title": "Rotate & Flip Video", "description": "…", "icon": "icons/rotate-video.svg", "tags": ["…"] }
+  ]
 }
 ```
 
@@ -94,6 +108,19 @@ and must not assume it is at the domain root (no absolute `/foo` URLs, service w
 
 Shared code goes in `packages/<name>` and is added to an app with `"@framelumo/<name>": "workspace:*"`.
 
+To accept files from outside, call `useIncomingFiles` (`@framelumo/ui`) once, add the tool to
+`TOOL_ACTIONS` in `packages/media/src/tools.ts` (so other tools offer it in their "Open in…" menu),
+and give its `manifest.webmanifest` `file_handlers` and a `share_target` (copy one from an existing
+tool) with `shareTarget: true` in its `offlineServiceWorker` options.
+
+### Multi-page apps (quick tools)
+
+`apps/video-tools` is one Vite build with one HTML page per tool (`rotate-video/index.html`, …), so
+each task has its own URL, title and description for search engines while sharing code chunks. The
+pages are listed in `framelumo.pages`; the site build gives each a canonical link and a sitemap
+entry, and the home page lists them under "Quick tools". Deeper pages declare where the site root is
+with `<meta name="framelumo:root" content="../../">` (used by the header link and hand-offs).
+
 ## Shared packages
 
 Packages are plain TypeScript source (no build step): apps compile them with their own Vite and `tsc`, so a
@@ -102,9 +129,9 @@ change in a package shows up in every app immediately. Each package has `typeche
 
 | Package              | What it holds                                                                                                         |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `@framelumo/ui`      | React UI kit: `AppShell` (header, privacy badge, footer), drop zone + page-wide drop/paste, buttons, segmented controls, choice tiles, trim slider, dialogs, toasts, hooks. Import `@framelumo/ui/styles.css` once. |
-| `@framelumo/media`   | Media helpers on Mediabunny/WebCodecs: `probe`, `convertMedia` / `convertToSize` (re-encodes until a file fits a size limit), `videoToGif`, size/bitrate planning (`planForSize`), codec checks with WASM AAC/MP3 fallbacks, OPFS storage, downloads, hand-off between tools. |
-| `@framelumo/whisper` | On-device speech recognition: the Whisper worker (Transformers.js + ONNX Runtime, WebGPU or WASM), `decodeSpeechAudio`, `transcribeAudio`, caption grouping, SRT/VTT parsing and writing. Used by the subtitle generator and the video editor. |
+| `@framelumo/ui`      | React UI kit: `AppShell` (header, privacy badge, footer), drop zone + page-wide drop/paste, buttons, segmented controls, choice tiles, trim slider, dialogs, toasts, hooks, the "Open in…" menu (`OpenInMenu`, `OpenInList`), `useIncomingFiles` and `BrowserSupport` (explains missing browser features up front). Import `@framelumo/ui/styles.css` once. |
+| `@framelumo/media`   | Media helpers on Mediabunny/WebCodecs: `probe`, `convertMedia` / `convertToSize` (re-encodes until a file fits a size limit), `convertWith` (custom conversions), `videoToGif`, size/bitrate planning (`planForSize`), codec checks with WASM AAC/MP3 fallbacks, OPFS storage, downloads, ZIP, hand-off between tools and the tool registry, incoming files (hand-off, share target, file handlers), feature checks. Audio: streaming decode (`streamAudio`), LUFS meter (BS.1770), look-ahead limiter, silence detection, time-stretch. Framework-free modules are also exported on their own (`@framelumo/media/handoff`, `/tools`, `/storage`, …) for apps that don't need Mediabunny. |
+| `@framelumo/whisper` | On-device speech recognition: the Whisper worker (Transformers.js + ONNX Runtime, WebGPU or WASM), `decodeSpeechAudio`, `transcribeAudio`, caption grouping, caption styles (`drawCaption`), SRT/VTT parsing and writing. Used by the subtitle generator, the video editor and social reframe. |
 
 `scripts/vite-offline.mjs` is a Vite plugin that gives a tool an offline service worker (`offlineServiceWorker({ cachePrefix })`).
 
@@ -112,15 +139,30 @@ change in a package shows up in every app immediately. Each package has `typeche
 
 Every tool is served from the same origin, so they share the browser's Origin Private File System. A tool
 calls `sendToTool('video-compressor', file, { intent: 'discord' })`; the file is stored in OPFS and the other
-tool opens with `#handoff=<id>` and picks it up with `receiveHandoff()`. Nothing is uploaded. This is how the
-screen recorder offers "Compress for Discord", "Add subtitles" and "Edit in Video Editor". In development each
-app runs on its own port (a separate origin), so hand-off only works in the assembled site
-(`pnpm build && pnpm preview`).
+tool opens with `#handoff=<id>` and picks it up with `listenForIncomingFiles()` (or the `useIncomingFiles`
+hook). Nothing is uploaded. The "Open in…" menu (`OpenInMenu` in `@framelumo/ui`) lists every tool that
+accepts the file's kind, from the registry in `packages/media/src/tools.ts`, so results can move on to
+the next tool (compress, add subtitles, clean the sound, reframe, remove a background…). The home page
+lists stored recordings and hand-offs under "Your files & storage", with sizes and buttons to free space.
+In development each app runs on its own port (a separate origin), so hand-off only works in the assembled
+site (`pnpm build && pnpm preview`).
+
+When a tool is installed as an app, files also arrive from outside: "Open with…" on the desktop
+(`file_handlers` in the manifest, delivered through `launchQueue`) and the share sheet on phones
+(`share_target`: the service worker stores the shared files and opens the tool with `#share=<id>`).
+`listenForIncomingFiles` handles all three.
+
+## Size budgets
+
+`pnpm size` (run after `pnpm build`, and in CI) prints each app's first load (the JS and CSS a page needs
+before it works, gzip) and total build size, and fails when an app is over the `budget` in its
+`framelumo` field. Heavy parts (AI runtimes, models, WASM codecs, encoders) should be loaded with a
+dynamic `import()` so they don't count towards the first load.
 
 ## Deploying
 
-`.github/workflows/deploy.yml` lints, tests and builds on every push and pull request, and deploys `dist/`
-to GitHub Pages on pushes to `main`.
+`.github/workflows/deploy.yml` lints, tests, builds and checks size budgets on every push and pull
+request, and deploys `dist/` to GitHub Pages on pushes to `main`.
 
 One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Captions, Download, Minimize2, RotateCcw, Scissors, Share2, Trash2 } from 'lucide-react';
-import { Button, Notice, toast, useObjectUrl } from '@framelumo/ui';
-import { canShareFile, downloadFile, formatBytes, formatDuration, handoffSupported, sendToTool, shareFile, type ToolSlug } from '@framelumo/media';
+import { useEffect, useMemo, useState } from 'react';
+import { Download, RotateCcw, Share2, Trash2 } from 'lucide-react';
+import { Button, Notice, OpenInList, OpenInMenu, useObjectUrl } from '@framelumo/ui';
+import { canShareFile, downloadFile, formatBytes, formatDuration, shareFile } from '@framelumo/media';
 import { fileName } from '../recorder/library';
 import { closeReview, remove, rename, useSession, type Review as ReviewData } from '../session';
 
@@ -10,19 +10,12 @@ export function Review({ review }: { review: ReviewData }) {
   const { meta, file } = review;
   const url = useObjectUrl(file);
   const [name, setName] = useState(meta.name);
-  const [canHandoff, setCanHandoff] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   useEffect(() => setName(meta.name), [meta.name]);
-  useEffect(() => void handoffSupported().then(setCanHandoff), []);
   const outName = fileName({ name, ext: meta.ext });
-
-  const send = async (slug: ToolSlug, intent?: string) => {
-    try {
-      await sendToTool(slug, new File([file], outName, { type: file.type }), { from: 'screen-recorder', intent, newTab: true, path: ['recordings', `${meta.id}.${meta.ext}`] });
-    } catch (e) {
-      toast((e as Error).message, { tone: 'error' });
-    }
-  };
+  const named = useMemo(() => new File([file], outName, { type: file.type }), [file, outName]);
+  // Other tools read the recording straight from on-device storage instead of a copy.
+  const stored = ['recordings', `${meta.id}.${meta.ext}`];
 
   return (
     <div className="sr-review">
@@ -61,20 +54,10 @@ export function Review({ review }: { review: ReviewData }) {
               Share
             </Button>
           )}
-          {canHandoff && (
-            <div className="sr-next">
-              <div className="fl-section-title">Next</div>
-              <Button variant="secondary" block icon={<Minimize2 />} onClick={() => void send('video-compressor', 'discord')} title="Opens the Video Compressor set to Discord's 20 MB limit">
-                Compress for Discord
-              </Button>
-              <Button variant="secondary" block icon={<Captions />} onClick={() => void send('subtitle-generator')}>
-                Add subtitles
-              </Button>
-              <Button variant="secondary" block icon={<Scissors />} onClick={() => void send('video-editor')}>
-                Edit in Video Editor
-              </Button>
-            </div>
-          )}
+          <div className="sr-next">
+            <OpenInList file={named} from="screen-recorder" path={stored} />
+            <OpenInMenu file={named} from="screen-recorder" path={stored} group="quick" label="Quick tools" variant="ghost" block />
+          </div>
           <hr className="fl-divider" />
           <div className="fl-btn-row">
             <Button variant="ghost" icon={<RotateCcw />} onClick={closeReview}>

@@ -1,0 +1,302 @@
+/* Background Remover. Shared look comes from @framelumo/ui; these are app layout styles. */
+
+.bg-landing {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.bg-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 22px;
+  align-items: start;
+}
+
+.bg-side {
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
+}
+
+.bg-side .fl-field + .fl-field,
+.bg-side .fl-field + .bg-swatches,
+.bg-side .bg-swatches + .fl-field,
+.bg-side .fl-btn + .fl-field {
+  margin-top: 14px;
+}
+
+.bg-side .fl-field + .fl-btn {
+  margin-top: 10px;
+}
+
+@media (max-width: 980px) {
+  .bg-layout {
+    grid-template-columns: 1fr;
+  }
+  .bg-side {
+    position: static;
+  }
+}
+
+/* ---------- model status ---------- */
+
+.bg-model {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: 13px;
+}
+
+.bg-model-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.bg-model-row > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+/* ---------- preview ---------- */
+
+.bg-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bg-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  max-height: 68vh;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.bg-preview.is-transparent {
+  background:
+    repeating-conic-gradient(#1c1f29 0 25%, #262a36 0 50%) 0 0 / 20px 20px;
+}
+
+.bg-preview canvas,
+.bg-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(68vh - 26px);
+  object-fit: contain;
+}
+
+.bg-preview canvas {
+  width: auto;
+  height: auto;
+}
+
+.bg-preview .bg-original {
+  position: absolute;
+  inset: 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  max-height: none;
+  background: var(--surface);
+}
+
+.bg-working {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(10, 11, 16, 0.85);
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+
+.bg-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bg-preview-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+
+.bg-empty {
+  min-height: 320px;
+}
+
+/* ---------- strip ---------- */
+
+.bg-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0 10px;
+  flex-wrap: wrap;
+}
+
+.bg-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.bg-thumb {
+  position: relative;
+}
+
+.bg-thumb > button:first-child {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-3);
+  cursor: pointer;
+}
+
+.bg-thumb.is-selected > button:first-child {
+  border-color: var(--accent);
+}
+
+.bg-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bg-thumb.is-queued img {
+  opacity: 0.55;
+}
+
+.bg-thumb-badge {
+  position: absolute;
+  inset: auto 4px 4px auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+}
+
+.bg-thumb-badge .fl-spinner {
+  width: 12px;
+  height: 12px;
+}
+
+.bg-thumb-badge.is-error {
+  color: var(--danger);
+}
+
+.bg-thumb-badge svg {
+  width: 13px;
+  height: 13px;
+}
+
+.bg-thumb-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.bg-thumb:hover .bg-thumb-x,
+.bg-thumb-x:focus-visible {
+  opacity: 1;
+}
+
+.bg-thumb-x svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---------- settings ---------- */
+
+.bg-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bg-swatch {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.bg-swatch.is-on {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bg-swatch-pick {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: conic-gradient(from 90deg, #f43f5e, #f59e0b, #22c55e, #3b82f6, #a855f7, #f43f5e);
+}
+
+.bg-swatch-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.bg-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}

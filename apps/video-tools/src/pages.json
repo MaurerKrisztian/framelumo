@@ -1,0 +1,38 @@
+[
+  {
+    "path": "rotate-video",
+    "title": "Rotate & Flip Video",
+    "short": "Rotate & flip",
+    "description": "Turn sideways phone videos upright or mirror them. Rotation is lossless when possible, so the quality stays the same."
+  },
+  {
+    "path": "mute-video",
+    "title": "Remove Audio from Video",
+    "short": "Remove audio",
+    "description": "Mute a video by removing its sound track. Takes seconds because the picture is copied, not re-encoded."
+  },
+  {
+    "path": "change-video-speed",
+    "title": "Change Video Speed",
+    "short": "Change speed",
+    "description": "Speed up or slow down a video from 0.25× to 16×. Keep the voices natural, change their pitch, or drop the sound."
+  },
+  {
+    "path": "merge-videos",
+    "title": "Merge Videos",
+    "short": "Merge videos",
+    "description": "Join several clips into one video in the order you choose. Different sizes and formats are fine."
+  },
+  {
+    "path": "extract-frames",
+    "title": "Extract Frames",
+    "short": "Extract frames",
+    "description": "Save stills from a video every few seconds, a set number of frames, or the exact moment you pick. Make a contact sheet too."
+  },
+  {
+    "path": "media-info",
+    "title": "Media Info",
+    "short": "Media info",
+    "description": "See what is inside a video or audio file: container, codecs, bitrate, frame rate, resolution, color, tracks and tags."
+  }
+]

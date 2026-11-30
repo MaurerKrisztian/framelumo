@@ -39,6 +39,8 @@ jobs:
           # SITE_URL=https://www.yourdomain.com and CUSTOM_DOMAIN=www.yourdomain.com
           SITE_URL: ${{ vars.SITE_URL }}
           CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
+      # Fails when an app grows past its size budget (framelumo.budget in its package.json).
+      - run: pnpm size
       - uses: actions/configure-pages@v6
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v5

@@ -22,7 +22,11 @@
       "Text & titles",
       "Transitions",
       "Auto captions"
-    ]
+    ],
+    "budget": {
+      "initialKb": 380,
+      "totalMb": 40
+    }
   },
   "scripts": {
     "dev": "vite",
@@ -47,6 +51,7 @@
     "@fontsource/playfair-display": "5.3.0",
     "@fontsource/poppins": "5.3.0",
     "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
     "@framelumo/whisper": "workspace:*",
     "gifenc": "1.0.3",
     "immer": "11.2.10",

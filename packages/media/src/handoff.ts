@@ -9,9 +9,10 @@
  */
 import { getDirectory, listDirectory, readFileAt, readJson, removeEntry, storageSupported, writeBlob, writeJson } from './storage';
 import { safeFilename } from './format';
+import { siteRoot } from './site';
+import type { ToolSlug } from './tools';
 
-/** URL folders of the tools that can receive files. */
-export type ToolSlug = 'video-editor' | 'video-compressor' | 'subtitle-generator' | 'screen-recorder';
+export type { ToolSlug } from './tools';
 
 export interface HandoffMeta {
   name: string;
@@ -35,24 +36,27 @@ const MAX_AGE = 24 * 3600_000;
 
 export const handoffSupported = storageSupported;
 
-/** Relative URL of a tool, e.g. "../video-editor/". */
+/** Relative URL of a tool, e.g. "../video-editor/" (deeper pages declare the site root, see site.ts). */
 export function toolUrl(slug: ToolSlug): string {
-  return `../${slug}/`;
+  return `${siteRoot()}${slug}/`;
 }
 
 /**
  * Stores `file` for another tool and opens it there. With `newTab`, the tab is opened right away
  * (inside the click, so pop-up blockers allow it) and pointed at the tool once the file is stored.
+ * `file` may be a function that creates the file (e.g. renders a result) after the tab is open.
  * `path` hands over a file that already lives in OPFS (e.g. a saved recording) without copying it.
  */
 export async function sendToTool(
   slug: ToolSlug,
-  file: File,
+  file: File | (() => Promise<File>),
   opts: { intent?: string; from?: string; newTab?: boolean; path?: string[] } = {},
 ): Promise<void> {
+  // Open the tab first, inside the click, so pop-up blockers allow it even if the file takes a moment.
   const tab = opts.newTab ? window.open('', '_blank') : null;
   try {
     if (!(await storageSupported())) throw new Error('This browser cannot pass files between tools. Download the file and open it in the other tool.');
+    if (typeof file === 'function') file = await file();
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
     const name = safeFilename(file.name, 'media');
     if (!opts.path) await writeBlob([DIR, id, name], file);
@@ -88,8 +92,9 @@ export async function receiveHandoff(): Promise<ReceivedFile | null> {
   return { file, intent: meta.intent, from: meta.from };
 }
 
-/** Deletes hand-offs older than a day. Call once at startup. */
+/** Deletes hand-offs (and files shared from other apps) older than a day. Call once at startup. */
 export async function cleanupHandoffs(): Promise<void> {
+  await cleanupShared().catch(() => {});
   if (!(await storageSupported())) return;
   const now = Date.now();
   for (const entry of await listDirectory([DIR])) {
@@ -99,4 +104,18 @@ export async function cleanupHandoffs(): Promise<void> {
   }
   // Make sure the folder exists so listing it later is cheap.
   await getDirectory([DIR]).catch(() => {});
+}
+
+/** Cache that the service worker puts files shared from other apps into (see vite-offline.mjs). */
+export const SHARE_CACHE = 'framelumo-share';
+
+async function cleanupShared(): Promise<void> {
+  if (typeof caches === 'undefined' || !(await caches.has(SHARE_CACHE))) return;
+  const cache = await caches.open(SHARE_CACHE);
+  const now = Date.now();
+  for (const req of await cache.keys()) {
+    const res = await cache.match(req);
+    const created = Number(res?.headers.get('x-created') ?? 0);
+    if (!res || !created || now - created > MAX_AGE) await cache.delete(req);
+  }
 }

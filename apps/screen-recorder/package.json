@@ -21,7 +21,11 @@
       "Camera bubble",
       "Mic + system audio",
       "No time limit"
-    ]
+    ],
+    "budget": {
+      "initialKb": 300,
+      "totalMb": 4
+    }
   },
   "scripts": {
     "dev": "vite",

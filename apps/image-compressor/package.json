@@ -1,0 +1,56 @@
+{
+  "name": "@framelumo/image-compressor",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Compress and convert images (JPG, PNG, WebP, AVIF) to a quality or a size limit, in batches, entirely in the browser.",
+  "type": "module",
+  "framelumo": {
+    "slug": "image-compressor",
+    "title": "Image Compressor & Converter",
+    "order": 60,
+    "icon": "favicon.svg",
+    "description": "Make photos and screenshots smaller, or convert between JPG, PNG, WebP and AVIF. Pick a quality or a size limit, resize, and do a whole batch at once.",
+    "preview": "preview.svg",
+    "accent": [
+      "#38bdf8",
+      "#a3e635"
+    ],
+    "tags": [
+      "JPG \u00b7 PNG \u00b7 WebP \u00b7 AVIF",
+      "Size limit",
+      "Resize",
+      "Batch + ZIP",
+      "Lossless PNG"
+    ],
+    "budget": {
+      "initialKb": 115,
+      "totalMb": 11
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "@jsquash/avif": "2.1.1",
+    "@jsquash/jpeg": "1.6.0",
+    "@jsquash/oxipng": "2.3.0",
+    "@jsquash/png": "3.1.1",
+    "@jsquash/webp": "1.5.0",
+    "gifenc": "1.0.3",
+    "lucide-react": "1.73.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  }
+}

@@ -14,15 +14,16 @@ import {
   toast,
   useBeforeUnload,
   useFileDrop,
+  useIncomingFiles,
   usePersistentState,
 } from '@framelumo/ui';
-import { extensionOf, formatBytes, formatDuration, MEDIA_ACCEPT, READABLE_FORMATS_TEXT, receiveHandoff } from '@framelumo/media';
+import { extensionOf, formatBytes, formatDuration, MEDIA_ACCEPT, READABLE_FORMATS_TEXT } from '@framelumo/media';
 import { captionAt, isModelSize } from '@framelumo/whisper';
 import { Player, type PlayerApi } from './components/Player';
 import { GeneratePanel } from './components/GeneratePanel';
 import { CaptionList } from './components/CaptionList';
 import { ExportPanel } from './components/ExportPanel';
-import { DEFAULT_LOOK, STYLES, type CaptionLook, type CaptionPosition, type CaptionSize, type CaptionStyleId } from './captionStyle';
+import { DEFAULT_LOOK, STYLES, type CaptionLook, type CaptionPosition, type CaptionSize, type CaptionStyleId } from '@framelumo/whisper';
 import { cancel, closeFile, generate, getState, importSubtitleFile, loadFile, redo, undo, useStore, type GenerateOptions } from './store';
 
 const ACCENT: [string, string] = ['#facc15', '#fb923c'];
@@ -66,13 +67,9 @@ export function App() {
     toast(`${bad[0].name} isn't a video, audio or subtitle file.`, { tone: 'error' }),
   );
 
-  // A file sent from another tool (e.g. the screen recorder's "Add subtitles").
-  const received = useRef(false);
-  useEffect(() => {
-    if (received.current) return;
-    received.current = true;
-    void receiveHandoff().then((r) => r && void openFiles([r.file]));
-  }, [openFiles]);
+  // A file sent from another tool (e.g. the screen recorder's "Add subtitles"), shared from another
+  // app or opened with the installed app.
+  useIncomingFiles((r) => void openFiles(r.files));
 
   // Keyboard: Space plays/pauses, Ctrl+Z / Ctrl+Shift+Z undo and redo (outside text fields).
   useEffect(() => {

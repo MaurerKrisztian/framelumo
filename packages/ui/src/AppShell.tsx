@@ -1,5 +1,6 @@
 import { useEffect, useId, type CSSProperties, type ReactNode } from 'react';
 import { ShieldCheck } from 'lucide-react';
+import { siteRoot } from '@framelumo/media/site';
 
 export interface AppShellProps {
   /** Tool name shown in the header, e.g. "Video Compressor". */
@@ -38,6 +39,7 @@ export function BrandMark() {
  * the tool's name and a privacy badge, the page content, and a footer.
  */
 export function AppShell({ title, icon, accent, actions, footer, children }: AppShellProps) {
+  const home = siteRoot();
   useEffect(() => {
     if (!accent) return;
     const root = document.documentElement;
@@ -48,7 +50,7 @@ export function AppShell({ title, icon, accent, actions, footer, children }: App
   return (
     <div className="fl-shell" style={accent ? ({ '--accent': accent[0], '--accent-2': accent[1] } as CSSProperties) : undefined}>
       <header className="fl-header">
-        <a className="fl-brand" href="../" title="All Framelumo tools">
+        <a className="fl-brand" href={home} title="All Framelumo tools">
           <BrandMark />
           <span>Framelumo</span>
         </a>
@@ -71,7 +73,7 @@ export function AppShell({ title, icon, accent, actions, footer, children }: App
       <footer className="fl-footer">
         {footer ?? (
           <p>
-            Part of <a href="../">Framelumo</a>, free tools that run in your browser. Your files never leave your device.
+            Part of <a href={home}>Framelumo</a>, free tools that run in your browser. Your files never leave your device.
           </p>
         )}
       </footer>

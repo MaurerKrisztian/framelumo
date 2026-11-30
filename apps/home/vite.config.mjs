@@ -38,6 +38,19 @@ function card(t) {
         </li>`;
 }
 
+/** A small tile for one page of a multi-page tool (e.g. the quick video tools). */
+function quickTile(tool, page) {
+  const href = `./${esc(tool.slug)}/${esc(page.path)}/`;
+  const icon = page.icon ? `<img src="./${esc(tool.slug)}/${esc(page.icon)}" alt="" width="40" height="40" loading="lazy" />` : '';
+  return `
+        <li>
+          <a href="${href}">
+            ${icon}
+            <span><strong>${esc(page.title)}</strong><span>${esc(page.description)}</span></span>
+          </a>
+        </li>`;
+}
+
 /** Renders the tool list into index.html at build time, so the page is plain static HTML (good for SEO). */
 function renderTools() {
   return {
@@ -51,12 +64,10 @@ function renderTools() {
           { '@type': 'WebSite', name: site.name, url: `${site.siteUrl}/`, description: site.tagline },
           {
             '@type': 'ItemList',
-            itemListElement: tools.map((t, i) => ({
-              '@type': 'ListItem',
-              position: i + 1,
-              url: `${site.siteUrl}/${t.slug}/`,
-              name: t.title,
-            })),
+            itemListElement: [
+              ...tools.map((t) => ({ url: `${site.siteUrl}/${t.slug}/`, name: t.title })),
+              ...tools.flatMap((t) => (t.pages ?? []).map((pg) => ({ url: `${site.siteUrl}/${t.slug}/${pg.path}/`, name: pg.title }))),
+            ].map((item, i) => ({ '@type': 'ListItem', position: i + 1, ...item })),
           },
         ],
       };
@@ -71,6 +82,7 @@ function renderTools() {
         .replaceAll('%PRIMARY_TITLE%', primary ? esc(primary.title) : 'the tools')
         .replaceAll('<!--repo-link-->', repoLink)
         .replace('<!--tools-->', tools.map(card).join(''))
+        .replace('<!--quick-tools-->', tools.flatMap((t) => (t.pages ?? []).map((pg) => quickTile(t, pg))).join(''))
         .replace('<!--json-ld-->', `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`);
     },
   };

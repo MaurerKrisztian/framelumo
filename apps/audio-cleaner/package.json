@@ -1,0 +1,52 @@
+{
+  "name": "@framelumo/audio-cleaner",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Clean up voice recordings in the browser: AI noise reduction (RNNoise), rumble filter, volume leveling, loudness normalization (LUFS) with a true-peak limiter, and pause shortening, for audio and video files.",
+  "type": "module",
+  "framelumo": {
+    "slug": "audio-cleaner",
+    "title": "Audio Cleaner & Podcast Leveler",
+    "order": 45,
+    "icon": "favicon.svg",
+    "description": "Remove background noise, even out quiet and loud voices, hit -16 or -14 LUFS for podcasts and YouTube, and shorten long pauses. Works on audio and on the sound of videos.",
+    "preview": "preview.svg",
+    "accent": [
+      "#34d399",
+      "#60a5fa"
+    ],
+    "tags": [
+      "AI noise removal",
+      "-16 / -14 LUFS",
+      "Leveler",
+      "Shorten pauses",
+      "Audio + video"
+    ],
+    "budget": {
+      "initialKb": 250,
+      "totalMb": 10
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "@shiguredo/rnnoise-wasm": "2025.1.5",
+    "lucide-react": "1.73.0",
+    "mediabunny": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  }
+}

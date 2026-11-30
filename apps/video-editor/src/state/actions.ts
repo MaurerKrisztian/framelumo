@@ -33,6 +33,7 @@ import { previews, peakRange } from '../media/previews';
 import { engine } from '../playback/engine';
 import { deleteFile, saveFile } from './persistence';
 import { getProject, useEditor, usePlayhead } from './store';
+import { findSilentRanges, peakNormalizeGain, type SilenceOptions } from '@framelumo/media';
 
 const ed = () => useEditor.getState();
 const now = () => usePlayhead.getState().time;
@@ -461,39 +462,18 @@ export function zoomBy(factor: number) {
 // Smart tools
 // ---------------------------------------------------------------------------
 
-export interface SilenceOptions {
-  thresholdDb: number;
-  minSilence: number;
-  padding: number;
-}
+export type { SilenceOptions };
 
 /** Finds silent source ranges in a clip using the waveform peaks. */
 export function findSilences(clip: Clip, opts: SilenceOptions): TimeRange[] {
   if (!clip.assetId) return [];
   const peaks = previews.getPeaks(clip.assetId);
   if (!peaks || !peaks.done) return [];
-  const threshold = Math.pow(10, opts.thresholdDb / 20);
-  const win = 0.02;
-  const srcStart = clip.in;
-  const srcEnd = clip.in + clip.duration * clip.speed;
-  const out: TimeRange[] = [];
-  let silentFrom: number | null = null;
-  for (let t = srcStart; t < srcEnd; t += win) {
+  const amplitude = (t: number, win: number) => {
     const [mn, mx] = peakRange(peaks, t, t + win);
-    const amp = Math.max(-mn, mx) * clip.volume;
-    const silent = amp < threshold;
-    if (silent && silentFrom === null) silentFrom = t;
-    if ((!silent || t + win >= srcEnd) && silentFrom !== null) {
-      const end = silent ? srcEnd : t;
-      if (end - silentFrom >= opts.minSilence) {
-        const s = silentFrom === srcStart ? silentFrom : silentFrom + opts.padding;
-        const e = end >= srcEnd - 1e-3 ? end : end - opts.padding;
-        if (e - s > 0.05) out.push({ start: s, end: e });
-      }
-      silentFrom = null;
-    }
-  }
-  return out;
+    return Math.max(-mn, mx) * clip.volume;
+  };
+  return findSilentRanges(amplitude, clip.in, clip.in + clip.duration * clip.speed, opts);
 }
 
 /** Removes silent parts of the given clips and closes the gaps (on the clip's track). */
@@ -531,7 +511,7 @@ export function normalizeClips(clipIds: ID[]): number {
       const [mn, mx] = peakRange(peaks, c.in, c.in + c.duration * c.speed);
       const peak = Math.max(-mn, mx);
       if (peak <= 1e-4) continue;
-      c.volume = Math.min(4, Math.pow(10, -1 / 20) / peak);
+      c.volume = peakNormalizeGain(peak, -1, 4);
       n++;
     }
   });

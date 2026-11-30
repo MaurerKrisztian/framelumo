@@ -1,0 +1,246 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import {
+  ArrowUpRight,
+  AudioLines,
+  Captions,
+  ChevronDown,
+  Combine,
+  Eraser,
+  Gauge,
+  ImageDown,
+  Images,
+  Info,
+  MessageCircle,
+  Minimize2,
+  Music,
+  RotateCw,
+  Scissors,
+  Smartphone,
+  VolumeX,
+  type LucideIcon,
+} from 'lucide-react';
+import { handoffSupported, sendToTool } from '@framelumo/media/handoff';
+import { listenForIncomingFiles, type IncomingFiles } from '@framelumo/media/incoming';
+import { checkSupport, type Capability, type SupportIssue } from '@framelumo/media/support';
+import { fileKind, handoffActions, type ToolAction, type ToolSlug } from '@framelumo/media/tools';
+import { Button, Notice } from './controls';
+import { toast } from './overlays';
+
+const ICONS: Record<string, LucideIcon> = {
+  'video-editor': Scissors,
+  'video-compressor': Minimize2,
+  'video-compressor:discord': MessageCircle,
+  'subtitle-generator': Captions,
+  'audio-cleaner': AudioLines,
+  'social-reframe': Smartphone,
+  'music-visualizer': Music,
+  'background-remover': Eraser,
+  'image-compressor': ImageDown,
+  'video-tools/rotate-video': RotateCw,
+  'video-tools/change-video-speed': Gauge,
+  'video-tools/mute-video': VolumeX,
+  'video-tools/merge-videos': Combine,
+  'video-tools/extract-frames': Images,
+  'video-tools/media-info': Info,
+};
+
+export function ToolIcon({ id, size }: { id: string; size?: number }) {
+  const Icon = ICONS[id] ?? ArrowUpRight;
+  return <Icon aria-hidden="true" size={size} />;
+}
+
+/** True once we know files can be passed between tools in this browser. */
+export function useHandoffSupported(): boolean {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void handoffSupported().then((v) => alive && setOk(v));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return ok;
+}
+
+/** A file that is only created when it is sent (e.g. a full-resolution render). */
+export interface LazyFile {
+  name: string;
+  type: string;
+  load: () => Promise<File>;
+}
+
+export interface OpenInProps {
+  /** The file to send (a result, a recording…), or a description of one made on demand. */
+  file: File | LazyFile;
+  /** Slug of the current tool; it is left out of the list and recorded as the sender. */
+  from: ToolSlug;
+  /** More tools to leave out. */
+  exclude?: ToolSlug[];
+  /** Hand over a file that already lives in on-device storage instead of copying it. */
+  path?: string[];
+  /** Only list main tools, or only quick tools. */
+  group?: ToolAction['group'];
+}
+
+async function send(action: ToolAction, { file, from, path }: OpenInProps) {
+  try {
+    await sendToTool(action.slug, file instanceof File ? file : file.load, { from, intent: action.intent, newTab: true, path });
+  } catch (e) {
+    toast((e as Error).message, { tone: 'error' });
+  }
+}
+
+function useActions(props: OpenInProps): ToolAction[] {
+  const supported = useHandoffSupported();
+  if (!supported) return [];
+  return handoffActions(fileKind(props.file), { exclude: [props.from, ...(props.exclude ?? [])], group: props.group });
+}
+
+/**
+ * A button that opens a menu of the other tools that can take this file ("Open in…"). Each choice
+ * opens the tool in a new tab with the file already loaded. Renders nothing when files can't be
+ * passed between tools in this browser.
+ */
+export function OpenInMenu({ label = 'Open in…', size = 'md', variant = 'secondary', block, ...props }: OpenInProps & { label?: string; size?: 'sm' | 'md' | 'lg'; variant?: 'secondary' | 'ghost' | 'default'; block?: boolean }) {
+  const actions = useActions(props);
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        root.current?.querySelector<HTMLElement>('.fl-openin-trigger')?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', key);
+    requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus());
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+
+  if (!actions.length) return null;
+  const main = actions.filter((a) => a.group === 'main');
+  const quick = actions.filter((a) => a.group === 'quick');
+
+  const onMenuKey = (e: ReactKeyboardEvent) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    const items = [...(root.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+    items[next]?.focus();
+  };
+
+  const item = (a: ToolAction) => (
+    <button
+      key={a.id}
+      type="button"
+      role="menuitem"
+      className="fl-openin-item"
+      onClick={() => {
+        setOpen(false);
+        void send(a, props);
+      }}
+    >
+      <ToolIcon id={a.id} />
+      <span>
+        <span className="fl-openin-label">{a.label}</span>
+        <span className="fl-openin-hint">{a.hint}</span>
+      </span>
+    </button>
+  );
+
+  return (
+    <div className={`fl-openin${block ? ' fl-openin-block' : ''}`} ref={root}>
+      <Button
+        className="fl-openin-trigger"
+        variant={variant}
+        size={size}
+        block={block}
+        icon={<ArrowUpRight />}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {label}
+        <ChevronDown className="fl-openin-caret" aria-hidden="true" />
+      </Button>
+      {open && (
+        <div className="fl-openin-menu" role="menu" id={menuId} aria-label="Open in another tool" onKeyDown={onMenuKey}>
+          {main.map(item)}
+          {quick.length > 0 && (
+            <>
+              <div className="fl-openin-sep" role="presentation">
+                Quick tools
+              </div>
+              {quick.map(item)}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The same choices as a list of buttons, e.g. a "Next" section beside a result. */
+export function OpenInList({ title = 'Next', limit, ...props }: OpenInProps & { title?: ReactNode; limit?: number }) {
+  const actions = useActions({ group: 'main', ...props });
+  if (!actions.length) return null;
+  const shown = limit ? actions.slice(0, limit) : actions;
+  return (
+    <div className="fl-openin-list">
+      {title && <div className="fl-section-title">{title}</div>}
+      {shown.map((a) => (
+        <Button key={a.id} variant="secondary" block icon={<ToolIcon id={a.id} />} title={a.hint} onClick={() => void send(a, props)}>
+          {a.label}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Receives files sent from another tool, shared from another app, or opened with the installed
+ * app ("Open with…"). `onFiles` is called once per batch.
+ */
+export function useIncomingFiles(onFiles: (incoming: IncomingFiles) => void) {
+  const ref = useRef(onFiles);
+  ref.current = onFiles;
+  useEffect(() => listenForIncomingFiles((incoming) => ref.current(incoming)), []);
+}
+
+/**
+ * Explains up front which browser features are missing. Required ones are warnings; optional ones
+ * (e.g. WebGPU) are a quiet note. Renders nothing when everything is available.
+ */
+export function BrowserSupport({ required = [], optional = [] }: { required?: Capability[]; optional?: Capability[] }) {
+  const [issues, setIssues] = useState<SupportIssue[]>([]);
+  const key = `${required.join(',')}|${optional.join(',')}`;
+  useEffect(() => {
+    let alive = true;
+    void checkSupport(required, optional).then((list) => alive && setIssues(list));
+    return () => {
+      alive = false;
+    };
+  }, [key]); // `key` stands for both lists
+  if (!issues.length) return null;
+  return (
+    <div className="fl-support">
+      {issues.map((i) => (
+        <Notice key={i.capability} tone={i.required ? 'warn' : 'info'} title={i.title}>
+          {i.message}
+        </Notice>
+      ))}
+    </div>
+  );
+}

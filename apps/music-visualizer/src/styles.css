@@ -1320,3 +1320,37 @@ input[type='color']::-webkit-color-swatch {
         display: none;
     }
 }
+
+/* ---------- Framelumo integration ---------- */
+
+.brand-home {
+    padding: 4px 8px;
+    margin-right: 2px;
+    border-radius: 7px;
+    color: var(--muted, #a3a3b8);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 7px 0 0 7px;
+}
+.brand-home:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+}
+@media (max-width: 640px) {
+    .brand-home {
+        display: none;
+    }
+}
+.continue-in {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.continue-in .row {
+    flex-wrap: wrap;
+}

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="A noisy, uneven voice recording turned into a clean, even waveform at -16 LUFS">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c1d1d"/>
+      <stop offset="1" stop-color="#0a0b10"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#60a5fa"/>
+    </linearGradient>
+    <style>
+      .scan { animation: scan 4s linear infinite; }
+      @keyframes scan { from { transform: translateX(0); } to { transform: translateX(412px); } }
+      @media (prefers-reduced-motion: reduce) { .scan { animation: none; } }
+    </style>
+  </defs>
+  <rect width="480" height="300" fill="url(#bg)"/>
+  <text x="34" y="44" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#7c8496" letter-spacing="1">BEFORE</text>
+  <g fill="#4b5563">
+    <rect x="34" y="78" width="412" height="2" opacity=".5"/>
+    <path d="M34 79 h6 v-10 h4 v18 h4 v-6 h4 v-14 h4 v26 h4 v-34 h4 v40 h4 v-22 h4 v8 h4 v-4 h4 v6 h4 v-12 h4 v18 h4 v-46 h4 v56 h4 v-30 h4 v14 h4 v-3 h4 v6 h4 v-9 h4 v10 h4 v-5 h4 v4 h4 v-60 h4 v70 h4 v-40 h4 v20 h4 v-6 h4 v8 h4 v-4 h4 v6 h4 v-8 h4 v10 h4 v-16 h4 v20 h4 v-12 h4 v6 h4 v-4 h4 v4 h4 v-10 h4 v12 h4 v-36 h4 v44 h4 v-20 h4 v10 h4 v-6 h4 v8 h4 v-12 h4 v14 h4 v-6 h4 v4 h4 v-22 h4 v28 h4 v-10 h4 v6 h4 v-8 h4 v10 h4 v-5 h4 v4 h4 v-14 h4 v18 h4 v-7 h4 v4 h4 v-3 h4 v4 h4 v-9 h4 v10 h4 v-4 h4 v4 h4 v-30 h4 v36 h4 v-16 h4 v8 h4 v-4 h4 v6 h4 v-10 h4 v12 h4 v-5 h4 v4 h4 v-3 h4 v4 h4 v-6 h4 v6 h4 v-2 h4 v2 h6 Z" fill="#6b7280" opacity=".9"/>
+  </g>
+  <text x="34" y="164" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#6ee7b7" letter-spacing="1">AFTER</text>
+  <g>
+    <rect x="34" y="208" width="412" height="2" fill="#134e4a" opacity=".6"/>
+    <path d="M34 209 h6 v-1 h4 v2 h4 v-1 h4 v-22 h4 v44 h4 v-26 h4 v30 h4 v-34 h4 v38 h4 v-28 h4 v20 h4 v-12 h4 v12 h4 v-30 h4 v38 h4 v-36 h4 v36 h4 v-24 h4 v18 h4 v-1 h4 v2 h4 v-1 h4 v-34 h4 v40 h4 v-36 h4 v30 h4 v-26 h4 v24 h4 v-20 h4 v18 h4 v-30 h4 v34 h4 v-28 h4 v22 h4 v-1 h4 v2 h4 v-1 h4 v-30 h4 v36 h4 v-34 h4 v30 h4 v-24 h4 v22 h4 v-32 h4 v34 h4 v-20 h4 v14 h4 v-1 h4 v2 h4 v-1 h4 v-28 h4 v34 h4 v-30 h4 v26 h4 v-22 h4 v24 h4 v-30 h4 v32 h4 v-20 h4 v14 h4 v-1 h4 v2 h4 v-1 h4 v-32 h4 v36 h4 v-30 h4 v28 h4 v-24 h4 v22 h4 v-30 h4 v32 h4 v-18 h4 v12 h4 v-1 h4 v2 h4 v-1 h4 v-26 h4 v30 h4 v-24 h4 v20 h6 Z" fill="url(#acc)"/>
+  </g>
+  <rect class="scan" x="34" y="160" width="2" height="96" fill="#fff" opacity=".6"/>
+  <g font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700" fill="#a7f3d0">
+    <rect x="34" y="262" width="80" height="22" rx="11" fill="#0d2a27" stroke="#14532d"/><text x="45" y="277">-16 LUFS</text>
+    <rect x="120" y="262" width="92" height="22" rx="11" fill="#0d2a27" stroke="#14532d"/><text x="131" y="277">Noise −24 dB</text>
+    <rect x="218" y="262" width="70" height="22" rx="11" fill="#0d2a27" stroke="#14532d"/><text x="229" y="277">Leveled</text>
+  </g>
+</svg>

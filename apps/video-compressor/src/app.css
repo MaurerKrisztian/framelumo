@@ -281,49 +281,6 @@
   color: var(--warning);
 }
 
-/* small "more actions" menu built on <details> */
-
-.vc-menu {
-  position: relative;
-}
-
-.vc-menu summary {
-  list-style: none;
-}
-
-.vc-menu summary::-webkit-details-marker {
-  display: none;
-}
-
-.vc-menu-list {
-  position: absolute;
-  z-index: 10;
-  right: 0;
-  top: calc(100% + 4px);
-  min-width: 190px;
-  padding: 5px;
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  background: var(--surface-2);
-  box-shadow: var(--shadow);
-}
-
-.vc-menu-list button {
-  display: block;
-  width: 100%;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-.vc-menu-list button:hover {
-  background: var(--surface-3);
-}
-
 /* ---------- settings ---------- */
 
 .vc-settings {

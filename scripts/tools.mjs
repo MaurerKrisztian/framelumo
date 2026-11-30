@@ -7,7 +7,9 @@ export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const appsDir = join(repoRoot, 'apps');
 
 /**
- * @typedef {{ slug: string, title: string, description: string, order?: number, root?: boolean }} ToolMeta
+ * A page of a multi-page app (served at `/<slug>/<path>/`), e.g. one of the quick video tools.
+ * @typedef {{ path: string, title: string, description: string, icon?: string, tags?: string[] }} ToolPage
+ * @typedef {{ slug: string, title: string, description: string, order?: number, root?: boolean, pages?: ToolPage[] }} ToolMeta
  * @typedef {ToolMeta & { name: string, dir: string }} Tool
  */
 
@@ -25,6 +27,13 @@ export function listApps() {
     if (!meta.root && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(meta.slug ?? '')) {
       throw new Error(`${pkgPath}: framelumo.slug must be lowercase-kebab-case, got ${JSON.stringify(meta.slug)}`);
     }
+    for (const page of meta.pages ?? []) {
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(page.path ?? '') || !page.title || !page.description) {
+        throw new Error(`${pkgPath}: every framelumo.pages entry needs a lowercase-kebab-case path, a title and a description`);
+      }
+    }
+    const paths = (meta.pages ?? []).map((pg) => pg.path);
+    if (new Set(paths).size !== paths.length) throw new Error(`${pkgPath}: framelumo.pages paths must be unique`);
     apps.push({ ...meta, name: pkg.name, dir });
   }
   const slugs = apps.filter((a) => !a.root).map((a) => a.slug);

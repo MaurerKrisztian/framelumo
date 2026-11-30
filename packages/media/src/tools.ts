@@ -1,0 +1,89 @@
+/**
+ * The tools a file can be sent to ("Open in…"), and what each one accepts. Framework-free, so the
+ * React UI kit, the home page and apps on other React versions can all use it.
+ */
+
+export type MediaKind = 'video' | 'audio' | 'image';
+
+/** URL folders (relative to the site root) of the tools that can receive files. */
+export type ToolSlug =
+  | 'video-editor'
+  | 'video-compressor'
+  | 'subtitle-generator'
+  | 'screen-recorder'
+  | 'music-visualizer'
+  | 'audio-cleaner'
+  | 'background-remover'
+  | 'image-compressor'
+  | 'social-reframe'
+  | 'video-tools'
+  | 'video-tools/rotate-video'
+  | 'video-tools/mute-video'
+  | 'video-tools/change-video-speed'
+  | 'video-tools/merge-videos'
+  | 'video-tools/extract-frames'
+  | 'video-tools/media-info';
+
+export interface ToolAction {
+  /** Unique id, e.g. "video-compressor" or "video-compressor:discord". Also used to pick an icon. */
+  id: string;
+  slug: ToolSlug;
+  /** Button text, e.g. "Compress for Discord". */
+  label: string;
+  /** One short sentence shown under the label. */
+  hint: string;
+  accepts: MediaKind[];
+  /** Passed to the receiving tool (e.g. a preset). */
+  intent?: string;
+  /** Main tools are listed first; quick tools in a second group. */
+  group: 'main' | 'quick';
+}
+
+export const TOOL_ACTIONS: ToolAction[] = [
+  { id: 'video-editor', slug: 'video-editor', label: 'Edit in Video Editor', hint: 'Cut, add text, music and transitions', accepts: ['video', 'audio', 'image'], group: 'main' },
+  { id: 'video-compressor:discord', slug: 'video-compressor', intent: 'discord', label: 'Compress for Discord', hint: 'Shrink under the 20 MB limit', accepts: ['video'], group: 'main' },
+  { id: 'video-compressor', slug: 'video-compressor', label: 'Compress or convert', hint: 'Any size limit, MP4, WebM, GIF, MP3…', accepts: ['video', 'audio'], group: 'main' },
+  { id: 'subtitle-generator', slug: 'subtitle-generator', label: 'Add subtitles', hint: 'Speech to captions with on-device AI', accepts: ['video', 'audio'], group: 'main' },
+  { id: 'audio-cleaner', slug: 'audio-cleaner', label: 'Clean up the sound', hint: 'Remove noise, even out the volume', accepts: ['video', 'audio'], group: 'main' },
+  { id: 'social-reframe', slug: 'social-reframe', label: 'Reframe for Shorts & Reels', hint: 'Vertical 9:16 that follows faces', accepts: ['video'], group: 'main' },
+  { id: 'music-visualizer', slug: 'music-visualizer', label: 'Make a visualizer video', hint: 'Beat-synced visuals for the track', accepts: ['audio'], group: 'main' },
+  { id: 'background-remover', slug: 'background-remover', label: 'Remove the background', hint: 'Transparent PNG with on-device AI', accepts: ['image'], group: 'main' },
+  { id: 'image-compressor', slug: 'image-compressor', label: 'Compress or convert', hint: 'JPG, PNG, WebP or AVIF, any size', accepts: ['image'], group: 'main' },
+  { id: 'video-tools/rotate-video', slug: 'video-tools/rotate-video', label: 'Rotate or flip', hint: 'Fix sideways phone videos', accepts: ['video'], group: 'quick' },
+  { id: 'video-tools/change-video-speed', slug: 'video-tools/change-video-speed', label: 'Change speed', hint: 'Slow motion or time-lapse', accepts: ['video'], group: 'quick' },
+  { id: 'video-tools/mute-video', slug: 'video-tools/mute-video', label: 'Remove sound', hint: 'Mute without re-encoding', accepts: ['video'], group: 'quick' },
+  { id: 'video-tools/merge-videos', slug: 'video-tools/merge-videos', label: 'Merge with other clips', hint: 'Join videos into one file', accepts: ['video'], group: 'quick' },
+  { id: 'video-tools/extract-frames', slug: 'video-tools/extract-frames', label: 'Extract frames', hint: 'Stills or a contact sheet', accepts: ['video'], group: 'quick' },
+  { id: 'video-tools/media-info', slug: 'video-tools/media-info', label: 'Show file details', hint: 'Codecs, bitrate, resolution', accepts: ['video', 'audio'], group: 'quick' },
+];
+
+const VIDEO_EXT = /\.(mp4|m4v|mov|mkv|webm|ts|mts|m2ts|3gp|ogv)$/i;
+const AUDIO_EXT = /\.(mp3|wav|m4a|aac|flac|ogg|oga|opus|weba|aiff?)$/i;
+const IMAGE_EXT = /\.(png|jpe?g|webp|avif|gif|bmp|ico|svg|heic|heif|jxl|tiff?)$/i;
+
+/** Video, audio or image, judged by type and file name. Null for anything else. */
+export function fileKind(file: { type: string; name: string }): MediaKind | null {
+  const t = file.type.toLowerCase();
+  if (t.startsWith('video/')) return 'video';
+  if (t.startsWith('audio/')) return 'audio';
+  if (t.startsWith('image/')) return 'image';
+  if (VIDEO_EXT.test(file.name)) return 'video';
+  if (AUDIO_EXT.test(file.name)) return 'audio';
+  if (IMAGE_EXT.test(file.name)) return 'image';
+  return null;
+}
+
+/** Tools that accept this kind of file, main tools first. `exclude` hides the current tool. */
+export function handoffActions(kind: MediaKind | null, opts: { exclude?: ToolSlug | ToolSlug[]; group?: ToolAction['group'] } = {}): ToolAction[] {
+  if (!kind) return [];
+  const exclude = new Set(Array.isArray(opts.exclude) ? opts.exclude : opts.exclude ? [opts.exclude] : []);
+  return TOOL_ACTIONS.filter((a) => a.accepts.includes(kind) && !exclude.has(a.slug) && (!opts.group || a.group === opts.group));
+}
+
+/** Keeps only the files of the given kinds (e.g. the videos and audio among files shared to a tool). */
+export function filterMedia<T extends { type: string; name: string }>(files: T[], kinds: MediaKind[]): T[] {
+  return files.filter((f) => {
+    const k = fileKind(f);
+    return k !== null && kinds.includes(k);
+  });
+}

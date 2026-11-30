@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [
     react(),
     // The speech runtime (~30 MB) and encoders are cached when first used, not up front.
-    offlineServiceWorker({ cachePrefix: 'framelumo-subtitles', onDemand: /ort-wasm|whisper\.worker|aac-encoder|mp3-encoder/, extra: ['favicon.svg', 'manifest.webmanifest'] }),
+    offlineServiceWorker({ cachePrefix: 'framelumo-subtitles', onDemand: /ort-wasm|whisper\.worker|aac-encoder|mp3-encoder/, extra: ['favicon.svg', 'manifest.webmanifest'], shareTarget: true }),
   ],
   resolve: { dedupe: ['react', 'react-dom', 'mediabunny'] },
   worker: { format: 'es' },
