@@ -220,7 +220,7 @@ const MACLEOD = (title: string, page: string) => ({
 /**
  * Sample tracks for trying the app: 70 s excerpts of Creative Commons tracks
  * (scripts/fetch-cc-samples.py), each with its credit. The hardstyle demo is still
- * the original one made by scripts/make-demo.py.
+ * the original one made by scripts/make-demo.py. DEFAULT_SAMPLE is the one loaded at start.
  */
 export const SAMPLES: SampleTrack[] = [
     { id: 'hardstyle', name: 'Canvasbeats demo (150 BPM)', label: 'Hardstyle · 150 BPM', url: demoUrl },
@@ -242,17 +242,24 @@ export function creditLine(c: NonNullable<SampleTrack['credit']>): string {
     return `"${c.title}" ${c.artist} (${c.source})\nLicensed under Creative Commons: By Attribution 4.0 License\n${c.licenseUrl}`;
 }
 
-export async function loadSample(id: string): Promise<void> {
+/** The sample track loaded when there is no audio of the user's to restore. */
+export const DEFAULT_SAMPLE = 'house';
+
+/**
+ * `quiet` skips the tip toast. `autoMeta` defaults to true for credited tracks: they fill in the
+ * artist and title, so a video made from them shows the credit (this also clears lyrics and drop edits).
+ */
+export async function loadSample(id: string, opts: { quiet?: boolean; autoMeta?: boolean } = {}): Promise<void> {
     const s = SAMPLES.find((x) => x.id === id) ?? SAMPLES[0];
     const res = await fetch(s.url);
     const blob = await res.blob();
-    // credited tracks fill in the artist and title, so a video made from them shows the credit
-    await loadAudio(blob, s.name, { isDemo: true, autoMeta: !!s.credit });
-    if (s.tip && appStore.get().track?.name === s.name) toast(`Loaded “${s.credit ? s.credit.title : s.name}”. ${s.tip}`);
+    await loadAudio(blob, s.name, { isDemo: true, autoMeta: opts.autoMeta ?? !!s.credit });
+    if (s.tip && !opts.quiet && appStore.get().track?.name === s.name) toast(`Loaded “${s.credit ? s.credit.title : s.name}”. ${s.tip}`);
 }
 
-export async function loadDemo(): Promise<void> {
-    await loadSample('hardstyle');
+/** Loads the default sample at start, without a toast. Pass `autoMeta: false` to keep a restored project's text and edits. */
+export async function loadDemo(opts: { autoMeta?: boolean } = {}): Promise<void> {
+    await loadSample(DEFAULT_SAMPLE, { quiet: true, ...opts });
 }
 
 // Re-run the (cheap) interpretation when sync settings change.
@@ -329,7 +336,8 @@ export async function restoreSession(): Promise<void> {
     }
     const last = await idbGet<{ blob: Blob; name: string }>('kv', 'lastAudio').catch(() => undefined);
     if (last?.blob) await loadAudio(last.blob, last.name, { persist: false });
-    else await loadDemo();
+    // a restored project keeps its artist/title, lyrics and drop edits
+    else await loadDemo({ autoMeta: !restored });
 }
 
 export async function loadLyricsFile(f: File): Promise<void> {
