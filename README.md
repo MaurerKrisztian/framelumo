@@ -156,11 +156,70 @@ pnpm test && pnpm lint && pnpm typecheck
 ```
 
 ```bash
+pnpm test:e2e                    # build, then drive every tool in Chrome (see "End-to-end tests")
+```
+
+```bash
 pnpm size                        # after pnpm build: first-load and total size of every app vs. its budget
 ```
 
 Run any script of one app with `pnpm --filter @framelumo/<app> <script>`, for example
 `pnpm --filter @framelumo/video-editor fixtures`.
+
+## End-to-end tests
+
+`e2e/` holds [Playwright](https://playwright.dev) tests that use each tool the way a person would,
+in a real browser, against the assembled site (`dist/`, served under `/framelumo/` like GitHub
+Pages): open a file, run the tool's main job, download the result and check it. Results are
+checked outside the page: videos with Mediabunny in Node (container, codecs, size, length),
+pictures by their pixels, ZIPs by their contents.
+
+| Spec | Covers |
+| --- | --- |
+| `home` | Every tool and quick tool is listed; every page starts without errors or outside requests |
+| `video-editor` | Import a clip, trim it with the keyboard, export MP4 |
+| `image-editor` | Crop 1:1 + B&W filter → PNG; blank canvas + text + undo → resized JPG |
+| `video-compressor` | Fit Discord's 20 MB (H.264/AAC MP4); convert to WebM (VP9/Opus) |
+| `video-tools` | Media info, remove audio, rotate, 2× speed, merge two clips, extract frames |
+| `audio-cleaner` | Noise removal + -16 LUFS; shortening a long pause |
+| `music-visualizer` | Tempo detection (120 BPM), MP4 render |
+| `screen-recorder` | Record Chrome's fake screen with sound to MP4 |
+| `subtitle-generator` | Import SRT, edit, export SRT/VTT; burn captions into the video |
+| `social-reframe` | Landscape to 9:16 MP4 |
+| `image-compressor` | JPG → smaller WebP; batch under 20 kB each as a ZIP |
+| `my-files` | Save to My files, find it on the home page, open it in another tool; "Open in…" hand-off |
+| `ai` (opt-in) | Background removal, text to speech, speech to subtitles with Whisper |
+
+```bash
+pnpm test:e2e                                                # build the site, then run every test
+```
+
+```bash
+pnpm --filter @framelumo/e2e e2e tests/video-tools.spec.ts   # run some tests against the current dist/
+```
+
+```bash
+pnpm --filter @framelumo/e2e e2e:ui                          # Playwright's UI: watch, step through, pick tests
+```
+
+```bash
+E2E_AI=1 pnpm --filter @framelumo/e2e e2e tests/ai.spec.ts   # AI tools: downloads ~200 MB of models once
+```
+
+- The tests run in Google Chrome (`channel: 'chrome'`), not Playwright's bundled Chromium, because
+  the tools read and write H.264 and AAC. If Chrome isn't installed:
+  `pnpm --filter @framelumo/e2e exec playwright install chrome`. `E2E_CHANNEL=msedge` uses Edge.
+- Requests to other hosts are blocked, so the tests also check that nothing is uploaded; a test that
+  needs the network says so with `test.use({ allowNetwork: true })`. Uncaught page errors fail a test.
+- The AI tests run in a Chrome profile kept in `e2e/.cache/`, so the models are downloaded once and
+  then cached like a visitor's browser caches them. Headless Chrome has no WebGPU, so the models
+  run on the CPU there.
+- Headless Chrome draws WebGL in software, so the music visualizer test renders only half a second.
+- Fixtures are small committed files in `e2e/fixtures/` (regenerate them with
+  `pnpm --filter @framelumo/e2e fixtures`, needs ffmpeg); audio clips are synthesized in
+  `e2e/support/media.ts`.
+- On failure, the trace and a screenshot are in `e2e/test-results/`;
+  `pnpm --filter @framelumo/e2e e2e:report` opens the HTML report.
 
 ## How the site is assembled
 

@@ -26,6 +26,7 @@
     "preview": "node scripts/preview.mjs",
     "size": "node scripts/check-size.mjs",
     "test": "turbo run test",
+    "test:e2e": "pnpm build && pnpm --filter @framelumo/e2e e2e",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint"
   },

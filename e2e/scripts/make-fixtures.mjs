@@ -1,0 +1,56 @@
+// Generates the small media files in e2e/fixtures/. They are committed, so running the tests
+// doesn't need ffmpeg; run this only to change them.
+//
+//   pnpm --filter @framelumo/e2e fixtures      (needs ffmpeg on PATH)
+//
+// Audio clips are not here: the tests synthesize WAV files in code (support/media.ts), where
+// each test can say exactly what it needs (a beat at 120 BPM, a long pause…).
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'fixtures');
+mkdirSync(out, { recursive: true });
+const ffmpeg = (...args) => execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...args], { stdio: 'inherit' });
+
+// The everyday case: a phone/camera style MP4, H.264 + AAC, 640×360 @ 30 fps, 3 s, key frame every second.
+ffmpeg(
+  '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=30:duration=3',
+  '-f', 'lavfi', '-i', 'sine=frequency=440:duration=3:sample_rate=48000',
+  '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30', '-g', '30', '-pix_fmt', 'yuv420p',
+  '-c:a', 'aac', '-b:a', '96k', '-ac', '2', '-shortest', '-movflags', '+faststart',
+  join(out, 'clip.mp4'),
+);
+
+// A second clip with another size, frame rate and container: VP9 + Opus WebM, 480×270 @ 25 fps, 2 s.
+ffmpeg(
+  '-f', 'lavfi', '-i', 'testsrc=size=480x270:rate=25:duration=2',
+  '-f', 'lavfi', '-i', 'sine=frequency=660:duration=2:sample_rate=48000',
+  '-c:v', 'libvpx-vp9', '-b:v', '150k', '-deadline', 'realtime', '-cpu-used', '8', '-g', '25',
+  '-c:a', 'libopus', '-b:a', '64k', '-shortest',
+  join(out, 'clip.webm'),
+);
+
+// A black 640×360 MP4 with a tone, 3 s: anything bright in it was drawn by a tool (burned-in captions).
+ffmpeg(
+  '-f', 'lavfi', '-i', 'color=c=black:size=640x360:rate=30:duration=3',
+  '-f', 'lavfi', '-i', 'sine=frequency=330:duration=3:sample_rate=48000',
+  '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30', '-g', '30', '-pix_fmt', 'yuv420p',
+  '-c:a', 'aac', '-b:a', '32k', '-ac', '2', '-shortest', '-movflags', '+faststart',
+  join(out, 'black.mp4'),
+);
+
+// Colourful pictures: a big high-quality JPEG (worth compressing) and a small PNG.
+ffmpeg('-f', 'lavfi', '-i', 'testsrc2=size=1280x960', '-frames:v', '1', '-q:v', '1', join(out, 'photo.jpg'));
+ffmpeg('-f', 'lavfi', '-i', 'testsrc2=size=640x480', '-frames:v', '1', join(out, 'photo.png'));
+
+// Subtitles for the 3 s clips.
+writeFileSync(
+  join(out, 'captions.srt'),
+  ['1', '00:00:00,200 --> 00:00:01,400', 'Hello from the test suite', '', '2', '00:00:01,600 --> 00:00:02,800', 'Second caption line', ''].join('\n'),
+);
+
+for (const f of ['clip.mp4', 'clip.webm', 'black.mp4', 'photo.jpg', 'photo.png', 'captions.srt']) {
+  console.log(`${f.padEnd(14)} ${(statSync(join(out, f)).size / 1024).toFixed(1)} kB`);
+}

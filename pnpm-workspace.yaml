@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - e2e
 
 # Dependency install scripts. Only esbuild (used by Vite 5 in music-visualizer) needs one; the others
 # build Node-native extras of @huggingface/transformers that the browser app never uses.
