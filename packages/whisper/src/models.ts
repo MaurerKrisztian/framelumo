@@ -1,4 +1,5 @@
 /** Speech models and languages offered in the UI. */
+import { findGpu } from '@framelumo/media/gpu';
 
 export type ModelSize = 'tiny' | 'base' | 'small';
 
@@ -70,12 +71,7 @@ export async function isModelCached(size: ModelSize): Promise<boolean> {
   }
 }
 
-/** True when this browser has WebGPU (speech recognition runs much faster on the GPU). */
+/** True when there is a graphics card for WebGPU (speech recognition runs much faster on it). */
 export async function hasWebGpu(): Promise<boolean> {
-  try {
-    const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-    return !!(gpu && (await gpu.requestAdapter()));
-  } catch {
-    return false;
-  }
+  return !!(await findGpu());
 }

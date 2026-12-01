@@ -14,6 +14,7 @@
     "./handoff": "./src/handoff.ts",
     "./incoming": "./src/incoming.ts",
     "./support": "./src/support.ts",
+    "./gpu": "./src/gpu.ts",
     "./format": "./src/format.ts",
     "./audio": "./src/audio.ts",
     "./zip": "./src/zip.ts",

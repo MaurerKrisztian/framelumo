@@ -13,11 +13,14 @@ import { AutoTokenizer, env, pipeline, StyleTextToSpeech2Model, Tensor, type Pre
 // Bundle the ONNX Runtime binary with the app instead of loading it from a CDN.
 import ortMjs from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
 import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
+import { findGpu, GPU_POWER_PREFERENCE } from '@framelumo/media/gpu';
 import { normalizeEnglish } from './text';
 import { ENGINES, supertonicLang, type Engine, type LangId } from './voices';
 
 env.allowLocalModels = false;
 env.backends.onnx.wasm!.wasmPaths = { mjs: ortMjs, wasm: ortWasm };
+// Run on the card findGpu() checks: the fast one on computers with two.
+if (env.backends.onnx.webgpu) env.backends.onnx.webgpu.powerPreference = GPU_POWER_PREFERENCE;
 
 export type Device = 'webgpu' | 'wasm';
 
@@ -36,12 +39,7 @@ const scope = self as unknown as DedicatedWorkerGlobalScope;
 const post = (m: TtsResponse, transfer: Transferable[] = []) => scope.postMessage(m, transfer);
 
 async function gpuAvailable(): Promise<boolean> {
-  try {
-    const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-    return !!(gpu && (await gpu.requestAdapter()));
-  } catch {
-    return false;
-  }
+  return !!(await findGpu());
 }
 
 const progress = (engine: Engine) => (e: ProgressInfo) => {

@@ -188,6 +188,7 @@ pictures by their pixels, ZIPs by their contents.
 | `social-reframe` | Landscape to 9:16 MP4 |
 | `image-compressor` | JPG → smaller WebP; batch under 20 kB each as a ZIP |
 | `my-files` | Save to My files, find it on the home page, open it in another tool; "Open in…" hand-off |
+| `gpu` | A software WebGPU adapter isn't taken for a graphics card; the no-GPU notice and the Linux flags hint |
 | `ai` (opt-in) | Background removal, text to speech, speech to subtitles with Whisper |
 
 ```bash

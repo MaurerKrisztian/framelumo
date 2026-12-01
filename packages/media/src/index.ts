@@ -12,6 +12,7 @@ export * from './site';
 export * from './tools';
 export * from './incoming';
 export * from './support';
+export * from './gpu';
 export * from './audio';
 export * from './audio-io';
 export * from './zip';

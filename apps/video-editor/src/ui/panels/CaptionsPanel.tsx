@@ -1,6 +1,7 @@
 import { Captions, Download, Loader2, Lock, Paintbrush, Trash2, Wand2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DEFAULT_CAPTION_OPTIONS, toSRT, toVTT } from '@framelumo/whisper';
+import { gpuSettingHint } from '@framelumo/media/gpu';
+import { DEFAULT_CAPTION_OPTIONS, hasWebGpu, toSRT, toVTT } from '@framelumo/whisper';
 import {
   applyCaptions,
   CAPTION_STYLES,
@@ -41,7 +42,6 @@ function load(): Saved {
   }
 }
 
-const hasWebGPU = typeof navigator !== 'undefined' && 'gpu' in navigator;
 
 /** The browser's language when Whisper supports it (more reliable than auto-detect on short clips). */
 function browserLanguage(): string | null {
@@ -67,6 +67,15 @@ export function CaptionsPanel() {
   const [style, setStyle] = useState<CaptionStyleId>(saved.style ?? 'classic');
   const [maxWords, setMaxWords] = useState(saved.maxWords ?? captionLayout(saved.style ?? 'classic', project).maxWords);
   const [gpu, setGpu] = useState(saved.gpu ?? true);
+  // Whether there is a graphics card for the speech model (null until checked).
+  const [hasWebGPU, setHasWebGPU] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void hasWebGpu().then((ok) => alive && setHasWebGPU(ok));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [progress, setProgress] = useState<TranscribeProgress | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -202,6 +211,7 @@ export function CaptionsPanel() {
             <Toggle value={gpu} onChange={setGpu} />
           </div>
         )}
+        {hasWebGPU === false && gpuSettingHint() && <div className="hint">{gpuSettingHint()}</div>}
 
         {running ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

@@ -5,12 +5,15 @@
  * downloaded (once, then cached by the browser); audio never leaves the device.
  */
 import { env, pipeline, type AutomaticSpeechRecognitionPipeline, type ProgressInfo } from '@huggingface/transformers';
+import { findGpu, GPU_POWER_PREFERENCE } from '@framelumo/media/gpu';
 // Bundle the ONNX Runtime binary with the app instead of loading it from a CDN.
 import ortMjs from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
 import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
 
 env.allowLocalModels = false;
 env.backends.onnx.wasm!.wasmPaths = { mjs: ortMjs, wasm: ortWasm };
+// Run on the card findGpu() checks: the fast one on computers with two.
+if (env.backends.onnx.webgpu) env.backends.onnx.webgpu.powerPreference = GPU_POWER_PREFERENCE;
 
 export type WhisperDevice = 'webgpu' | 'wasm';
 
@@ -31,13 +34,8 @@ let asr: AutomaticSpeechRecognitionPipeline | null = null;
 let loaded: { model: string; device: WhisperDevice } | null = null;
 
 async function gpuInfo(): Promise<{ ok: boolean; f16: boolean }> {
-  try {
-    const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> } }).gpu;
-    const adapter = gpu ? await gpu.requestAdapter() : null;
-    return { ok: !!adapter, f16: !!adapter?.features.has('shader-f16') };
-  } catch {
-    return { ok: false, f16: false };
-  }
+  const gpu = await findGpu();
+  return { ok: !!gpu, f16: !!gpu?.f16 };
 }
 
 async function create(model: string, device: WhisperDevice, f16: boolean): Promise<AutomaticSpeechRecognitionPipeline> {

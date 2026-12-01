@@ -23,6 +23,7 @@ import {
   useWebMcpTools,
 } from '@framelumo/ui';
 import { downloadFile } from '@framelumo/media/download';
+import { findGpu, gpuSettingHint } from '@framelumo/media/gpu';
 import { formatBytes, formatDuration } from '@framelumo/media/format';
 import { parseSubtitles } from '@framelumo/whisper/subtitles';
 import { AUDIO_FORMATS, encodeAudio, isAudioFormat, piecesToSrt, type AudioFormat } from './tts/audio';
@@ -95,6 +96,15 @@ export function App() {
   const [results, setResults] = useState<Result[]>([]);
   const [previewing, setPreviewing] = useState<string | null>(null);
   const phases = useEnginePhases();
+  // How to get a graphics card for the voices, once it's known there is none (null otherwise).
+  const [gpuSetting, setGpuSetting] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void findGpu().then((gpu) => alive && !gpu && setGpuSetting(gpuSettingHint()));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const abort = useRef<AbortController | null>(null);
   const player = useRef(new LivePlayer());
   const previews = useRef(new Map<string, HTMLAudioElement>());
@@ -419,7 +429,7 @@ export function App() {
               <Switch checked={prefs.live} onChange={(live) => setPrefs({ ...prefs, live })} label="Play while it's being made" hint="Start listening after the first sentence." />
             </div>
             <div className="fl-field">
-              <Switch checked={prefs.gpu} onChange={(gpu) => setPrefs({ ...prefs, gpu })} label="Use the graphics card" hint={gpuHint(phases[voice.engine], voice.engine, prefs.gpu)} />
+              <Switch checked={prefs.gpu} onChange={(gpu) => setPrefs({ ...prefs, gpu })} label="Use the graphics card" hint={gpuHint(phases[voice.engine], voice.engine, prefs.gpu, gpuSetting)} />
             </div>
 
             <div className="tts-actions">
@@ -461,8 +471,10 @@ export function App() {
   );
 }
 
-function gpuHint(p: EnginePhase, engine: Engine, gpu: boolean): string {
-  if (p.phase === 'ready') return `Running on the ${p.device === 'webgpu' ? 'graphics card (WebGPU)' : 'processor (WebAssembly)'}.`;
+/** `setting`: how to turn WebGPU on in this browser, when it's off and a setting would help. */
+function gpuHint(p: EnginePhase, engine: Engine, gpu: boolean, setting: string | null): string {
+  if (p.phase === 'ready') return `Running on the ${p.device === 'webgpu' ? 'graphics card (WebGPU)' : 'processor (WebAssembly)'}.${p.device === 'wasm' && gpu && setting ? ` ${setting}` : ''}`;
+  if (gpu && setting) return `Much faster when WebGPU is available. ${setting}`;
   const e = ENGINES[engine];
   return gpu && e.gpu.mb !== e.cpu.mb ? `Much faster with WebGPU; the GPU model is a larger download (${e.gpu.mb} MB).` : 'Much faster when WebGPU is available.';
 }

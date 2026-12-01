@@ -2,6 +2,7 @@
  * Checks for the browser features the tools rely on, so a tool can explain up front what won't
  * work instead of failing halfway through a job. No Mediabunny here: plain feature detection.
  */
+import { findGpu, gpuSettingHint } from './gpu';
 import { storageSupported } from './storage';
 
 export type Capability =
@@ -55,8 +56,8 @@ const MESSAGES: Record<Capability, { title: string; required: string; optional: 
   },
   webgpu: {
     title: 'No GPU acceleration',
-    required: 'This tool needs WebGPU. Use a recent Chrome or Edge.',
-    optional: 'The AI runs on your processor instead of the graphics card, so it is slower. Chrome or Edge with WebGPU is fastest.',
+    required: `This tool needs WebGPU. ${gpuSettingHint() ?? 'Use a recent Chrome or Edge.'}`,
+    optional: `The AI runs on your processor instead of the graphics card, so it is slower. ${gpuSettingHint() ?? 'Chrome or Edge with WebGPU is fastest.'}`,
   },
   'wasm-simd': {
     title: 'Your browser is too old',
@@ -134,10 +135,8 @@ export function hasCapability(c: Capability): Promise<boolean> {
           return typeof AudioDecoder !== 'undefined';
         case 'storage':
           return await storageSupported();
-        case 'webgpu': {
-          const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-          return !!(gpu && (await gpu.requestAdapter()));
-        }
+        case 'webgpu':
+          return !!(await findGpu());
         case 'wasm-simd':
           return typeof WebAssembly !== 'undefined' && WebAssembly.validate(SIMD_PROBE);
         case 'offscreen-canvas':

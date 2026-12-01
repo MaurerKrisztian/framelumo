@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Cpu, FileText, Sparkles, Zap } from 'lucide-react';
 import { Badge, Button, Choices, Field, Segmented, Select, Switch, pickFiles } from '@framelumo/ui';
+import { gpuSettingHint } from '@framelumo/media/gpu';
 import { hasWebGpu, isModelCached, LANGUAGES, MODELS, type ModelSize } from '@framelumo/whisper';
 import { LENGTHS, type CaptionLength, type GenerateOptions } from '../store';
 
@@ -90,6 +91,7 @@ export function GeneratePanel({
           Import .srt / .vtt instead
         </Button>
       </div>
+      {gpu === false && gpuSettingHint() && <p className="fl-hint">{gpuSettingHint()}</p>}
     </div>
   );
 }
