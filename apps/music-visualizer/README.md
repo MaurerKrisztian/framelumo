@@ -1,4 +1,4 @@
-# Canvasbeats: music visualizer for any genre
+# Music Visualizer: beat-synced visuals for any genre
 
 Demo: https://maurerkrisztian.github.io/music-visualizer/
 
@@ -48,7 +48,7 @@ A browser music visualizer for **any genre and for podcasts**: hard dance (hards
   - optional streaming straight to disk
   - full-resolution PNG snapshot for thumbnails
   - falls back to real-time recording when WebCodecs is missing
-- Fullscreen watch mode (F), autosave, undo/redo, and `.canvasbeats` project files with embedded images and fonts. Drag and drop for audio, images, fonts and projects.
+- Fullscreen watch mode (F), autosave, undo/redo, and `.visualizer` project files (older `.canvasbeats` files still open) with embedded images and fonts. Drag and drop for audio, images, fonts and projects.
 
 ## Develop
 

@@ -3,6 +3,10 @@ import '@fontsource-variable/space-grotesk';
 import './style.css';
 import './files.js';
 import { webmcpAvailable } from '@framelumo/webmcp/detect';
+import { defineBrandElement } from '@framelumo/media/brand';
+
+// Logo link with the hover menu of every tool (the same one the tools show).
+defineBrandElement();
 
 // Tools for AI agents in the browser (WebMCP): the list of tools and My files. Loaded only when the
 // browser offers WebMCP.

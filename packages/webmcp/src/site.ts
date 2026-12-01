@@ -56,7 +56,7 @@ export const DIRECTORY: DirectoryEntry[] = [
   },
   {
     slug: 'music-visualizer',
-    title: 'Canvasbeats (music visualizer)',
+    title: 'Music Visualizer',
     does: 'Makes a beat-synced visualizer video for a song or podcast: 50+ looks, kick and drop detection, MP4 export.',
     accepts: ['audio'],
     tools: ['visualizer_get_state', 'visualizer_open_audio', 'visualizer_list_looks', 'visualizer_set_look', 'visualizer_set_text', 'visualizer_export'],

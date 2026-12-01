@@ -1,5 +1,5 @@
 /**
- * Core data model for a QuickCut project.
+ * Core data model for a video editor project.
  *
  * All times are in seconds (floating point). "Timeline time" is the position on the
  * project timeline; "source time" is the position inside a media asset.

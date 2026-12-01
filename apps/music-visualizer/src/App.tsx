@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { createElement, useEffect, useRef, useState } from 'react';
 import { incomingChecked, listenForIncomingFiles } from '@framelumo/media/incoming';
-import { siteRoot } from '@framelumo/media/site';
+import { defineBrandElement } from '@framelumo/media/brand';
 import { appStore, loadAudio, loadLyricsFile, player, restoreSession, seek, startAutosave, startLive, stopLive, toast, togglePlay } from './app/session';
 import { canShareComputerAudio } from './audio/liveInput';
 import { isArtifactView, safeFileName, saveFile } from './export/settings';
@@ -16,6 +16,8 @@ import { toggleFullscreen } from './app/fullscreen';
 import { Timeline } from './ui/Timeline';
 import { Transport } from './ui/Transport';
 
+defineBrandElement();
+
 const TABS = [
     { id: 'look', label: 'Presets' },
     { id: 'audio', label: 'Audio' },
@@ -29,7 +31,8 @@ const TABS = [
 const isAudio = (f: File) => f.type.startsWith('audio/') || /\.(mp3|wav|flac|ogg|oga|m4a|aac|opus|aiff?)$/i.test(f.name);
 const isImage = (f: File) => f.type.startsWith('image/');
 const isFont = (f: File) => /\.(ttf|otf|woff2?)$/i.test(f.name);
-const isProject = (f: File) => /\.(canvasbeats|json)$/i.test(f.name);
+// `.canvasbeats` is the old extension of saved projects (still opens).
+const isProject = (f: File) => /\.(visualizer|canvasbeats|json)$/i.test(f.name);
 const isLyrics = (f: File) => /\.(lrc|srt)$/i.test(f.name);
 
 /** Header shortcut for live mode (computer sound where possible, else the microphone). */
@@ -87,7 +90,7 @@ async function saveProjectFile() {
     const json = await serializeProject(p);
     const name = safeFileName([p.meta.artist, p.meta.title].filter(Boolean).join(' - ') || 'project');
     // artifact viewers only accept common extensions, so use .json there
-    const fileName = isArtifactView() ? `${name}.canvasbeats.json` : `${name}.canvasbeats`;
+    const fileName = isArtifactView() ? `${name}.visualizer.json` : `${name}.visualizer`;
     const out = await saveFile(new Blob([json], { type: 'application/json' }), fileName);
     if (out.ok) toast('Project saved.');
     else if (!out.declined) toast(out.message, 'error');
@@ -204,12 +207,10 @@ export default function App() {
         <div className="app">
             <header className="topbar">
                 <div className="brand">
-                    <a className="brand-home" href={siteRoot()} title="All Framelumo tools">
-                        Framelumo
-                    </a>
+                    {createElement('framelumo-brand', { current: 'music-visualizer' })}
+                    <span className="brand-sep" aria-hidden="true" />
                     <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={26} height={26} />
-                    <span className="brand-name">Canvasbeats</span>
-                    <span className="brand-tag">music visualizer</span>
+                    <span className="brand-name">Music Visualizer</span>
                 </div>
                 <div className="now-playing" title={track?.name}>
                     {track ? track.name : ''}
@@ -251,7 +252,7 @@ export default function App() {
                 <input
                     ref={projectInput}
                     type="file"
-                    accept=".canvasbeats,.json"
+                    accept=".visualizer,.canvasbeats,.json"
                     hidden
                     onChange={(e) => {
                         const f = e.target.files?.[0];
@@ -306,7 +307,7 @@ export default function App() {
                             <span>This help</span>
                         </div>
                         <p className="hint">
-                            Drop audio, cover art, fonts, .lrc/.srt lyrics or .canvasbeats projects anywhere. Double-click a slider to reset it. Drag the yellow handles on the timeline to change the export range.
+                            Drop audio, cover art, fonts, .lrc/.srt lyrics or projects anywhere. Double-click a slider to reset it. Drag the yellow handles on the timeline to change the export range.
                         </p>
                         <button className="btn ghost" onClick={() => setHelp(false)}>
                             Close
@@ -318,7 +319,7 @@ export default function App() {
                 <div className="drop-overlay">
                     <div>
                         <b>Drop it</b>
-                        <span>audio · cover art / images · fonts · .lrc / .srt lyrics · .canvasbeats projects</span>
+                        <span>audio · cover art / images · fonts · .lrc / .srt lyrics · saved projects</span>
                     </div>
                 </div>
             )}

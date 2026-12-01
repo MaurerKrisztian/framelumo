@@ -21,7 +21,7 @@ makes, the next one can open.
 | [Social Reframe](https://maurerkrisztian.github.io/framelumo/social-reframe/) | Landscape to 9:16 / 1:1 / 4:5 for Shorts, Reels and TikTok; the crop follows faces |
 | [Background Remover](https://maurerkrisztian.github.io/framelumo/background-remover/) | Cut out people, products and pets; transparent PNG, colour, blur or a new photo |
 | [Image Compressor](https://maurerkrisztian.github.io/framelumo/image-compressor/) | JPG, PNG, WebP and AVIF with the Squoosh codecs, to a quality or a size limit, in batches |
-| [Canvasbeats](https://maurerkrisztian.github.io/framelumo/music-visualizer/) | Beat-synced music visualizer: 50+ looks, kick and drop detection, MP4 export |
+| [Music Visualizer](https://maurerkrisztian.github.io/framelumo/music-visualizer/) | Beat-synced music visualizer: 50+ looks, kick and drop detection, MP4 export |
 | [Quick video tools](https://maurerkrisztian.github.io/framelumo/video-tools/) | Rotate & flip, remove audio, change speed, merge, extract frames, media info |
 
 ## Why tools that run in the browser?
@@ -99,7 +99,7 @@ A monorepo of client-side web tools, built into **one static website** and deplo
 | `/video-editor/`         | `apps/video-editor`       | Multi-track video & audio editor                                     |
 | `/image-editor/`         | `apps/image-editor`       | Photo editor and design canvas: WebGL2 pipeline, Canvas 2D layers    |
 | `/text-to-speech/`       | `apps/text-to-speech`     | Kokoro and Supertonic voices (Transformers.js) in a worker           |
-| `/music-visualizer/`     | `apps/music-visualizer`   | Beat-synced music visualizer (Canvasbeats)                           |
+| `/music-visualizer/`     | `apps/music-visualizer`   | Beat-synced music visualizer                                         |
 | `/video-compressor/`     | `apps/video-compressor`   | Compress to a size limit, convert, GIF, extract audio                |
 | `/social-reframe/`       | `apps/social-reframe`     | Reframing with face tracking (MediaPipe) and on-device captions      |
 | `/subtitle-generator/`   | `apps/subtitle-generator` | Whisper speech-to-text on the device; edit, SRT/VTT, burn-in, MKV    |
@@ -246,7 +246,7 @@ screen recorder's `recordings/` and the temporary hand-offs, newest first. `onLi
 open tab when something changes (BroadcastChannel). In React tools, pass `tool` and `library={{ accept,
 onFiles, multiple }}` to `AppShell` (and `library` to `DropZone`) to get the "My files" button and picker;
 `SaveToLibraryButton` and the "Open in…" menu save results. Apps on other UI stacks (the video editor and
-Canvasbeats) use the same functions with their own dialogs.
+music visualizer) use the same functions with their own dialogs.
 
 To hand a file to another tool directly, a tool
 calls `sendToTool('video-compressor', file, { intent: 'discord' })`; the file is stored in OPFS and the other

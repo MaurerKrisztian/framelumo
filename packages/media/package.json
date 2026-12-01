@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./site": "./src/site.ts",
+    "./brand": "./src/brand.ts",
     "./tools": "./src/tools.ts",
     "./storage": "./src/storage.ts",
     "./handoff": "./src/handoff.ts",

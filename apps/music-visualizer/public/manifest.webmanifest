@@ -1,6 +1,6 @@
 {
-  "name": "Canvasbeats \u2014 Music Visualizer",
-  "short_name": "Canvasbeats",
+  "name": "Music Visualizer — Framelumo",
+  "short_name": "Music Visualizer",
   "description": "Beat-synced music visualizer with MP4 export, in your browser.",
   "start_url": "./",
   "scope": "./",

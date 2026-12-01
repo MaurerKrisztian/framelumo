@@ -223,7 +223,7 @@ const MACLEOD = (title: string, page: string) => ({
  * the original one made by scripts/make-demo.py.
  */
 export const SAMPLES: SampleTrack[] = [
-    { id: 'hardstyle', name: 'Canvasbeats demo (150 BPM)', label: 'Hardstyle · 150 BPM', url: demoUrl },
+    { id: 'hardstyle', name: 'Demo track (150 BPM)', label: 'Hardstyle · 150 BPM', url: demoUrl },
     { id: 'lofi', name: 'Kevin MacLeod - Study And Relax', label: 'Lo-fi', url: ccLofiUrl, tip: 'It goes well with the Lo-fi Room look.', credit: MACLEOD('Study And Relax', 'USUAN1900030') },
     { id: 'house', name: 'Kevin MacLeod - Brain Dance', label: 'House', url: ccHouseUrl, tip: 'Try the Deep House Lounge look.', credit: MACLEOD('Brain Dance', 'USUAN2300006') },
     { id: 'rock', name: 'Kevin MacLeod - Exhilarate', label: 'Rock', url: ccRockUrl, tip: 'Try the Rock Stage look.', credit: MACLEOD('Exhilarate', 'USUAN1300028') },

@@ -163,29 +163,6 @@ p {
   border-bottom: 1px solid var(--border);
 }
 
-.fl-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-dim);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 13px;
-  padding: 6px 8px 6px 4px;
-  border-radius: var(--radius-sm);
-}
-
-.fl-brand:hover {
-  color: var(--text);
-  background: var(--surface-2);
-}
-
-.fl-brand svg {
-  width: 24px;
-  height: 24px;
-  flex: none;
-}
-
 .fl-header-sep {
   width: 1px;
   height: 22px;
@@ -264,7 +241,6 @@ p {
 }
 
 @media (max-width: 640px) {
-  .fl-brand span,
   .fl-header-sep,
   .fl-private span {
     display: none;

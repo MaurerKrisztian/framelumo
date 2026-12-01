@@ -139,5 +139,5 @@ export async function saveFile(blob: Blob, fileName: string): Promise<SaveOutcom
 }
 
 export function safeFileName(s: string): string {
-    return (s || 'canvasbeats').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'canvasbeats';
+    return (s || 'music-visualizer').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'music-visualizer';
 }

@@ -1,5 +1,5 @@
 // Framelumo UI kit. Import '@framelumo/ui/styles.css' once in the app entry.
-export { AppShell, BrandMark, type AppShellProps } from './AppShell';
+export { AppShell, BrandLink, BrandMark, type AppShellProps } from './AppShell';
 export { DropZone, DropOverlay, useFileDrop, filterAccepted, pickFiles, type DropZoneProps, type FileDropOptions } from './DropZone';
 export {
   Badge,

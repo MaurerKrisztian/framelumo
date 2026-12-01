@@ -22,5 +22,5 @@ export default {
   name: 'Framelumo',
   /** Source repository, linked from the home page. Set to null to hide the link. */
   repoUrl: 'https://github.com/MaurerKrisztian/framelumo',
-  tagline: 'Fast, private creative tools that run entirely in your browser. Nothing is uploaded.',
+  tagline: 'Free video, audio and image tools that run in your browser. Edit, compress, add subtitles and more, without uploading your files.',
 };

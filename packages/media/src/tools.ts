@@ -99,7 +99,7 @@ export const TOOL_TITLES: Record<string, string> = {
   'video-compressor': 'Video Compressor',
   'subtitle-generator': 'Subtitle Generator',
   'screen-recorder': 'Screen Recorder',
-  'music-visualizer': 'Canvasbeats',
+  'music-visualizer': 'Music Visualizer',
   'audio-cleaner': 'Audio Cleaner',
   'background-remover': 'Background Remover',
   'image-compressor': 'Image Compressor',

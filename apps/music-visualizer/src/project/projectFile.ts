@@ -1,4 +1,5 @@
-// .canvasbeats project files: the project JSON plus embedded images/fonts.
+// Saved project files (.visualizer, formerly .canvasbeats): the project JSON plus embedded images/fonts.
+// The `app: 'canvasbeats'` marker stays so files saved before the rename keep opening.
 
 import { assets } from './assets';
 import { createDefaultProject, normalizeProject } from './defaults';

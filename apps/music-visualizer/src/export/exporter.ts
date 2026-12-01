@@ -188,7 +188,7 @@ export async function exportVideo(
     output.setMetadataTags({
         title: project.meta.title || undefined,
         artist: project.meta.artist || undefined,
-        comment: 'Made with Canvasbeats',
+        comment: 'Made with Framelumo Music Visualizer',
     });
     await output.start();
 
@@ -236,7 +236,7 @@ export async function exportVideo(
                 const elapsed = (now - renderStart) / 1000;
                 const renderFps = (i + 1) / Math.max(1e-3, elapsed);
                 if (pv && deps.previewCanvas) pv.drawImage(canvas, 0, 0, deps.previewCanvas.width, deps.previewCanvas.height);
-                document.title = `${Math.floor(((i + 1) / totalFrames) * 100)}% · rendering · Canvasbeats`;
+                document.title = `${Math.floor(((i + 1) / totalFrames) * 100)}% · rendering · Music Visualizer`;
                 onProgress({
                     stage: 'rendering',
                     frame: i + 1,

@@ -47,7 +47,7 @@ export function ExportPanel() {
     const settingsForEstimate = { width: res.w, height: res.h, fps: ex.fps, quality: ex.quality };
     const bitrate = targetBitrate(settingsForEstimate);
     const est = estimateBytes(settingsForEstimate, len, ex.format);
-    const baseName = safeFileName([meta.artist, meta.title].filter(Boolean).join(' - ') || 'canvasbeats');
+    const baseName = safeFileName([meta.artist, meta.title].filter(Boolean).join(' - ') || 'music-visualizer');
     const fileName = `${baseName}${ex.resolution === 'short' ? ' (short)' : ''}.${ex.format}`;
 
     const offerSave = async (blob: Blob, name: string) => {

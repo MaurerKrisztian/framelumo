@@ -1,4 +1,4 @@
-// Canvasbeats tools for AI agents (WebMCP). Loaded only when the browser has WebMCP. They use the
+// Music visualizer tools for AI agents (WebMCP). Loaded only when the browser has WebMCP. They use the
 // same stores, presets and exporter as the app, so every change shows up on screen and can be undone.
 import { defineTool, jsonResult, registerTools, ToolError, waitFor, type AnyTool } from '@framelumo/webmcp';
 import { engineImages, preview } from './app/preview';
@@ -41,7 +41,7 @@ function tools(): AnyTool[] {
     return [
         defineTool({
             name: 'visualizer_get_state',
-            title: 'Canvasbeats status',
+            title: 'Music visualizer status',
             description: 'The loaded track (length, tempo, drops), the look, the title and artist shown, and the export settings.',
             inputSchema: { type: 'object', properties: {} },
             annotations: { readOnlyHint: true },
@@ -161,7 +161,7 @@ function tools(): AnyTool[] {
     ];
 }
 
-/** Registers Canvasbeats' tools and the shared ones. */
+/** Registers the music visualizer's tools and the shared ones. */
 export async function registerVisualizerTools(): Promise<void> {
     registerTools(tools());
     (await site()).registerSiteTools('music-visualizer');

@@ -1,4 +1,4 @@
-# QuickCut
+# Video Editor
 
 A fast, private video & audio editor that runs **entirely in your browser**. Nothing is uploaded — files are read
 straight from your disk, edited on your GPU and exported locally.

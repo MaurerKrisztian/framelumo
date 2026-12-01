@@ -134,6 +134,10 @@ h3 {
   text-decoration: none;
 }
 
+framelumo-brand {
+  --fl-brand-font: var(--display);
+}
+
 .nav nav {
   display: flex;
   gap: 4px;

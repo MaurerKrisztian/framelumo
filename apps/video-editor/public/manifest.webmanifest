@@ -1,6 +1,6 @@
 {
-  "name": "QuickCut — Browser Video & Audio Editor",
-  "short_name": "QuickCut",
+  "name": "Video Editor — Framelumo",
+  "short_name": "Video Editor",
   "description": "Fast, private video & audio editor that runs entirely in your browser.",
   "start_url": "./",
   "scope": "./",

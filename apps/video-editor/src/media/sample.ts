@@ -89,7 +89,7 @@ export async function generateSampleVideo(onProgress?: (p: number) => void, opts
   await output.finalize();
   const buf = (output.target as BufferTarget).buffer!;
   const ext = useMp4 ? 'mp4' : 'webm';
-  return new File([buf], `QuickCut sample.${ext}`, { type: useMp4 ? 'video/mp4' : 'video/webm' });
+  return new File([buf], `Sample video.${ext}`, { type: useMp4 ? 'video/mp4' : 'video/webm' });
 }
 
 function drawFrame(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, total: number) {
@@ -115,7 +115,7 @@ function drawFrame(ctx: CanvasRenderingContext2D, w: number, h: number, t: numbe
   }
 
   // Scene title
-  const titles = ['QuickCut', 'Cut. Trim. Merge.', 'Text, filters & transitions', 'Export in seconds'];
+  const titles = ['Video Editor', 'Cut. Trim. Merge.', 'Text, filters & transitions', 'Export in seconds'];
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
   ctx.fillRect(0, h * 0.42, w, h * 0.16);

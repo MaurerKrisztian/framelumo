@@ -2,11 +2,11 @@
   "name": "@framelumo/music-visualizer",
   "private": true,
   "version": "2.0.0",
-  "description": "Canvasbeats: beat-synced music visualizer with MP4 export, in the browser.",
+  "description": "Beat-synced music visualizer with MP4 export, in the browser.",
   "type": "module",
   "framelumo": {
     "slug": "music-visualizer",
-    "title": "Canvasbeats \u2014 Music Visualizer",
+    "title": "Music Visualizer",
     "order": 20,
     "icon": "logo.svg",
     "description": "Beat-synced visuals for any genre and podcasts. Detects kicks, BPM and drops and exports YouTube-ready MP4 videos.",

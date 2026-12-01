@@ -1,5 +1,6 @@
-import { useEffect, useId, type CSSProperties, type ReactNode } from 'react';
+import { createElement, useEffect, useId, type CSSProperties, type ReactNode } from 'react';
 import { ShieldCheck } from 'lucide-react';
+import { defineBrandElement } from '@framelumo/media/brand';
 import { siteRoot } from '@framelumo/media/site';
 import type { ToolSlug } from '@framelumo/media/tools';
 import { MyFilesButton, type LibraryImport } from './library';
@@ -42,6 +43,15 @@ export function BrandMark() {
 }
 
 /**
+ * The Framelumo logo and name linking to the home page, with a menu of every tool on hover.
+ * `current` is the slug of the tool on screen (highlighted in the menu).
+ */
+export function BrandLink({ current }: { current?: string }) {
+  defineBrandElement();
+  return createElement('framelumo-brand', { current });
+}
+
+/**
  * Page layout shared by every tool: a sticky header with a link back to the Framelumo home page,
  * the tool's name and a privacy badge, the page content, and a footer.
  */
@@ -58,10 +68,7 @@ export function AppShell({ title, icon, accent, actions, footer, tool, library, 
   return (
     <div className="fl-shell" style={accent ? ({ '--accent': accent[0], '--accent-2': accent[1] } as CSSProperties) : undefined}>
       <header className="fl-header">
-        <a className="fl-brand" href={home} title="All Framelumo tools">
-          <BrandMark />
-          <span>Framelumo</span>
-        </a>
+        <BrandLink current={tool} />
         <span className="fl-header-sep" aria-hidden="true" />
         <div className="fl-app-title">
           {icon && <img src={icon} alt="" width={26} height={26} />}

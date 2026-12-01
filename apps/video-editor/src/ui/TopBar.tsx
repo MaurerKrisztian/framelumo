@@ -1,4 +1,5 @@
-import { Check, CircleHelp, CloudOff, Download, FolderKanban, Loader2, PanelLeft, PanelRight, Redo2, Scissors, Undo2 } from 'lucide-react';
+import { Check, CircleHelp, CloudOff, Download, FolderKanban, Loader2, PanelLeft, PanelRight, Redo2, Undo2 } from 'lucide-react';
+import { BrandLink } from '@framelumo/ui';
 import { useSaveState } from '../state/session';
 import { useEditor } from '../state/store';
 import { IconButton } from './common/controls';
@@ -22,13 +23,11 @@ export function TopBar() {
         active={mobilePanel === 'left'}
         onClick={() => set({ mobilePanel: mobilePanel === 'left' ? 'none' : 'left' })}
       />
+      <BrandLink current="video-editor" />
+      <span className="brand-sep" aria-hidden="true" />
       <div className="brand">
-        <div className="brand-logo">
-          <Scissors size={15} />
-        </div>
-        <span>
-          QuickCut <small>editor</small>
-        </span>
+        <img className="brand-logo" src="./favicon.svg" alt="" width={24} height={24} />
+        <span>Video Editor</span>
       </div>
       <input
         className="project-name"
