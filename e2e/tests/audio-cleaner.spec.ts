@@ -1,5 +1,5 @@
 import { chooseFiles, download, dropZone, expect, openTool, setSwitch, test } from '../support/test';
-import { probeMedia, voiceWithPause } from '../support/media';
+import { probeMedia, readWav, voiceWithPause } from '../support/media';
 import type { Page } from '@playwright/test';
 
 // A noisy 7 s "recording": 2 s of voice, 3 s of only room noise, 2 s of voice.
@@ -18,7 +18,20 @@ async function cleanAndDownload(page: Page) {
   const button = page.getByRole('button', { name: /^Download / });
   await expect(button).toBeVisible({ timeout: 60_000 });
   const file = await download(page, () => button.click());
-  return { name: file.name, media: await probeMedia(file.data) };
+  return { name: file.name, data: file.data, media: await probeMedia(file.data) };
+}
+
+/** When the voice comes back after the pause (it does at exactly 5 s in the recording). */
+function voiceResumesAt(wavData: Buffer): number {
+  const { sampleRate, samples } = readWav(wavData);
+  const p = samples[0];
+  const win = Math.round(sampleRate * 0.001);
+  for (let i = Math.round(4.5 * sampleRate); i + win < p.length; i += win) {
+    let s = 0;
+    for (let k = i; k < i + win; k++) s += p[k] * p[k];
+    if (Math.sqrt(s / win) > 0.02) return i / sampleRate;
+  }
+  return NaN;
 }
 
 test('removes the noise and levels the voice to podcast loudness', async ({ page, blocked }) => {
@@ -34,6 +47,8 @@ test('removes the noise and levels the voice to podcast loudness', async ({ page
   expect(out.name).toMatch(/\.wav$/); // WAV in, WAV out
   expect(out.media.audio).not.toBeNull();
   expect(out.media.duration).toBeCloseTo(7, 1);
+  // Noise removal adds no delay: the voice is still in time (with a video, in sync with the picture).
+  expect(Math.abs(voiceResumesAt(out.data) - 5)).toBeLessThan(0.003);
   expect(blocked).toEqual([]); // the noise-removal model is part of the app, not downloaded
 });
 

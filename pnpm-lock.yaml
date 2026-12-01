@@ -231,6 +231,9 @@ importers:
       vite:
         specifier: 8.3.8
         version: 8.3.8(@types/node@26.6.11)
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@types/node@26.6.11)(vite@8.3.8(@types/node@26.6.11))
 
   apps/audio-editor:
     dependencies:

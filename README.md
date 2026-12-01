@@ -193,7 +193,7 @@ pictures by their pixels, ZIPs by their contents.
 | `audio-editor` | Cut/undo/redo/fade → MP3; shorter pauses → WAV; volume, echo, normalize, noise reduction, speed, pitch, tones checked in the saved audio; M4A/OGG; joining files; copy/paste; recording; a tone at the right row of the spectrogram |
 | `video-compressor` | Fit Discord's 20 MB (H.264/AAC MP4); convert to WebM (VP9/Opus) |
 | `video-tools` | Media info, remove audio, rotate, 2× speed, merge two clips, extract frames |
-| `audio-cleaner` | Noise removal + -16 LUFS; shortening a long pause |
+| `audio-cleaner` | Noise removal + -16 LUFS, with the voice still in time; shortening a long pause |
 | `music-visualizer` | Tempo detection (120 BPM), MP4 render |
 | `screen-recorder` | Record Chrome's fake screen with sound to MP4 |
 | `subtitle-generator` | Import SRT, edit, export SRT/VTT; burn captions into the video |

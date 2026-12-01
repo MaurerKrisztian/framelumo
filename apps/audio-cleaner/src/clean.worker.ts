@@ -27,6 +27,7 @@ import {
   type FormatId,
   type TimeRange,
 } from '@framelumo/media';
+import { createDenoiser } from './denoise';
 import { DENOISE_MIX, TARGETS, type CleanOptions } from './options';
 
 const RATE = 48000;
@@ -58,78 +59,6 @@ export type CleanResponse =
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 const post = (m: CleanResponse, transfer: Transferable[] = []) => scope.postMessage(m, transfer);
-
-// ---------------------------------------------------------------------------
-// Noise reduction (RNNoise works on 480-sample frames of 16-bit-scaled audio at 48 kHz)
-// ---------------------------------------------------------------------------
-
-interface Denoiser {
-  process(planes: Float32Array[]): Float32Array[];
-  flush(): Float32Array[];
-  destroy(): void;
-}
-
-async function createDenoiser(channels: number, mix: number): Promise<Denoiser> {
-  const { Rnnoise } = await import('@shiguredo/rnnoise-wasm');
-  const rn = await Rnnoise.load();
-  const F = rn.frameSize;
-  const states = Array.from({ length: channels }, () => rn.createDenoiseState());
-  const pending = Array.from({ length: channels }, () => new Float32Array(F));
-  let filled = 0;
-  const frame = new Float32Array(F);
-
-  const run = (count: number): Float32Array[] =>
-    pending.map((buf, c) => {
-      frame.set(buf);
-      for (let i = 0; i < F; i++) frame[i] *= 32768;
-      states[c].processFrame(frame);
-      const out = new Float32Array(count);
-      for (let i = 0; i < count; i++) out[i] = (frame[i] / 32768) * mix + buf[i] * (1 - mix);
-      return out;
-    });
-
-  return {
-    process(planes) {
-      const n = planes[0].length;
-      const outs: Float32Array[][] = [];
-      let i = 0;
-      while (i < n) {
-        const take = Math.min(F - filled, n - i);
-        for (let c = 0; c < channels; c++) pending[c].set((planes[c] ?? planes[0]).subarray(i, i + take), filled);
-        filled += take;
-        i += take;
-        if (filled === F) {
-          outs.push(run(F));
-          filled = 0;
-        }
-      }
-      return concat(outs, channels);
-    },
-    flush() {
-      if (!filled) return Array.from({ length: channels }, () => new Float32Array(0));
-      for (let c = 0; c < channels; c++) pending[c].fill(0, filled);
-      const out = run(filled);
-      filled = 0;
-      return out;
-    },
-    destroy() {
-      states.forEach((s) => s.destroy());
-    },
-  };
-}
-
-function concat(parts: Float32Array[][], channels: number): Float32Array[] {
-  const n = parts.reduce((s, p) => s + p[0].length, 0);
-  return Array.from({ length: channels }, (_, c) => {
-    const out = new Float32Array(n);
-    let o = 0;
-    for (const p of parts) {
-      out.set(p[c], o);
-      o += p[c].length;
-    }
-    return out;
-  });
-}
 
 // ---------------------------------------------------------------------------
 // Pipeline
