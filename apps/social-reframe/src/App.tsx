@@ -132,7 +132,7 @@ export function App() {
   useBeforeUnload(busy?.kind === 'export' || busy?.kind === 'captions', 'Work in progress will be lost.');
 
   const plan = useMemo(() => (info?.video ? planCrop(faces ?? [], info.video.width, info.video.height, prefs.aspect, faces?.length ? prefs.camera : 'fixed', prefs.offset) : null), [info, faces, prefs.aspect, prefs.camera, prefs.offset]);
-  const out = plan ? outputDims(plan.w, plan.h, OUTPUT_SIZES[prefs.size].long) : null;
+  const out = plan ? outputDims(ASPECTS[prefs.aspect], OUTPUT_SIZES[prefs.size].short) : null;
   const look: CaptionLook = { style: prefs.style, size: 'large', position: prefs.aspect === '16:9' ? 'bottom' : 'middle' };
 
   const generateCaptions = async () => {

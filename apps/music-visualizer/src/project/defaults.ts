@@ -1,10 +1,13 @@
 import type { Project } from './types';
 
+/** Shown in a new project until a track is loaded; never used as a real artist (see trackMeta). */
+export const PLACEHOLDER_ARTIST = 'ARTIST NAME';
+
 export function createDefaultProject(): Project {
     return {
         version: 2,
         name: 'Untitled',
-        meta: { artist: 'ARTIST NAME', title: 'Track Title' },
+        meta: { artist: PLACEHOLDER_ARTIST, title: 'Track Title' },
         sync: { sensitivity: 0.5, bpmOverride: null, beatOffsetMs: 0, kickDecay: 0.18, previewOffsetMs: 0, addedDrops: [], removedDrops: [] },
         palette: { a: '#00e5ff', b: '#7a2cff', c: '#ff2bd6', hueSpeed: 0, dropHueShift: 40, dropColors: false, da: '#ff1744', db: '#ff9100', dc: '#ffffff' },
         background: {

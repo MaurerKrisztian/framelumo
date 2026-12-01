@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, Info, X, XCircle } from 'lucide-react';
 import { Button } from './controls';
@@ -18,6 +18,7 @@ export interface DialogProps {
 
 export function Dialog({ open, onClose, title, children, footer, wide }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -28,6 +29,7 @@ export function Dialog({ open, onClose, title, children, footer, wide }: DialogP
     <dialog
       ref={ref}
       className={`fl-dialog${wide ? ' fl-dialog-wide' : ''}`}
+      aria-labelledby={titleId}
       onClose={onClose}
       onCancel={(e) => {
         e.preventDefault();
@@ -45,7 +47,7 @@ export function Dialog({ open, onClose, title, children, footer, wide }: DialogP
       {open && (
         <>
           <div className="fl-dialog-head">
-            <h2>{title}</h2>
+            <h2 id={titleId}>{title}</h2>
             <Button variant="ghost" size="sm" iconOnly icon={<X />} title="Close" onClick={onClose} />
           </div>
           <div className="fl-dialog-body">{children}</div>

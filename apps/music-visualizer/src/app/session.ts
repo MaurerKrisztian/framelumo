@@ -8,7 +8,7 @@ import { LiveFeatures } from '../audio/liveFeatures';
 import { LiveInput, NoAudioSharedError, type LiveSource } from '../audio/liveInput';
 import { Player } from '../audio/player';
 import { assets } from '../project/assets';
-import { createDefaultProject, normalizeProject } from '../project/defaults';
+import { createDefaultProject, normalizeProject, PLACEHOLDER_ARTIST } from '../project/defaults';
 import { applyPreset, PRESETS } from '../project/presets';
 import { parseLyrics } from '../project/lyrics';
 import { idbGet, idbPut } from '../project/idb';
@@ -133,6 +133,17 @@ export function parseTrackName(fileName: string): { artist: string; title: strin
     return base ? { artist: '', title: base } : null;
 }
 
+/**
+ * Artist and title for a newly loaded track, from its file name. Without an artist in the name, an
+ * artist the user typed is kept, but the new-project placeholder is dropped: it would otherwise end
+ * up in the video, its file name and its tags.
+ */
+export function trackMeta(fileName: string, current: Project['meta']): Project['meta'] | null {
+    const parsed = parseTrackName(fileName);
+    if (!parsed) return null;
+    return { artist: parsed.artist || (current.artist === PLACEHOLDER_ARTIST ? '' : current.artist), title: parsed.title };
+}
+
 export async function loadAudio(blob: Blob, name: string, opts: { isDemo?: boolean; persist?: boolean; autoMeta?: boolean } = {}): Promise<void> {
     const token = ++loadToken;
     stopLive(false);
@@ -171,11 +182,11 @@ export async function loadAudio(blob: Blob, name: string, opts: { isDemo?: boole
             s.interp = interp;
         }, false);
         if (opts.autoMeta) {
-            const parsed = parseTrackName(name);
-            if (parsed) {
+            const meta = trackMeta(name, projectStore.get().meta);
+            if (meta) {
                 projectStore.update((p) => {
-                    if (parsed.artist) p.meta.artist = parsed.artist;
-                    p.meta.title = parsed.title;
+                    p.meta.artist = meta.artist;
+                    p.meta.title = meta.title;
                     p.export.rangeStart = null;
                     p.export.rangeEnd = null;
                     p.sync.addedDrops = [];
@@ -320,14 +331,17 @@ export async function restoreSession(): Promise<void> {
     } catch {
         restored = null;
     }
+    // The user's last track (demo tracks aren't kept).
+    const last = await idbGet<{ blob: Blob; name: string }>('kv', 'lastAudio').catch(() => undefined);
     if (restored) {
+        // Projects saved before trackMeta dropped the placeholder still have it with a real track.
+        if (last?.blob && restored.meta.artist === PLACEHOLDER_ARTIST) restored.meta.artist = '';
         await assets.restore([restored.background.imageId, restored.center.imageId, restored.watermark.imageId, restored.text.font.startsWith('Custom ') ? restored.text.font.slice(7) : null]);
         projectStore.set(restored, false);
     } else {
         // first visit: start from the showcase preset
         projectStore.set(applyPreset(createDefaultProject(), PRESETS[0]), false);
     }
-    const last = await idbGet<{ blob: Blob; name: string }>('kv', 'lastAudio').catch(() => undefined);
     if (last?.blob) await loadAudio(last.blob, last.name, { persist: false });
     else await loadDemo();
 }

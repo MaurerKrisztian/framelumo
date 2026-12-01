@@ -1,5 +1,5 @@
 import { ChevronDown, Diamond, X } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 export function cls(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(' ');
@@ -287,6 +287,7 @@ export function KeyframeButton(p: { has: boolean; on: boolean; onClick: () => vo
 // ---------------------------------------------------------------------------
 
 export function Modal(p: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; width?: number; icon?: ReactNode }) {
+  const titleId = useId();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -304,10 +305,10 @@ export function Modal(p: { title: ReactNode; onClose: () => void; children: Reac
         if (e.target === e.currentTarget) p.onClose();
       }}
     >
-      <div className="modal" role="dialog" aria-modal="true" style={p.width ? { width: `min(${p.width}px, 100%)` } : undefined}>
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby={titleId} style={p.width ? { width: `min(${p.width}px, 100%)` } : undefined}>
         <div className="modal-head">
           {p.icon}
-          <h3>{p.title}</h3>
+          <h3 id={titleId}>{p.title}</h3>
           <IconButton icon={<X size={16} />} title="Close" onClick={p.onClose} />
         </div>
         <div className="modal-body">{p.children}</div>

@@ -37,7 +37,7 @@ const OPTIONS = {
   aspect: { type: 'string', enum: Object.keys(ASPECTS), description: Object.entries(ASPECTS).map(([k, a]) => `${k}: ${a.hint}`).join('; ') },
   camera: { type: 'string', enum: ['steady', 'follow', 'fixed'], description: 'steady: smooth pans that keep faces in frame; follow: tracks faces closely; fixed: one framing.' },
   position: { type: 'number', minimum: 0, maximum: 1, description: 'With camera "fixed" (or no faces): where the frame sits, 0 = left/top, 1 = right/bottom.' },
-  size: { type: 'string', enum: Object.keys(OUTPUT_SIZES), description: '1080 or 720 (long side 1920 or 1280).' },
+  size: { type: 'string', enum: Object.keys(OUTPUT_SIZES), description: 'The short side in pixels: 1080 makes 1080×1920 at 9:16, 1080×1080 at 1:1 and 1080×1350 at 4:5.' },
   captions: { type: 'boolean', description: 'Burn in captions made from the speech (Whisper, on the device).' },
   caption_style: { type: 'string', enum: STYLES.map((s) => s.id), description: STYLES.map((s) => `${s.id}: ${s.hint}`).join('; ') },
   speech_model: { type: 'string', enum: Object.keys(MODELS) },
