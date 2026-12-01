@@ -15,6 +15,10 @@
     { "name": "social-reframe-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:social-reframe", "--", "--strictPort"], "port": 5181 },
     { "name": "video-tools-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:video-tools", "--", "--strictPort"], "port": 5182 },
     { "name": "image-editor-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:image-editor", "--", "--strictPort"], "port": 5183 },
-    { "name": "text-to-speech-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:text-to-speech", "--", "--strictPort"], "port": 5184 }
+    { "name": "text-to-speech-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:text-to-speech", "--", "--strictPort"], "port": 5184 },
+    { "name": "zip-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:zip", "--", "--strictPort"], "port": 5185 },
+    { "name": "vocal-remover-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:vocal-remover", "--", "--strictPort"], "port": 5186 },
+    { "name": "image-upscaler-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:image-upscaler", "--", "--strictPort"], "port": 5187 },
+    { "name": "object-remover-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:object-remover", "--", "--strictPort"], "port": 5188 }
   ]
 }

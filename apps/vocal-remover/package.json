@@ -1,0 +1,46 @@
+{
+  "name": "@framelumo/vocal-remover",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Separate vocals from music with AI that runs in the browser (HT-Demucs): karaoke instrumentals, a cappella vocals, or drums, bass, vocals and other stems, for songs and videos.",
+  "type": "module",
+  "framelumo": {
+    "slug": "vocal-remover",
+    "title": "Vocal Remover",
+    "order": 47,
+    "icon": "favicon.svg",
+    "description": "Split a song into vocals and music for karaoke, or into drums, bass, vocals and other stems, with AI that runs on your device. Also takes the music out from under a voice in a video.",
+    "preview": "preview.svg",
+    "accent": ["#f472b6", "#818cf8"],
+    "tags": ["On-device AI", "Karaoke", "A cappella", "4 stems", "Audio + video"],
+    "budget": {
+      "initialKb": 260,
+      "totalMb": 36
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "@framelumo/webmcp": "workspace:*",
+    "lucide-react": "1.73.0",
+    "mediabunny": "1.66.0",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

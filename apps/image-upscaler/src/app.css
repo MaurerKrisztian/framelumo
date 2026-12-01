@@ -1,0 +1,339 @@
+/* Image Upscaler. Shared look comes from @framelumo/ui; these are app layout styles. */
+
+.up-landing {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.up-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 22px;
+  align-items: start;
+}
+
+.up-side {
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
+}
+
+.up-side .fl-field + .fl-field,
+.up-side .up-warn + .fl-field {
+  margin-top: 14px;
+}
+
+.up-warn {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--warning);
+}
+
+@media (max-width: 980px) {
+  .up-layout {
+    grid-template-columns: 1fr;
+  }
+  .up-side {
+    position: static;
+  }
+}
+
+.up-model {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: 13px;
+}
+
+.up-model-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.up-model-row > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+.up-model-error {
+  margin-bottom: 12px;
+}
+
+/* ---------- preview ---------- */
+
+.up-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.up-viewport {
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  max-height: 70vh;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: repeating-conic-gradient(#1c1f29 0 25%, #262a36 0 50%) 0 0 / 20px 20px;
+  overflow: hidden;
+}
+
+.up-viewport.is-full {
+  display: block;
+  overflow: auto;
+}
+
+.up-compare {
+  position: relative;
+  max-width: 100%;
+  max-height: calc(70vh - 26px);
+  width: 100%;
+  user-select: none;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+
+.up-viewport.is-full .up-compare {
+  max-width: none;
+  max-height: none;
+}
+
+.up-compare img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.up-compare .up-before {
+  image-rendering: auto;
+}
+
+.up-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.up-divider span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(10, 11, 16, 0.75);
+  transform: translate(-50%, -50%);
+}
+
+.up-label {
+  position: absolute;
+  top: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(10, 11, 16, 0.75);
+  font-size: 11.5px;
+  font-weight: 650;
+  pointer-events: none;
+}
+
+.up-label-left {
+  left: 10px;
+}
+
+.up-label-right {
+  right: 10px;
+}
+
+.up-working {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(10, 11, 16, 0.85);
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.up-split {
+  width: 100%;
+}
+
+.up-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.up-preview-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+
+.up-zoom-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.up-zoom-label svg {
+  width: 14px;
+  height: 14px;
+}
+
+.up-empty {
+  min-height: 320px;
+}
+
+/* ---------- strip ---------- */
+
+.up-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0 10px;
+  flex-wrap: wrap;
+}
+
+.up-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.up-thumb {
+  position: relative;
+}
+
+.up-thumb > button:first-child {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-3);
+  cursor: pointer;
+}
+
+.up-thumb.is-selected > button:first-child {
+  border-color: var(--accent);
+}
+
+.up-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.up-thumb.is-queued img {
+  opacity: 0.55;
+}
+
+.up-thumb-badge {
+  position: absolute;
+  inset: auto 4px 4px auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+}
+
+.up-thumb-badge .fl-spinner {
+  width: 12px;
+  height: 12px;
+}
+
+.up-thumb-badge.is-error {
+  color: var(--danger);
+}
+
+.up-thumb-badge svg {
+  width: 13px;
+  height: 13px;
+}
+
+.up-thumb-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.up-thumb:hover .up-thumb-x,
+.up-thumb-x:focus-visible {
+  opacity: 1;
+}
+
+.up-thumb-x svg {
+  width: 12px;
+  height: 12px;
+}
+
+.up-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.up-preview-bar .fl-seg {
+  flex: none;
+  width: auto;
+}
+
+.up-preview-bar .fl-seg-btn {
+  padding-inline: 12px;
+  white-space: nowrap;
+}

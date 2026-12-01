@@ -1,18 +1,27 @@
 /**
  * The tools that run AI models on the device. The models are downloaded from Hugging Face the
- * first time (about 200 MB for these tests, kept in a browser profile in e2e/.cache/ afterwards),
+ * first time (about 450 MB for these tests, kept in a browser profile in e2e/.cache/ afterwards),
  * so these tests only run when asked:
  *
  *   E2E_AI=1 pnpm --filter @framelumo/e2e e2e tests/ai.spec.ts
  *
  * Headless browsers have no WebGPU, so the models run on the CPU (WebAssembly) and take a while.
+ * With E2E_GPU=1 as well, they run on the graphics card instead, in a visible Chrome window
+ * started with the flags Chrome on Linux needs for WebGPU (headless Chrome only offers a software
+ * GPU), and the tests check that every model really ran there. The GPU models are bigger
+ * downloads (about 800 MB the first time).
  */
 import { chooseFiles, download, dropZone, expect, openTool, test } from '../support/test';
-import { imageType, inspectImage, probeMedia } from '../support/media';
+import { beatLoop, fixture, imageType, inspectImage, probeMedia, zipEntries } from '../support/media';
 import type { Page } from '@playwright/test';
 
+const gpu = !!process.env.E2E_GPU;
+
 test.skip(!process.env.E2E_AI, 'Downloads AI models; run with E2E_AI=1');
-test.use({ allowNetwork: true });
+test.use({
+  allowNetwork: true,
+  ...(gpu ? { headless: false, launchOptions: { args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan'] } } : {}),
+});
 // One at a time: they share the browser profile, and each model keeps every CPU core busy.
 test.describe.configure({ mode: 'default', timeout: 10 * 60_000 });
 
@@ -43,6 +52,8 @@ async function speak(page: Page, text: string) {
   await page.getByRole('button', { name: 'Generate speech' }).click();
   const button = page.locator('.tts-result').first().getByRole('button', { name: 'Download' });
   await expect(button).toBeVisible({ timeout: 8 * 60_000 });
+  // The voice ran where it should (the hint under "Use the graphics card").
+  await expect(page.getByText(gpu ? /^Running on the graphics card \(WebGPU\)\./ : /^Running on the processor \(WebAssembly\)\./)).toBeVisible();
   return download(page, () => button.click());
 }
 
@@ -52,6 +63,7 @@ test('background remover cuts the subject out of a photo', async ({ page }) => {
 
   const button = page.getByRole('button', { name: 'Download', exact: true });
   await expect(button).toBeEnabled({ timeout: 8 * 60_000 });
+  await expect(page.getByText(gpu ? 'Running on the GPU (WebGPU)' : 'Running on the CPU (WebAssembly)')).toBeVisible();
   const file = await download(page, () => button.click());
   await test.info().attach('result.png', { body: file.data, contentType: 'image/png' });
 
@@ -77,16 +89,129 @@ test('subtitle generator turns speech into subtitles with Whisper', async ({ pag
 
   await openTool(page, 'subtitle-generator/');
   await chooseFiles(dropZone(page), [{ name: 'meeting.mp3', mimeType: 'audio/mpeg', buffer: speech.data }]);
+  await expect(page.getByText(gpu ? 'Uses your GPU' : 'Runs on your CPU', { exact: true })).toBeVisible();
   await page.getByLabel('Spoken language').selectOption('en');
   await page.getByRole('radiogroup', { name: 'Speech model' }).getByRole('radio', { name: /^Fast/ }).click();
+
+  // Where the speech model runs shows only while it works: note every "Transcribing on your …".
+  await page.evaluate(() => {
+    const seen = new Set<string>();
+    (window as unknown as { devicesSeen: Set<string> }).devicesSeen = seen;
+    new MutationObserver(() => {
+      const m = /Transcribing on your (GPU|CPU)/.exec(document.querySelector('.sg-progress')?.textContent ?? '');
+      if (m) seen.add(m[1]);
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
   await page.getByRole('button', { name: 'Generate subtitles' }).click();
 
   const captions = page.getByRole('textbox', { name: /^Caption \d+ text$/ });
   await expect(captions.first()).toBeVisible({ timeout: 8 * 60_000 });
+  // On one device all the way (a GPU that failed midway would have switched to the CPU).
+  expect(await page.evaluate(() => [...(window as unknown as { devicesSeen: Set<string> }).devicesSeen])).toEqual([gpu ? 'GPU' : 'CPU']);
   const words = (await captions.evaluateAll((els) => els.map((e) => (e as HTMLTextAreaElement).value).join(' '))).toLowerCase();
   expect(words).toContain('morning');
   expect(words).toContain('meeting');
 
   const srt = await download(page, () => page.getByRole('button', { name: 'SRT', exact: true }).click());
   expect(srt.data.toString('utf8')).toMatch(/^1\r?\n\d\d:\d\d:\d\d,\d{3} --> \d\d:\d\d:\d\d,\d{3}/);
+});
+
+/** The hint under "Use the graphics card" once a model has started (upscaler, eraser, vocals). */
+const deviceHint = (page: Page) => page.getByText(gpu ? /^Running on the graphics card \(WebGPU\)\./ : /^Running on the processor \(WebAssembly\)\./);
+
+test('image upscaler makes a photo 2× bigger with Real-ESRGAN', async ({ page }) => {
+  await openTool(page, 'image-upscaler/');
+  await chooseFiles(dropZone(page), [{ name: 'ball.png', mimeType: 'image/png', buffer: await ballPhoto(page) }]);
+  await page.getByRole('radiogroup', { name: 'Scale' }).getByRole('radio', { name: '2× bigger' }).click();
+
+  await expect(page.locator('.up-preview-name')).toContainText('640×480 → 1280×960', { timeout: 8 * 60_000 });
+  await expect(deviceHint(page)).toBeVisible();
+  const file = await download(page, () => page.getByRole('button', { name: 'Download', exact: true }).click());
+  await test.info().attach('upscaled.png', { body: file.data, contentType: 'image/png' });
+
+  expect(file.name).toBe('ball-2x.png');
+  expect(imageType(file.data)).toBe('png');
+  const img = await inspectImage(page, file.data);
+  expect([img.width, img.height]).toEqual([1280, 960]);
+  // Still the orange ball on the grey wall (about 23 % of the picture, strongly coloured).
+  expect(img.saturation).toBeGreaterThan(0.1);
+  expect(img.transparent).toBe(0);
+});
+
+test('object remover paints over the ball and LaMa fills the wall back in', async ({ page }) => {
+  await openTool(page, 'object-remover/');
+  const photo = await ballPhoto(page);
+  const before = await inspectImage(page, photo);
+  await chooseFiles(dropZone(page), [{ name: 'ball.png', mimeType: 'image/png', buffer: photo }]);
+
+  // The biggest brush, in strokes across the ball (radius 150 of 640, in the middle).
+  await page.getByRole('slider', { name: 'Brush size' }).fill('160');
+  const mask = page.locator('canvas.or-mask');
+  const box = (await mask.boundingBox())!;
+  const scale = box.width / 640;
+  const [cx, cy, r] = [box.x + 320 * scale, box.y + 240 * scale, 165 * scale];
+  for (let y = cy - r; y <= cy + r; y += 40 * scale) {
+    await page.mouse.move(cx - r, y);
+    await page.mouse.down();
+    await page.mouse.move(cx + r, y, { steps: 8 });
+    await page.mouse.up();
+  }
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+
+  await expect(page.locator('.or-caption')).toContainText('1 edit', { timeout: 8 * 60_000 });
+  await expect(deviceHint(page)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled();
+  const file = await download(page, () => page.getByRole('button', { name: 'Download PNG' }).click());
+  await test.info().attach('erased.png', { body: file.data, contentType: 'image/png' });
+
+  expect(file.name).toBe('ball-edited.png');
+  const after = await inspectImage(page, file.data);
+  expect([after.width, after.height]).toEqual([640, 480]);
+  // The orange is gone: what's left is (nearly) the grey wall everywhere.
+  expect(before.saturation).toBeGreaterThan(0.1);
+  expect(after.saturation).toBeLessThan(before.saturation / 3);
+});
+
+test('vocal remover splits a video into vocals and instrumental, keeping the picture', async ({ page }) => {
+  await openTool(page, 'vocal-remover/');
+  await chooseFiles(dropZone(page), fixture('clip.mp4'));
+  await expect(page.getByRole('radiogroup', { name: 'Output format' }).getByRole('radio', { name: 'Video' })).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('button', { name: 'Separate vocals' }).click();
+
+  await expect(page.getByText(/^Done in .* on the (graphics card|processor)$/)).toBeVisible({ timeout: 8 * 60_000 });
+  await expect(page.getByText(gpu ? /on the graphics card$/ : /on the processor$/)).toBeVisible();
+  await expect(deviceHint(page)).toBeVisible();
+
+  for (const [label, name] of [['Vocals', 'clip-vocals.mp4'], ['Instrumental', 'clip-instrumental.mp4']]) {
+    const card = page.locator('.vr-result', { has: page.locator('.vr-result-title', { hasText: new RegExp(`^${label}$`) }) });
+    const file = await download(page, () => card.getByRole('button', { name: 'Download', exact: true }).click());
+    expect(file.name).toBe(name);
+    const media = await probeMedia(file.data);
+    expect(media.video, `${name} keeps the picture`).not.toBeNull();
+    expect([media.video!.width, media.video!.height]).toEqual([640, 360]);
+    expect(media.audio).not.toBeNull();
+    expect(media.duration).toBeGreaterThan(2.8);
+    expect(media.duration).toBeLessThan(3.3);
+  }
+});
+
+test('vocal remover splits a song into four WAV stems and zips them', async ({ page }) => {
+  await openTool(page, 'vocal-remover/');
+  await chooseFiles(dropZone(page), [{ name: 'beat.wav', mimeType: 'audio/wav', buffer: beatLoop({ seconds: 10 }) }]);
+  await page.getByRole('radiogroup', { name: 'Separate into' }).getByRole('radio', { name: /^Four stems/ }).click();
+  await page.getByRole('radiogroup', { name: 'Output format' }).getByRole('radio', { name: 'WAV' }).click();
+  await page.getByRole('button', { name: 'Split into stems' }).click();
+
+  await expect(page.locator('.vr-result')).toHaveCount(4, { timeout: 8 * 60_000 });
+  const zip = await download(page, () => page.getByRole('button', { name: 'Download all as ZIP' }).click());
+  expect(zip.name).toBe('beat-stems.zip');
+  const entries = zipEntries(zip.data);
+  expect(entries.map((e) => e.name).sort()).toEqual(['beat-bass.wav', 'beat-drums.wav', 'beat-other.wav', 'beat-vocals.wav']);
+
+  const drums = await download(page, () => page.locator('.vr-result', { hasText: 'Drums' }).getByRole('button', { name: 'Download', exact: true }).click());
+  const wav = await probeMedia(drums.data);
+  expect(wav.container).toBe('WAVE');
+  expect(wav.audio?.channels).toBe(2);
+  expect(wav.duration).toBeGreaterThan(9.8);
+  expect(wav.duration).toBeLessThan(10.3);
 });

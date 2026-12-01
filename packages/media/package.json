@@ -15,6 +15,7 @@
     "./incoming": "./src/incoming.ts",
     "./support": "./src/support.ts",
     "./gpu": "./src/gpu.ts",
+    "./models": "./src/models.ts",
     "./format": "./src/format.ts",
     "./audio": "./src/audio.ts",
     "./zip": "./src/zip.ts",

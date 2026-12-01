@@ -28,9 +28,13 @@ export const BRAND_TOOLS: BrandTool[] = [
   { slug: 'subtitle-generator', title: 'Subtitle Generator', icon: 'favicon.svg' },
   { slug: 'text-to-speech', title: 'Text to Speech', icon: 'favicon.svg' },
   { slug: 'audio-cleaner', title: 'Audio Cleaner', icon: 'favicon.svg' },
+  { slug: 'vocal-remover', title: 'Vocal Remover', icon: 'favicon.svg' },
   { slug: 'screen-recorder', title: 'Screen Recorder', icon: 'favicon.svg' },
   { slug: 'background-remover', title: 'Background Remover', icon: 'favicon.svg' },
+  { slug: 'object-remover', title: 'Object Remover', icon: 'favicon.svg' },
+  { slug: 'image-upscaler', title: 'Image Upscaler', icon: 'favicon.svg' },
   { slug: 'image-compressor', title: 'Image Compressor', icon: 'favicon.svg' },
+  { slug: 'zip', title: 'Zip & Unzip', icon: 'favicon.svg' },
 ];
 
 /** The quick video tools (pages of the `video-tools` app). */

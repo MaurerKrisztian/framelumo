@@ -1,0 +1,76 @@
+{
+  "name": "Zip & Unzip \u2014 Framelumo",
+  "short_name": "Zip & Unzip",
+  "description": "Make and open ZIP, 7Z, RAR and TAR.GZ archives on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0b10",
+  "theme_color": "#0a0b10",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/zip": [
+          ".zip"
+        ],
+        "application/vnd.rar": [
+          ".rar"
+        ],
+        "application/x-7z-compressed": [
+          ".7z"
+        ],
+        "application/x-tar": [
+          ".tar"
+        ],
+        "application/gzip": [
+          ".gz",
+          ".tgz"
+        ],
+        "application/x-xz": [
+          ".xz",
+          ".txz"
+        ],
+        "application/x-bzip2": [
+          ".bz2",
+          ".tbz2"
+        ],
+        "application/zstd": [
+          ".zst"
+        ],
+        "application/x-iso9660-image": [
+          ".iso"
+        ],
+        "application/vnd.ms-cab-compressed": [
+          ".cab"
+        ]
+      },
+      "launch_type": "single-client"
+    }
+  ],
+  "share_target": {
+    "action": "./share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "files": [
+        {
+          "name": "media",
+          "accept": [
+            "*/*"
+          ]
+        }
+      ]
+    }
+  }
+}

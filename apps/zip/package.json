@@ -1,0 +1,53 @@
+{
+  "name": "@framelumo/zip",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Zip and unzip files in the browser: make ZIP, 7Z and TAR.GZ archives (with passwords), and open ZIP, RAR, 7Z, TAR, GZ, XZ and more. Nothing is uploaded.",
+  "type": "module",
+  "framelumo": {
+    "slug": "zip",
+    "title": "Zip & Unzip",
+    "order": 65,
+    "icon": "favicon.svg",
+    "description": "Make ZIP, 7Z or TAR.GZ archives, with a password if you like, and open ZIP, RAR, 7Z, TAR, GZ and more. Whole folders and huge files work, and nothing is uploaded.",
+    "preview": "preview.svg",
+    "accent": [
+      "#fbbf24",
+      "#34d399"
+    ],
+    "tags": [
+      "ZIP · 7Z · TAR.GZ",
+      "Open RAR",
+      "Passwords",
+      "Folders",
+      "Any size"
+    ],
+    "budget": {
+      "initialKb": 110,
+      "totalMb": 5
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "7z-wasm": "1.2.0",
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "@framelumo/webmcp": "workspace:*",
+    "@zip.js/zip.js": "2.25.1",
+    "lucide-react": "1.73.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  }
+}

@@ -1,0 +1,209 @@
+/* Object Remover. Shared look comes from @framelumo/ui; these are app layout styles. */
+
+.or-landing {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.or-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 22px;
+  align-items: start;
+}
+
+.or-side {
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
+}
+
+@media (max-width: 980px) {
+  .or-layout {
+    grid-template-columns: 1fr;
+  }
+  .or-side {
+    position: static;
+  }
+}
+
+.or-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.or-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+}
+
+.or-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.or-tab svg {
+  width: 14px;
+  height: 14px;
+}
+
+.or-size {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 160px;
+  font-size: 12.5px;
+}
+
+.or-size .fl-range {
+  flex: 1;
+}
+
+.or-stage-wrap {
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.or-stage {
+  position: relative;
+  line-height: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.or-image {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  width: auto;
+  height: auto;
+}
+
+.or-mask {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.55;
+  cursor: none;
+}
+
+.or-stage.is-working .or-mask {
+  cursor: progress;
+  opacity: 0.35;
+}
+
+.or-original {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.or-cursor {
+  position: absolute;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.or-cursor.is-unpaint {
+  border-style: dashed;
+}
+
+.or-working {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(10, 11, 16, 0.85);
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.or-caption {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.or-steps {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.or-steps li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.or-steps svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.or-steps li.is-done {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+.or-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.or-model {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 12.5px;
+}
+
+.or-model-line {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+}
+
+.or-gpu {
+  margin-top: 12px;
+}
+
+.or-save {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

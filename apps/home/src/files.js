@@ -181,7 +181,7 @@ async function categories(items) {
       },
     },
     { label: 'Temporary files (removed when tools close)', size: await dirSize(['tmp']), clear: () => cleanupTempFiles() },
-    { label: 'AI models (speech, background, faces)', size: await sum(modelCaches), clear: async () => void (await Promise.all(modelCaches.map((n) => caches.delete(n)))) },
+    { label: 'AI models (speech, voices, images, vocals, faces)', size: await sum(modelCaches), clear: async () => void (await Promise.all(modelCaches.map((n) => caches.delete(n)))) },
     { label: 'Offline copies of the tools', size: await sum(appCaches), clear: async () => void (await Promise.all(appCaches.map((n) => caches.delete(n)))) },
   ];
 }

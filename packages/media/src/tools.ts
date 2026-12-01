@@ -18,6 +18,10 @@ export type ToolSlug =
   | 'background-remover'
   | 'image-compressor'
   | 'social-reframe'
+  | 'vocal-remover'
+  | 'image-upscaler'
+  | 'object-remover'
+  | 'zip'
   | 'video-tools'
   | 'video-tools/rotate-video'
   | 'video-tools/mute-video'
@@ -47,11 +51,15 @@ export const TOOL_ACTIONS: ToolAction[] = [
   { id: 'video-compressor', slug: 'video-compressor', label: 'Compress or convert', hint: 'Any size limit, MP4, WebM, GIF, MP3…', accepts: ['video', 'audio'], group: 'main' },
   { id: 'subtitle-generator', slug: 'subtitle-generator', label: 'Add subtitles', hint: 'Speech to captions with on-device AI', accepts: ['video', 'audio'], group: 'main' },
   { id: 'audio-cleaner', slug: 'audio-cleaner', label: 'Clean up the sound', hint: 'Remove noise, even out the volume', accepts: ['video', 'audio'], group: 'main' },
+  { id: 'vocal-remover', slug: 'vocal-remover', label: 'Separate vocals and music', hint: 'Karaoke, a cappella or stems with AI', accepts: ['audio', 'video'], group: 'main' },
   { id: 'social-reframe', slug: 'social-reframe', label: 'Reframe for Shorts & Reels', hint: 'Vertical 9:16 that follows faces', accepts: ['video'], group: 'main' },
   { id: 'music-visualizer', slug: 'music-visualizer', label: 'Make a visualizer video', hint: 'Beat-synced visuals for the track', accepts: ['audio'], group: 'main' },
   { id: 'image-editor', slug: 'image-editor', label: 'Edit in Image Editor', hint: 'Crop, adjust, filters, text and drawing', accepts: ['image'], group: 'main' },
   { id: 'background-remover', slug: 'background-remover', label: 'Remove the background', hint: 'Transparent PNG with on-device AI', accepts: ['image'], group: 'main' },
+  { id: 'object-remover', slug: 'object-remover', label: 'Remove objects', hint: 'Paint over things and AI erases them', accepts: ['image'], group: 'main' },
+  { id: 'image-upscaler', slug: 'image-upscaler', label: 'Upscale with AI', hint: 'Make it 2× or 4× bigger and sharper', accepts: ['image'], group: 'main' },
   { id: 'image-compressor', slug: 'image-compressor', label: 'Compress or convert', hint: 'JPG, PNG, WebP or AVIF, any size', accepts: ['image'], group: 'main' },
+  { id: 'zip', slug: 'zip', label: 'Put in a ZIP', hint: 'One file to send, with a password if you like', accepts: ['video', 'audio', 'image'], group: 'main' },
   { id: 'video-tools/rotate-video', slug: 'video-tools/rotate-video', label: 'Rotate or flip', hint: 'Fix sideways phone videos', accepts: ['video'], group: 'quick' },
   { id: 'video-tools/change-video-speed', slug: 'video-tools/change-video-speed', label: 'Change speed', hint: 'Slow motion or time-lapse', accepts: ['video'], group: 'quick' },
   { id: 'video-tools/mute-video', slug: 'video-tools/mute-video', label: 'Remove sound', hint: 'Mute without re-encoding', accepts: ['video'], group: 'quick' },
@@ -104,6 +112,10 @@ export const TOOL_TITLES: Record<string, string> = {
   'background-remover': 'Background Remover',
   'image-compressor': 'Image Compressor',
   'social-reframe': 'Social Reframe',
+  'vocal-remover': 'Vocal Remover',
+  'image-upscaler': 'Image Upscaler',
+  'object-remover': 'Object Remover',
+  zip: 'Zip & Unzip',
   'video-tools/rotate-video': 'Rotate & Flip',
   'video-tools/mute-video': 'Remove Audio',
   'video-tools/change-video-speed': 'Change Speed',

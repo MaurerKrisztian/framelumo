@@ -22,6 +22,10 @@ makes, the next one can open.
 | [Background Remover](https://maurerkrisztian.github.io/framelumo/background-remover/) | Cut out people, products and pets; transparent PNG, colour, blur or a new photo |
 | [Image Compressor](https://maurerkrisztian.github.io/framelumo/image-compressor/) | JPG, PNG, WebP and AVIF with the Squoosh codecs, to a quality or a size limit, in batches |
 | [Music Visualizer](https://maurerkrisztian.github.io/framelumo/music-visualizer/) | Beat-synced music visualizer: 50+ looks, kick and drop detection, MP4 export |
+| [Vocal Remover](https://maurerkrisztian.github.io/framelumo/vocal-remover/) | Vocals and instrumental (karaoke) or four stems with HT-Demucs on your device; videos keep their picture |
+| [Object Remover](https://maurerkrisztian.github.io/framelumo/object-remover/) | Paint over people, objects or blemishes and LaMa fills them in, at full resolution, with undo |
+| [Image Upscaler](https://maurerkrisztian.github.io/framelumo/image-upscaler/) | 2× or 4× with Real-ESRGAN on your device, before/after compare, batch + ZIP |
+| [Zip & Unzip](https://maurerkrisztian.github.io/framelumo/zip/) | Make ZIP, 7Z, TAR.GZ (AES-256 passwords, folders, huge files); open ZIP, RAR, 7Z, TAR, XZ, ZST, ISO… |
 | [Quick video tools](https://maurerkrisztian.github.io/framelumo/video-tools/) | Rotate & flip, remove audio, change speed, merge, extract frames, media info |
 
 ## Why tools that run in the browser?
@@ -107,6 +111,10 @@ A monorepo of client-side web tools, built into **one static website** and deplo
 | `/screen-recorder/`      | `apps/screen-recorder`    | Screen/window/tab or an area + camera bubble + mic/system audio → MP4 |
 | `/background-remover/`   | `apps/background-remover` | Segmentation models (Transformers.js) and canvas compositing         |
 | `/image-compressor/`     | `apps/image-compressor`   | Squoosh codecs (`@jsquash/*`) in a pool of workers                   |
+| `/vocal-remover/`        | `apps/vocal-remover`      | HT-Demucs stem separation (ONNX Runtime Web) with JS STFT/iSTFT       |
+| `/object-remover/`       | `apps/object-remover`     | LaMa inpainting (ONNX Runtime Web) on a painted mask                 |
+| `/image-upscaler/`       | `apps/image-upscaler`     | Real-ESRGAN in tiles (ONNX Runtime Web)                              |
+| `/zip/`                  | `apps/zip`                | zip.js, a TAR writer/reader, browser gzip, 7-Zip in WebAssembly      |
 | `/video-tools/…`         | `apps/video-tools`        | Quick tools, one page each (a multi-page Vite app)                   |
 
 Until a custom domain is set the site lives at `https://maurerkrisztian.github.io/framelumo/`.
@@ -137,7 +145,8 @@ pnpm dev:video-editor            # one app (also dev:home, dev:music-visualizer,
 
 Dev ports: home 5170, video-editor 5173, music-visualizer 5174, video-compressor 5175,
 subtitle-generator 5176, screen-recorder 5177, image-compressor 5178, background-remover 5179,
-audio-cleaner 5180, social-reframe 5181, video-tools 5182, image-editor 5183, text-to-speech 5184.
+audio-cleaner 5180, social-reframe 5181, video-tools 5182, image-editor 5183, text-to-speech 5184,
+zip 5185, vocal-remover 5186, image-upscaler 5187, object-remover 5188.
 
 ```bash
 pnpm build                       # build all apps, then assemble them into dist/
@@ -207,6 +216,10 @@ pnpm --filter @framelumo/e2e e2e:ui                          # Playwright's UI: 
 E2E_AI=1 pnpm --filter @framelumo/e2e e2e tests/ai.spec.ts   # AI tools: downloads ~200 MB of models once
 ```
 
+```bash
+E2E_AI=1 E2E_GPU=1 pnpm --filter @framelumo/e2e e2e tests/ai.spec.ts   # the same on the graphics card
+```
+
 - The tests run in Google Chrome (`channel: 'chrome'`), not Playwright's bundled Chromium, because
   the tools read and write H.264 and AAC. If Chrome isn't installed:
   `pnpm --filter @framelumo/e2e exec playwright install chrome`. `E2E_CHANNEL=msedge` uses Edge.
@@ -214,7 +227,10 @@ E2E_AI=1 pnpm --filter @framelumo/e2e e2e tests/ai.spec.ts   # AI tools: downloa
   needs the network says so with `test.use({ allowNetwork: true })`. Uncaught page errors fail a test.
 - The AI tests run in a Chrome profile kept in `e2e/.cache/`, so the models are downloaded once and
   then cached like a visitor's browser caches them. Headless Chrome has no WebGPU, so the models
-  run on the CPU there.
+  run on the CPU there. With `E2E_GPU=1` they run in a visible Chrome window started with
+  `--enable-unsafe-webgpu --enable-features=Vulkan` (what Chrome on Linux needs for WebGPU), and
+  the tests check that every model reported the GPU and never fell back to the CPU. The GPU models
+  are bigger downloads (about 550 MB the first time).
 - Headless Chrome draws WebGL in software, so the music visualizer test renders only half a second.
 - Fixtures are small committed files in `e2e/fixtures/` (regenerate them with
   `pnpm --filter @framelumo/e2e fixtures`, needs ffmpeg); audio clips are synthesized in

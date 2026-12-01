@@ -1,0 +1,43 @@
+{
+  "name": "@framelumo/object-remover",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Remove people, objects, text and blemishes from photos with AI inpainting (LaMa) that runs in the browser: paint over them and they disappear. Nothing is uploaded.",
+  "type": "module",
+  "framelumo": {
+    "slug": "object-remover",
+    "title": "Object Remover",
+    "order": 56,
+    "icon": "favicon.svg",
+    "description": "Paint over tourists, power lines, signs or blemishes and AI fills the spot in as if they were never there. Full resolution, undo any time, on your device.",
+    "preview": "preview.svg",
+    "accent": ["#a78bfa", "#34d399"],
+    "tags": ["On-device AI", "Magic eraser", "Full resolution", "Undo", "Before / after"],
+    "budget": {
+      "initialKb": 120,
+      "totalMb": 30
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "@framelumo/webmcp": "workspace:*",
+    "lucide-react": "1.73.0",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  }
+}

@@ -1,0 +1,236 @@
+/* Vocal Remover. Shared look comes from @framelumo/ui; these are app layout styles. */
+
+.vr-landing {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.vr-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 22px;
+  align-items: start;
+}
+
+.vr-side {
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
+}
+
+.vr-side .fl-field + .fl-field {
+  margin-top: 14px;
+}
+
+@media (max-width: 980px) {
+  .vr-layout {
+    grid-template-columns: 1fr;
+  }
+  .vr-side {
+    position: static;
+  }
+}
+
+.vr-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.vr-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.vr-file-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.vr-file-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.vr-file-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.vr-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 650;
+}
+
+.vr-file-meta {
+  font-size: 12.5px;
+}
+
+.vr-player {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vr-player .fl-section-title {
+  margin: 0;
+}
+
+.vr-audio {
+  width: 100%;
+}
+
+.vr-video {
+  width: 100%;
+  max-height: 46vh;
+  border-radius: var(--radius-sm);
+  background: #000;
+}
+
+.vr-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.vr-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.vr-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vr-status-label {
+  font-size: 12.5px;
+}
+
+.vr-points {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.vr-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.vr-points svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+/* ---------- results ---------- */
+
+.vr-results {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vr-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vr-results-head .fl-section-title {
+  margin: 0;
+}
+
+.vr-result {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.vr-result-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vr-result-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.vr-result-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.vr-result-icon.is-instrumental {
+  background: rgba(129, 140, 248, 0.14);
+  color: #a5b4fc;
+}
+
+.vr-result-icon.is-drums {
+  background: rgba(251, 146, 60, 0.14);
+  color: #fdba74;
+}
+
+.vr-result-icon.is-bass {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+}
+
+.vr-result-icon.is-other {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+}
+
+.vr-result-body {
+  min-width: 0;
+}
+
+.vr-result-title {
+  font-weight: 650;
+}
+
+.vr-result-meta {
+  font-size: 12.5px;
+}
+
+.vr-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

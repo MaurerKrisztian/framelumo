@@ -1,12 +1,17 @@
 // Generates the small media files in e2e/fixtures/. They are committed, so running the tests
 // doesn't need ffmpeg; run this only to change them.
 //
-//   pnpm --filter @framelumo/e2e fixtures      (needs ffmpeg on PATH)
+//   pnpm --filter @framelumo/e2e fixtures      (needs ffmpeg, 7zz, tar and xz on PATH)
+//
+// solid.rar can't be made here (nothing free writes RAR): it is
+// test_read_format_rar5_multiple_files_solid.rar from libarchive's test suite (BSD-2-Clause),
+// a solid RAR5 archive with four 4 kB files, test1.bin to test4.bin.
 //
 // Audio clips are not here: the tests synthesize WAV files in code (support/media.ts), where
 // each test can say exactly what it needs (a beat at 120 BPM, a long pause…).
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -51,6 +56,20 @@ writeFileSync(
   ['1', '00:00:00,200 --> 00:00:01,400', 'Hello from the test suite', '', '2', '00:00:01,600 --> 00:00:02,800', 'Second caption line', ''].join('\n'),
 );
 
-for (const f of ['clip.mp4', 'clip.webm', 'black.mp4', 'photo.jpg', 'photo.png', 'captions.srt']) {
+// Archives made by other programs, for Zip & Unzip to open: a 7Z locked with a password (file
+// names hidden too) and a TAR.XZ.
+const work = mkdtempSync(join(tmpdir(), 'framelumo-fixtures-'));
+mkdirSync(join(work, 'Trip'));
+copyFileSync(join(out, 'photo.png'), join(work, 'Trip', 'photo.png'));
+writeFileSync(join(work, 'Trip', 'notes.txt'), 'Packed by 7-Zip with a password.\n');
+rmSync(join(out, 'secret.7z'), { force: true });
+execFileSync('7zz', ['a', '-t7z', '-pframelumo', '-mhe=on', join(out, 'secret.7z'), 'Trip'], { cwd: work, stdio: 'ignore' });
+mkdirSync(join(work, 'docs'));
+writeFileSync(join(work, 'docs', 'readme.md'), '# Hello from a TAR.XZ\n');
+copyFileSync(join(out, 'captions.srt'), join(work, 'docs', 'captions.srt'));
+execFileSync('tar', ['-cJf', join(out, 'docs.tar.xz'), 'docs'], { cwd: work });
+rmSync(work, { recursive: true, force: true });
+
+for (const f of ['clip.mp4', 'clip.webm', 'black.mp4', 'photo.jpg', 'photo.png', 'captions.srt', 'secret.7z', 'docs.tar.xz', 'solid.rar']) {
   console.log(`${f.padEnd(14)} ${(statSync(join(out, f)).size / 1024).toFixed(1)} kB`);
 }

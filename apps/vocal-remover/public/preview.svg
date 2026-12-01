@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="A song's waveform split into a vocals track and an instrumental track">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c0f22"/>
+      <stop offset="1" stop-color="#0a0b10"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f472b6"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+    <style>
+      .flow { animation: flow 2.4s linear infinite; }
+      @keyframes flow { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+      @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+    </style>
+  </defs>
+  <rect width="480" height="300" fill="url(#bg)"/>
+  <g font-family="Inter, system-ui, sans-serif">
+    <rect x="30" y="98" width="160" height="104" rx="12" fill="#15161d" stroke="#2a2e3b"/>
+    <text x="46" y="122" font-size="12" font-weight="700" fill="#e5e7eb">song.mp3</text>
+    <g stroke="url(#acc)" stroke-width="3" stroke-linecap="round">
+      <path d="M48 160v-8M56 160v-22M64 160v-14M72 160v-30M80 160v-18M88 160v-34M96 160v-12M104 160v-26M112 160v-20M120 160v-36M128 160v-16M136 160v-28M144 160v-10M152 160v-24M160 160v-14M168 160v-6"/>
+      <path d="M48 160v8M56 160v22M64 160v14M72 160v30M80 160v18M88 160v34M96 160v12M104 160v26M112 160v20M120 160v36M128 160v16M136 160v28M144 160v10M152 160v24M160 160v14M168 160v6" opacity=".35"/>
+    </g>
+    <path class="flow" d="M200 150 C230 150 236 96 268 96" fill="none" stroke="#f472b6" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
+    <path class="flow" d="M200 150 C230 150 236 206 268 206" fill="none" stroke="#818cf8" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
+    <rect x="276" y="56" width="174" height="80" rx="12" fill="#22101f" stroke="#f472b6" stroke-opacity=".55"/>
+    <circle cx="300" cy="82" r="11" fill="#f472b6"/>
+    <rect x="296" y="75" width="8" height="12" rx="4" fill="#22101f"/>
+    <text x="320" y="87" font-size="13" font-weight="700" fill="#fbcfe8">Vocals</text>
+    <g stroke="#f9a8d4" stroke-width="3" stroke-linecap="round">
+      <path d="M294 116v-4M302 116v-12M310 116v-6M318 116v-16M326 116v-2M334 116v-10M342 116v-18M350 116v-8M358 116v-2M366 116v-14M374 116v-6M382 116v-12M390 116v-4M398 116v-10M406 116v-2M414 116v-8M422 116v-4M430 116v-2"/>
+    </g>
+    <rect x="276" y="166" width="174" height="80" rx="12" fill="#14142a" stroke="#818cf8" stroke-opacity=".55"/>
+    <circle cx="300" cy="192" r="11" fill="#818cf8"/>
+    <path d="M296 197v-9l8-2v9" fill="none" stroke="#14142a" stroke-width="2.5" stroke-linejoin="round"/>
+    <text x="320" y="197" font-size="13" font-weight="700" fill="#c7d2fe">Instrumental</text>
+    <g stroke="#a5b4fc" stroke-width="3" stroke-linecap="round">
+      <path d="M294 226v-14M302 226v-8M310 226v-20M318 226v-10M326 226v-18M334 226v-6M342 226v-16M350 226v-12M358 226v-20M366 226v-8M374 226v-14M382 226v-10M390 226v-18M398 226v-6M406 226v-14M414 226v-10M422 226v-16M430 226v-8"/>
+    </g>
+    <g font-size="11" font-weight="700" fill="#fbcfe8">
+      <rect x="30" y="258" width="62" height="22" rx="11" fill="#22101f" stroke="#4d1d3f"/><text x="40" y="273">Karaoke</text>
+      <rect x="98" y="258" width="74" height="22" rx="11" fill="#22101f" stroke="#4d1d3f"/><text x="108" y="273">A cappella</text>
+      <rect x="178" y="258" width="62" height="22" rx="11" fill="#22101f" stroke="#4d1d3f"/><text x="188" y="273">4 stems</text>
+      <rect x="246" y="258" width="52" height="22" rx="11" fill="#22101f" stroke="#4d1d3f"/><text x="256" y="273">Video</text>
+    </g>
+  </g>
+</svg>
