@@ -111,6 +111,13 @@ export const DIRECTORY: DirectoryEntry[] = [
     tools: ['reframe_open_video', 'reframe_get_state', 'reframe_set_options', 'reframe_export'],
   },
   {
+    slug: 'audio-editor',
+    title: 'Audio Editor',
+    does: 'Edits audio (or the sound of a video): cut, copy, paste, delete, trim, join files, fades, volume, normalize (LUFS), EQ, compressor, reverb, echo, filters, AI noise reduction, hum removal, shorter pauses, speed and pitch; saves MP3, WAV, M4A, OGG or FLAC.',
+    accepts: ['audio', 'video'],
+    tools: ['audio_editor_open_file', 'audio_editor_get_state', 'audio_editor_select', 'audio_editor_edit', 'audio_editor_list_effects', 'audio_editor_apply_effect', 'audio_editor_save'],
+  },
+  {
     slug: 'vocal-remover',
     title: 'Vocal Remover',
     does: 'Separates a song or a video\'s sound with AI on the device (HT-Demucs): vocals and instrumental (karaoke), or vocals, drums, bass and other. Videos keep their picture with the new sound.',

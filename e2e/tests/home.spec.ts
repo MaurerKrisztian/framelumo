@@ -45,6 +45,7 @@ const PAGES: { path: string; ready: (page: Page) => Locator }[] = [
   { path: 'music-visualizer/', ready: (p) => p.getByRole('button', { name: 'Open audio' }) },
   ...[
     ['image-editor/', 'Image Editor'],
+    ['audio-editor/', 'Audio Editor'],
     ['text-to-speech/', 'Text to Speech'],
     ['video-compressor/', 'Video Compressor & Converter'],
     ['social-reframe/', 'Social Reframe'],

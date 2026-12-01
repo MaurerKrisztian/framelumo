@@ -12,6 +12,7 @@ makes, the next one can open.
 | Tool | What it does |
 | --- | --- |
 | [Video Editor](https://maurerkrisztian.github.io/framelumo/video-editor/) | Multi-track editor: cut, trim, text, transitions, keyframes, auto captions, export MP4/WebM/GIF |
+| [Audio Editor](https://maurerkrisztian.github.io/framelumo/audio-editor/) | Cut, trim, fade and join audio, record a voice-over, waveform and spectrogram views, effects you hear while you tweak them (EQ, compressor, reverb, echo, AI noise reduction, speed, pitch); MP3/WAV/M4A/OGG/FLAC |
 | [Image Editor](https://maurerkrisztian.github.io/framelumo/image-editor/) | Crop, straighten, GPU light & colour adjustments, 24 filters, auto-enhance, text, shapes, drawing, stickers, blur/pixelate, layers; PNG/JPG/WebP/AVIF |
 | [Text to Speech](https://maurerkrisztian.github.io/framelumo/text-to-speech/) | Natural AI voices on your device (Kokoro, Supertonic): voice-overs, dialogues with a voice per speaker, subtitles to a timed voice-over |
 | [Screen Recorder](https://maurerkrisztian.github.io/framelumo/screen-recorder/) | Screen, window, tab or an area, with a camera bubble and mic + system audio, no time limit |
@@ -101,6 +102,7 @@ A monorepo of client-side web tools, built into **one static website** and deplo
 | ------------------------ | ------------------------- | -------------------------------------------------------------------- |
 | `/`                      | `apps/home`               | Tool list, quick tools, My files & storage                           |
 | `/video-editor/`         | `apps/video-editor`       | Multi-track video & audio editor                                     |
+| `/audio-editor/`         | `apps/audio-editor`       | Waveform editor: piece-table edits, Web Audio live effects, RNNoise   |
 | `/image-editor/`         | `apps/image-editor`       | Photo editor and design canvas: WebGL2 pipeline, Canvas 2D layers    |
 | `/text-to-speech/`       | `apps/text-to-speech`     | Kokoro and Supertonic voices (Transformers.js) in a worker           |
 | `/music-visualizer/`     | `apps/music-visualizer`   | Beat-synced music visualizer                                         |
@@ -146,7 +148,7 @@ pnpm dev:video-editor            # one app (also dev:home, dev:music-visualizer,
 Dev ports: home 5170, video-editor 5173, music-visualizer 5174, video-compressor 5175,
 subtitle-generator 5176, screen-recorder 5177, image-compressor 5178, background-remover 5179,
 audio-cleaner 5180, social-reframe 5181, video-tools 5182, image-editor 5183, text-to-speech 5184,
-zip 5185, vocal-remover 5186, image-upscaler 5187, object-remover 5188.
+zip 5185, vocal-remover 5186, image-upscaler 5187, object-remover 5188, audio-editor 5189.
 
 ```bash
 pnpm build                       # build all apps, then assemble them into dist/
@@ -188,6 +190,7 @@ pictures by their pixels, ZIPs by their contents.
 | `home` | Every tool and quick tool is listed; every page starts without errors or outside requests |
 | `video-editor` | Import a clip, trim it with the keyboard, export MP4 |
 | `image-editor` | Crop 1:1 + B&W filter → PNG; blank canvas + text + undo → resized JPG |
+| `audio-editor` | Cut/undo/redo/fade → MP3; shorter pauses → WAV; volume, echo, normalize, noise reduction, speed, pitch, tones checked in the saved audio; M4A/OGG; joining files; copy/paste; recording; a tone at the right row of the spectrogram |
 | `video-compressor` | Fit Discord's 20 MB (H.264/AAC MP4); convert to WebM (VP9/Opus) |
 | `video-tools` | Media info, remove audio, rotate, 2× speed, merge two clips, extract frames |
 | `audio-cleaner` | Noise removal + -16 LUFS; shortening a long pause |

@@ -10,6 +10,7 @@
     "dev": "turbo run dev",
     "dev:home": "pnpm --filter @framelumo/home dev",
     "dev:video-editor": "pnpm --filter @framelumo/video-editor dev",
+    "dev:audio-editor": "pnpm --filter @framelumo/audio-editor dev",
     "dev:image-editor": "pnpm --filter @framelumo/image-editor dev",
     "dev:text-to-speech": "pnpm --filter @framelumo/text-to-speech dev",
     "dev:music-visualizer": "pnpm --filter @framelumo/music-visualizer dev",

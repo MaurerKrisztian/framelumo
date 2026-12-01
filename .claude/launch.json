@@ -19,6 +19,7 @@
     { "name": "zip-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:zip", "--", "--strictPort"], "port": 5185 },
     { "name": "vocal-remover-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:vocal-remover", "--", "--strictPort"], "port": 5186 },
     { "name": "image-upscaler-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:image-upscaler", "--", "--strictPort"], "port": 5187 },
-    { "name": "object-remover-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:object-remover", "--", "--strictPort"], "port": 5188 }
+    { "name": "object-remover-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:object-remover", "--", "--strictPort"], "port": 5188 },
+    { "name": "audio-editor-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:audio-editor", "--", "--strictPort"], "port": 5189 }
   ]
 }

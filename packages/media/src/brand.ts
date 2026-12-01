@@ -21,6 +21,7 @@ interface BrandTool {
 /** The tools in home-page order (keep in step with `framelumo.order` in each app's package.json). */
 export const BRAND_TOOLS: BrandTool[] = [
   { slug: 'video-editor', title: 'Video Editor', icon: 'favicon.svg' },
+  { slug: 'audio-editor', title: 'Audio Editor', icon: 'favicon.svg' },
   { slug: 'image-editor', title: 'Image Editor', icon: 'favicon.svg' },
   { slug: 'music-visualizer', title: 'Music Visualizer', icon: 'logo.svg' },
   { slug: 'video-compressor', title: 'Video Compressor', icon: 'favicon.svg' },

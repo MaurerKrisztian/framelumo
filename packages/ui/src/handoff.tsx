@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboard
 import {
   ArrowUpRight,
   AudioLines,
+  AudioWaveform,
   Captions,
   Check,
   ChevronDown,
@@ -36,6 +37,7 @@ import { toast } from './overlays';
 
 const ICONS: Record<string, LucideIcon> = {
   'video-editor': Scissors,
+  'audio-editor': AudioWaveform,
   'image-editor': Palette,
   'video-compressor': Minimize2,
   'video-compressor:discord': MessageCircle,

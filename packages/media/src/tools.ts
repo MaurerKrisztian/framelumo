@@ -8,6 +8,7 @@ export type MediaKind = 'video' | 'audio' | 'image';
 /** URL folders (relative to the site root) of the tools that can receive files. */
 export type ToolSlug =
   | 'video-editor'
+  | 'audio-editor'
   | 'image-editor'
   | 'text-to-speech'
   | 'video-compressor'
@@ -47,6 +48,7 @@ export interface ToolAction {
 
 export const TOOL_ACTIONS: ToolAction[] = [
   { id: 'video-editor', slug: 'video-editor', label: 'Edit in Video Editor', hint: 'Cut, add text, music and transitions', accepts: ['video', 'audio', 'image'], group: 'main' },
+  { id: 'audio-editor', slug: 'audio-editor', label: 'Edit in Audio Editor', hint: 'Cut, fade, record and add effects', accepts: ['audio', 'video'], group: 'main' },
   { id: 'video-compressor:discord', slug: 'video-compressor', intent: 'discord', label: 'Compress for Discord', hint: 'Shrink under the 20 MB limit', accepts: ['video'], group: 'main' },
   { id: 'video-compressor', slug: 'video-compressor', label: 'Compress or convert', hint: 'Any size limit, MP4, WebM, GIF, MP3…', accepts: ['video', 'audio'], group: 'main' },
   { id: 'subtitle-generator', slug: 'subtitle-generator', label: 'Add subtitles', hint: 'Speech to captions with on-device AI', accepts: ['video', 'audio'], group: 'main' },
@@ -102,6 +104,7 @@ export function filterMedia<T extends { type: string; name: string }>(files: T[]
 /** Display names of the tools, e.g. for "from Video Compressor". */
 export const TOOL_TITLES: Record<string, string> = {
   'video-editor': 'Video Editor',
+  'audio-editor': 'Audio Editor',
   'image-editor': 'Image Editor',
   'text-to-speech': 'Text to Speech',
   'video-compressor': 'Video Compressor',

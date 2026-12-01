@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="A stereo waveform with a selected part, a playhead and effect controls">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f1630"/>
+      <stop offset="1" stop-color="#0a0b10"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+    <pattern id="wave" width="6" height="200" patternUnits="userSpaceOnUse">
+      <rect x="1" y="0" width="3" height="200" fill="#60a5fa"/>
+    </pattern>
+    <style>
+      .head { animation: head 5s linear infinite; }
+      @keyframes head { from { transform: translateX(0); } to { transform: translateX(400px); } }
+      @media (prefers-reduced-motion: reduce) { .head { animation: none; } }
+    </style>
+  </defs>
+  <rect width="480" height="300" fill="url(#bg)"/>
+  <!-- ruler -->
+  <g fill="#6f7588" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="600">
+    <text x="34" y="34">0:00</text><text x="134" y="34">0:05</text><text x="234" y="34">0:10</text><text x="334" y="34">0:15</text><text x="424" y="34">0:20</text>
+  </g>
+  <path d="M40 40v6M140 40v6M240 40v6M340 40v6M440 40v6" stroke="#363b4b" stroke-width="1.5"/>
+  <!-- selection -->
+  <rect x="176" y="50" width="120" height="196" fill="#60a5fa" opacity=".16"/>
+  <path d="M176 50v196M296 50v196" stroke="#93c5fd" stroke-width="1.5"/>
+  <!-- left channel -->
+  <g fill="#60a5fa">
+    <path d="M40 98 h4 v-6 h4 v14 h4 v-22 h4 v30 h4 v-18 h4 v10 h4 v-32 h4 v50 h4 v-40 h4 v28 h4 v-12 h4 v6 h4 v-20 h4 v30 h4 v-26 h4 v20 h4 v-36 h4 v56 h4 v-44 h4 v30 h4 v-14 h4 v8 h4 v-6 h4 v4 h4 v-28 h4 v40 h4 v-34 h4 v26 h4 v-40 h4 v58 h4 v-50 h4 v38 h4 v-22 h4 v14 h4 v-10 h4 v6 h4 v-32 h4 v46 h4 v-38 h4 v30 h4 v-26 h4 v34 h4 v-44 h4 v56 h4 v-30 h4 v16 h4 v-8 h4 v6 h4 v-24 h4 v34 h4 v-28 h4 v20 h4 v-14 h4 v10 h4 v-36 h4 v48 h4 v-40 h4 v34 h4 v-20 h4 v12 h4 v-6 h4 v4 h4 v-18 h4 v24 h4 v-16 h4 v10 h4 v-4 h4 v2 h4 v-2 h4 v2 h4 v-1 h4 v2 h4 v-1 h4 v1 h4 v-12 h4 v16 h4 v-26 h4 v34 h4 v-22 h4 v14 h4 v-30 h4 v40 h4 v-26 h4 v18 h4 v-10 h4 v6 h4 v-4 h4 v2 h4 v-2 h4 v2 h4 v-1 h4 v1 h4 v-1 h4 v1 h4 Z" opacity=".95"/>
+  </g>
+  <rect x="40" y="147" width="400" height="1" fill="#252935"/>
+  <!-- right channel -->
+  <g fill="#60a5fa">
+    <path d="M40 196 h4 v-8 h4 v16 h4 v-24 h4 v30 h4 v-16 h4 v12 h4 v-34 h4 v52 h4 v-36 h4 v26 h4 v-12 h4 v8 h4 v-22 h4 v32 h4 v-24 h4 v18 h4 v-38 h4 v54 h4 v-42 h4 v28 h4 v-16 h4 v10 h4 v-6 h4 v4 h4 v-26 h4 v38 h4 v-32 h4 v24 h4 v-42 h4 v56 h4 v-46 h4 v36 h4 v-20 h4 v12 h4 v-8 h4 v6 h4 v-30 h4 v44 h4 v-36 h4 v28 h4 v-24 h4 v32 h4 v-42 h4 v54 h4 v-28 h4 v14 h4 v-8 h4 v6 h4 v-22 h4 v32 h4 v-26 h4 v18 h4 v-12 h4 v8 h4 v-34 h4 v46 h4 v-38 h4 v32 h4 v-18 h4 v10 h4 v-6 h4 v4 h4 v-16 h4 v22 h4 v-14 h4 v8 h4 v-4 h4 v2 h4 v-2 h4 v2 h4 v-1 h4 v2 h4 v-1 h4 v1 h4 v-10 h4 v14 h4 v-24 h4 v32 h4 v-20 h4 v12 h4 v-28 h4 v38 h4 v-24 h4 v16 h4 v-8 h4 v4 h4 v-4 h4 v2 h4 v-2 h4 v2 h4 v-1 h4 v1 h4 v-1 h4 v1 h4 Z" opacity=".95"/>
+  </g>
+  <!-- selected part brighter -->
+  <rect x="176" y="50" width="120" height="196" fill="#f472b6" opacity=".06"/>
+  <!-- playhead -->
+  <g class="head">
+    <rect x="40" y="46" width="2" height="204" fill="#f472b6"/>
+    <path d="M35 44h12l-6 7z" fill="#f472b6"/>
+  </g>
+  <!-- chips -->
+  <g font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700" fill="#dbeafe">
+    <rect x="40" y="262" width="58" height="22" rx="11" fill="#13203b" stroke="#1e3a8a"/><text x="52" y="277">Fade</text>
+    <rect x="104" y="262" width="52" height="22" rx="11" fill="#13203b" stroke="#1e3a8a"/><text x="117" y="277">EQ</text>
+    <rect x="162" y="262" width="74" height="22" rx="11" fill="#2a1430" stroke="#831843"/><text x="174" y="277" fill="#fbcfe8">Reverb</text>
+    <rect x="242" y="262" width="96" height="22" rx="11" fill="#13203b" stroke="#1e3a8a"/><text x="254" y="277">Noise −24 dB</text>
+    <rect x="344" y="262" width="96" height="22" rx="11" fill="#13203b" stroke="#1e3a8a"/><text x="358" y="277">MP3 · WAV</text>
+  </g>
+</svg>

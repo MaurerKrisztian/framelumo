@@ -67,6 +67,32 @@ function random(seed: number): () => number {
   };
 }
 
+/** Reads a 16-bit PCM WAV file into samples (-1..1), one array per channel. */
+export function readWav(data: Buffer): { sampleRate: number; channels: number; samples: Float32Array[] } {
+  if (data.toString('ascii', 0, 4) !== 'RIFF' || data.toString('ascii', 8, 12) !== 'WAVE') throw new Error('Not a WAV file');
+  let p = 12;
+  let channels = 0;
+  let sampleRate = 0;
+  let bits = 0;
+  while (p + 8 <= data.length) {
+    const id = data.toString('ascii', p, p + 4);
+    const size = data.readUInt32LE(p + 4);
+    if (id === 'fmt ') {
+      channels = data.readUInt16LE(p + 10);
+      sampleRate = data.readUInt32LE(p + 12);
+      bits = data.readUInt16LE(p + 22);
+    } else if (id === 'data') {
+      if (bits !== 16) throw new Error(`Only 16-bit WAV files are read here, not ${bits}-bit`);
+      const frames = Math.floor(Math.min(size, data.length - p - 8) / (2 * channels));
+      const samples = Array.from({ length: channels }, () => new Float32Array(frames));
+      for (let i = 0; i < frames; i++) for (let c = 0; c < channels; c++) samples[c][i] = data.readInt16LE(p + 8 + (i * channels + c) * 2) / 32768;
+      return { sampleRate, channels, samples };
+    }
+    p += 8 + size + (size % 2);
+  }
+  throw new Error('The WAV file has no audio data');
+}
+
 /** A 16-bit PCM WAV file from mono samples in -1..1. */
 export function wav(samples: Float32Array, sampleRate: number): Buffer {
   const data = samples.length * 2;
@@ -86,6 +112,43 @@ export function wav(samples: Float32Array, sampleRate: number): Buffer {
   out.writeUInt32LE(data, 40);
   for (let i = 0; i < samples.length; i++) out.writeInt16LE(Math.round(Math.max(-1, Math.min(1, samples[i])) * 32767), 44 + i * 2);
   return out;
+}
+
+/** A 16-bit PCM stereo WAV file from two channels of samples in -1..1. */
+export function wavStereo(left: Float32Array, right: Float32Array, sampleRate: number): Buffer {
+  const n = Math.min(left.length, right.length);
+  const out = Buffer.alloc(44 + n * 4);
+  out.write('RIFF', 0, 'ascii');
+  out.writeUInt32LE(36 + n * 4, 4);
+  out.write('WAVE', 8, 'ascii');
+  out.write('fmt ', 12, 'ascii');
+  out.writeUInt32LE(16, 16);
+  out.writeUInt16LE(1, 20);
+  out.writeUInt16LE(2, 22);
+  out.writeUInt32LE(sampleRate, 24);
+  out.writeUInt32LE(sampleRate * 4, 28);
+  out.writeUInt16LE(4, 32);
+  out.writeUInt16LE(16, 34);
+  out.write('data', 36, 'ascii');
+  out.writeUInt32LE(n * 4, 40);
+  const q = (v: number) => Math.round(Math.max(-1, Math.min(1, v)) * 32767);
+  for (let i = 0; i < n; i++) {
+    out.writeInt16LE(q(left[i]), 44 + i * 4);
+    out.writeInt16LE(q(right[i]), 46 + i * 4);
+  }
+  return out;
+}
+
+/** A sine tone, mono samples. */
+export const sineWave = (seconds: number, sampleRate: number, frequency: number, amplitude = 0.5): Float32Array =>
+  Float32Array.from({ length: Math.round(seconds * sampleRate) }, (_, i) => amplitude * Math.sin((2 * Math.PI * frequency * i) / sampleRate));
+
+/** Frequency of a clean tone from its upward zero crossings. */
+export function toneFrequency(samples: Float32Array, sampleRate: number): number {
+  const crossings: number[] = [];
+  for (let i = 1; i < samples.length; i++) if (samples[i - 1] < 0 && samples[i] >= 0) crossings.push(i - samples[i] / (samples[i] - samples[i - 1]));
+  if (crossings.length < 2) return 0;
+  return ((crossings.length - 1) * sampleRate) / (crossings[crossings.length - 1] - crossings[0]);
 }
 
 /**
