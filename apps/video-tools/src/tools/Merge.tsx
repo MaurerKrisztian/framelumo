@@ -175,6 +175,7 @@ export default function Merge() {
     }
   };
 
+  const library = { accept: ['video' as const], onFiles: (f: File[]) => void add(f), multiple: true };
   const dragging = useFileDrop((f) => void add(f), { accept: MEDIA_ACCEPT, disabled: job.running });
   useIncomingFiles((r) => void add(r.files));
 
@@ -197,11 +198,11 @@ export default function Merge() {
   const total = ready.reduce((n, c) => n + c.info!.duration, 0);
 
   return (
-    <ToolPage page="merge-videos" required={['video-decode', 'video-encode']}>
+    <ToolPage page="merge-videos" required={['video-decode', 'video-encode']} library={library}>
       {clips.length === 0 ? (
         <>
           <HeroText title={<>Join videos into one</>} text="Add your clips, put them in order and get one video. Clips of different sizes are fitted with black bars, and clips without sound get silence." />
-          <FilePicker onFiles={(f) => void add(f)} dragging={dragging} title="Drop the videos here" multiple />
+          <FilePicker onFiles={(f) => void add(f)} dragging={dragging} title="Drop the videos here" multiple library={library} page="merge-videos" />
         </>
       ) : (
         <div className="vt-work">

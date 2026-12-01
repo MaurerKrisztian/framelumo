@@ -15,6 +15,8 @@ import {
   useFileDrop,
   useIncomingFiles,
   useObjectUrl,
+  SaveToLibraryButton,
+  type LibraryImport,
 } from '@framelumo/ui';
 import {
   downloadFile,
@@ -33,12 +35,14 @@ import {
 import { ACCENT, PAGE, PAGES, type PageId } from '../pages';
 
 /** Layout of every quick tool: header, the tool, links to the other quick tools. */
-export function ToolPage({ page, children, required = ['video-decode'] }: { page: PageId; children: ReactNode; required?: Capability[] }) {
+export function ToolPage({ page, children, required = ['video-decode'], library }: { page: PageId; children: ReactNode; required?: Capability[]; library?: LibraryImport }) {
   return (
     <AppShell
       title={PAGE[page].title}
       icon={`../icons/${page}.svg`}
       accent={ACCENT}
+      tool={`video-tools/${page}`}
+      library={library}
       actions={
         <a className="fl-btn fl-btn-ghost fl-btn-sm vt-all" href="../">
           <ArrowLeft aria-hidden="true" />
@@ -123,14 +127,41 @@ export function useMediaFile(kinds: MediaKind[] = ['video']) {
     setInfo(null);
     setError(null);
   };
-  return { file, info, error, open, reset, dragging, busy, setBusy };
+  /** Opening files kept in My files. */
+  const library: LibraryImport = { accept: kinds, onFiles: (f) => void open(f) };
+  return { file, info, error, open, reset, dragging, busy, setBusy, library };
 }
 
-export function FilePicker({ onFiles, dragging, title = 'Drop a video here', multiple = false }: { onFiles: (f: File[]) => void; dragging: boolean; title?: string; multiple?: boolean }) {
+export function FilePicker({
+  onFiles,
+  dragging,
+  title = 'Drop a video here',
+  multiple = false,
+  library,
+  page,
+}: {
+  onFiles: (f: File[]) => void;
+  dragging: boolean;
+  title?: string;
+  multiple?: boolean;
+  library?: LibraryImport;
+  page?: PageId;
+}) {
   return (
     <>
       <DropOverlay visible={dragging} label="Drop to open" />
-      <DropZone onFiles={onFiles} accept={MEDIA_ACCEPT} multiple={multiple} active={dragging} title={title} hint="or click to choose. Nothing is uploaded" formats={`Reads ${READABLE_FORMATS_TEXT}`} buttonLabel={multiple ? 'Choose videos' : 'Choose a video'} />
+      <DropZone
+        onFiles={onFiles}
+        accept={MEDIA_ACCEPT}
+        multiple={multiple}
+        active={dragging}
+        title={title}
+        hint="or click to choose. Nothing is uploaded"
+        formats={`Reads ${READABLE_FORMATS_TEXT}`}
+        buttonLabel={multiple ? 'Choose videos' : 'Choose a video'}
+        library={library}
+        tool={page ? `video-tools/${page}` : undefined}
+      />
     </>
   );
 }
@@ -228,7 +259,8 @@ export function ResultPanel({ file, from, note }: { file: File; from: ToolSlug; 
           {file.name} · {formatBytes(file.size)}
         </span>
         <div className="fl-btn-row">
-          <OpenInMenu file={file} from={from} variant="ghost" />
+          <OpenInMenu file={file} from={from} variant="ghost" save={false} />
+          <SaveToLibraryButton size="md" file={file} from={from} />
           <Button variant="primary" icon={<Download />} onClick={() => downloadFile(file, file.name)}>
             Download
           </Button>

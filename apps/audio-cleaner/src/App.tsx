@@ -21,6 +21,8 @@ import {
   useIncomingFiles,
   useObjectUrl,
   usePersistentState,
+  SaveToLibraryButton,
+  type LibraryImport,
 } from '@framelumo/ui';
 import { downloadFile, filterMedia, formatBytes, formatDuration, MEDIA_ACCEPT, probe, READABLE_FORMATS_TEXT, type FormatId, type MediaInfo } from '@framelumo/media';
 import type { CleanRequest, CleanResponse, CleanStats } from './clean.worker';
@@ -63,6 +65,7 @@ export function App() {
   }, []);
 
   const onFiles = useCallback((files: File[]) => void open(files[0]), [open]);
+  const library: LibraryImport = { accept: ['audio', 'video'], onFiles };
   const running = phase.kind === 'running';
   const dragging = useFileDrop(onFiles, { accept: MEDIA_ACCEPT, multiple: false, disabled: running }, (bad) => toast(`${bad[0].name} isn’t audio or video.`, { tone: 'error' }));
   useIncomingFiles((r) => {
@@ -131,11 +134,11 @@ export function App() {
   };
 
   return (
-    <AppShell title="Audio Cleaner" icon="./favicon.svg" accent={ACCENT}>
+    <AppShell title="Audio Cleaner" icon="./favicon.svg" accent={ACCENT} tool="audio-cleaner" library={running ? undefined : library}>
       <DropOverlay visible={dragging} label="Drop to open" />
       <BrowserSupport required={['audio-decode', 'wasm-simd']} optional={['storage']} />
       {!file ? (
-        <Landing onFiles={onFiles} dragging={dragging} />
+        <Landing onFiles={onFiles} dragging={dragging} library={library} />
       ) : (
         <div className="ac-layout">
           <section className="ac-main">
@@ -222,7 +225,8 @@ export function App() {
                     <Button variant="primary" size="lg" block icon={<Download />} onClick={() => downloadFile(phase.file, phase.file.name)}>
                       Download {formatBytes(phase.file.size)}
                     </Button>
-                    <OpenInMenu file={phase.file} from="audio-cleaner" block />
+                    <SaveToLibraryButton block size="md" file={phase.file} from="audio-cleaner" />
+                    <OpenInMenu file={phase.file} from="audio-cleaner" block save={false} />
                     <Button variant="ghost" block icon={<RotateCcw />} onClick={start}>
                       Run again
                     </Button>
@@ -369,7 +373,7 @@ function Waveform({ before, after }: { before: Float32Array; after: Float32Array
   );
 }
 
-function Landing({ onFiles, dragging }: { onFiles: (f: File[]) => void; dragging: boolean }) {
+function Landing({ onFiles, dragging, library }: { onFiles: (f: File[]) => void; dragging: boolean; library: LibraryImport }) {
   return (
     <div className="ac-landing">
       <div className="fl-hero">
@@ -378,7 +382,7 @@ function Landing({ onFiles, dragging }: { onFiles: (f: File[]) => void; dragging
         </h2>
         <p>Remove background noise and hum, even out the volume and hit podcast loudness in one click. Works on audio files and on the sound of your videos.</p>
       </div>
-      <DropZone onFiles={onFiles} accept={MEDIA_ACCEPT} multiple={false} active={dragging} title="Drop a recording here" hint="or click to choose a file" formats={`Reads ${READABLE_FORMATS_TEXT}`} buttonLabel="Choose a file" icon={<AudioLines />} />
+      <DropZone onFiles={onFiles} accept={MEDIA_ACCEPT} multiple={false} active={dragging} title="Drop a recording here" hint="or click to choose a file" formats={`Reads ${READABLE_FORMATS_TEXT}`} buttonLabel="Choose a file" icon={<AudioLines />} library={library} tool="audio-cleaner" />
       <ul className="fl-features">
         <li className="fl-feature">
           <Mic aria-hidden="true" />

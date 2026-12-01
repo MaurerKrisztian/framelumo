@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, FilePlus2, Gauge, Layers, Lock, Scissors, Trash2, Zap } from 'lucide-react';
-import { AppShell, BrowserSupport, Button, Choices, DropOverlay, DropZone, ProgressBar, Toaster, pickFiles, toast, useBeforeUnload, useFileDrop, useIncomingFiles, usePersistentState } from '@framelumo/ui';
+import { AppShell, BrowserSupport, Button, Choices, DropOverlay, DropZone, ProgressBar, Toaster, pickFiles, toast, useBeforeUnload, useFileDrop, useIncomingFiles, usePersistentState, type LibraryImport } from '@framelumo/ui';
 import { downloadFiles, filterMedia, formatBytes, MEDIA_ACCEPT, READABLE_FORMATS_TEXT } from '@framelumo/media';
 import { GOALS, SettingsPanel } from './components/SettingsPanel';
 import { JobCard } from './components/JobCard';
@@ -27,6 +27,7 @@ export function App() {
   const [previewJob, setPreviewJob] = useState<string | null>(null);
 
   const onFiles = useCallback((files: File[]) => addFiles(files), []);
+  const library: LibraryImport = { accept: ['video', 'audio'], onFiles, multiple: true };
   const dragging = useFileDrop(onFiles, { accept: MEDIA_ACCEPT }, (bad) =>
     toast(`${bad.length === 1 ? `"${bad[0].name}" isn't` : `${bad.length} files aren't`} video or audio. Supported: ${READABLE_FORMATS_TEXT}.`, { tone: 'error' }),
   );
@@ -69,12 +70,12 @@ export function App() {
   };
 
   return (
-    <AppShell title="Video Compressor & Converter" icon="./favicon.svg" accent={ACCENT}>
+    <AppShell title="Video Compressor & Converter" icon="./favicon.svg" accent={ACCENT} tool="video-compressor" library={library}>
       <DropOverlay visible={dragging} label="Drop to add videos" />
       <BrowserSupport required={['video-encode']} optional={['storage']} />
 
       {jobs.length === 0 ? (
-        <Landing onFiles={onFiles} dragging={dragging} onGoal={chooseGoal} settings={settings} />
+        <Landing onFiles={onFiles} dragging={dragging} onGoal={chooseGoal} settings={settings} library={library} />
       ) : (
         <div className="vc-layout">
           <section className="vc-queue" aria-label="Files">
@@ -151,7 +152,7 @@ export function App() {
   );
 }
 
-function Landing({ onFiles, dragging, onGoal, settings }: { onFiles: (f: File[]) => void; dragging: boolean; onGoal: (g: Goal) => void; settings: Settings }) {
+function Landing({ onFiles, dragging, onGoal, settings, library }: { onFiles: (f: File[]) => void; dragging: boolean; onGoal: (g: Goal) => void; settings: Settings; library: LibraryImport }) {
   return (
     <div className="vc-landing">
       <div className="fl-hero">
@@ -160,7 +161,7 @@ function Landing({ onFiles, dragging, onGoal, settings }: { onFiles: (f: File[])
         </h2>
         <p>Shrink a clip under Discord’s 20 MB limit, convert MOV to MP4, make a GIF or grab the MP3. Fast, free, and nothing is uploaded.</p>
       </div>
-      <DropZone onFiles={onFiles} accept={MEDIA_ACCEPT} active={dragging} title="Drop videos here" hint="or click to choose files. Add as many as you like" formats={`Reads ${READABLE_FORMATS_TEXT}`} buttonLabel="Choose videos" />
+      <DropZone onFiles={onFiles} accept={MEDIA_ACCEPT} active={dragging} title="Drop videos here" hint="or click to choose files. Add as many as you like" formats={`Reads ${READABLE_FORMATS_TEXT}`} buttonLabel="Choose videos" library={library} tool="video-compressor" />
       <div className="vc-landing-goals">
         <div className="fl-section-title vc-center">Or start with what you need</div>
         <Choices label="Start with a goal" options={GOALS} value={settings.goal} onChange={onGoal} columns={150} />

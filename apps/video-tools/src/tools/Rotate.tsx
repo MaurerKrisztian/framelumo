@@ -58,11 +58,11 @@ export default function Rotate() {
     });
 
   return (
-    <ToolPage page="rotate-video">
+    <ToolPage page="rotate-video" library={media.library}>
       {!file ? (
         <>
           <HeroText title={<>Rotate or flip a video</>} text="Turn a sideways phone video upright, or mirror a selfie video. Plain rotations are saved without re-encoding, so they take seconds and keep the full quality." />
-          <FilePicker onFiles={(f) => void media.open(f)} dragging={media.dragging} />
+          <FilePicker onFiles={(f) => void media.open(f)} dragging={media.dragging} library={media.library} page="rotate-video" />
         </>
       ) : (
         <div className="vt-work">

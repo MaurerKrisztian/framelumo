@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { AlertTriangle, Check, Download, FileAudio, Film, Info, Play, Scissors, Share2, X } from 'lucide-react';
-import { Badge, Button, OpenInMenu, ProgressBar } from '@framelumo/ui';
+import { Badge, Button, OpenInMenu, ProgressBar, SaveToLibraryButton } from '@framelumo/ui';
 import {
   canShareFile,
   codecLabel,
@@ -153,12 +153,14 @@ export const JobCard = memo(function JobCard({ job, settings, onTrim, onPreview 
                   Share
                 </Button>
               )}
+              <SaveToLibraryButton size="sm" file={result.file} from="video-compressor" />
               <OpenInMenu
                 file={result.file}
                 from="video-compressor"
                 size="sm"
                 variant="ghost"
-                label="More"
+                label="Open in"
+                save={false}
                 exclude={result.file.type === 'image/gif' ? ['background-remover', 'image-compressor'] : undefined}
               />
             </div>

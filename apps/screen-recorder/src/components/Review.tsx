@@ -55,8 +55,9 @@ export function Review({ review }: { review: ReviewData }) {
             </Button>
           )}
           <div className="sr-next">
-            <OpenInList file={named} from="screen-recorder" path={stored} />
-            <OpenInMenu file={named} from="screen-recorder" path={stored} group="quick" label="Quick tools" variant="ghost" block />
+            {/* Recordings are already in My files, so there is nothing to save. */}
+            <OpenInList file={named} from="screen-recorder" path={stored} save={false} />
+            <OpenInMenu file={named} from="screen-recorder" path={stored} group="quick" label="Quick tools" variant="ghost" block save={false} />
           </div>
           <hr className="fl-divider" />
           <div className="fl-btn-row">
@@ -73,7 +74,7 @@ export function Review({ review }: { review: ReviewData }) {
               </Button>
             )}
           </div>
-          <p className="fl-hint">Recordings stay in this browser until you delete them. Download to keep a copy elsewhere.</p>
+          <p className="fl-hint">Recordings stay in this browser, in My files, until you delete them: every Framelumo tool can open them. Download to keep a copy elsewhere.</p>
         </div>
       </div>
     </div>

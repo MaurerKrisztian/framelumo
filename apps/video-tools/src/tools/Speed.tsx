@@ -96,11 +96,11 @@ export default function Speed() {
     });
 
   return (
-    <ToolPage page="change-video-speed" required={['video-decode', 'video-encode']}>
+    <ToolPage page="change-video-speed" required={['video-decode', 'video-encode']} library={media.library}>
       {!file ? (
         <>
           <HeroText title={<>Speed up or slow down a video</>} text="Make a time-lapse, skip through a long tutorial or slow down the best moment. Voices can keep their natural pitch." />
-          <FilePicker onFiles={(f) => void media.open(f)} dragging={media.dragging} />
+          <FilePicker onFiles={(f) => void media.open(f)} dragging={media.dragging} library={media.library} page="change-video-speed" />
         </>
       ) : (
         <div className="vt-work">

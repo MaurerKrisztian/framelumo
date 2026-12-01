@@ -15,3 +15,4 @@ export * from './support';
 export * from './audio';
 export * from './audio-io';
 export * from './zip';
+export * from './library';

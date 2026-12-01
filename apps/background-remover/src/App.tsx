@@ -22,6 +22,9 @@ import {
   useFileDrop,
   useIncomingFiles,
   usePersistentState,
+  SaveToLibraryButton,
+  type LazyFile,
+  type LibraryImport,
 } from '@framelumo/ui';
 import { downloadFile } from '@framelumo/media/download';
 import { formatBytes, stripExtension } from '@framelumo/media/format';
@@ -64,6 +67,7 @@ export function App() {
   }, [model.phase]);
 
   const onFiles = useCallback((files: File[]) => addFiles(files), []);
+  const library: LibraryImport = { accept: ['image'], onFiles, multiple: true };
   const dragging = useFileDrop(onFiles, { accept: ACCEPT }, (bad) => toast(`${bad[0].name} isn’t an image.`, { tone: 'error' }));
   useIncomingFiles((r) => {
     const images = filterMedia(r.files, ['image']);
@@ -113,16 +117,25 @@ export function App() {
     }
   };
 
+  // The selected result, rendered at full resolution only when it is saved or sent.
+  const resultFile = useMemo<LazyFile | null>(
+    () =>
+      job && job.status === 'done'
+        ? { name: `${stripExtension(job.file.name)}-no-bg.${look.format === 'jpeg' ? 'jpg' : look.format}`, type: `image/${look.format}`, load: () => exportJob(job, look, background) }
+        : null,
+    [job, look, background],
+  );
+
   const info = MODELS[modelId];
   const sizeMb = prefs.gpu && model.phase === 'ready' && model.device === 'webgpu' ? info.gpu.f16Mb : info.cpu.mb;
 
   return (
-    <AppShell title="Background Remover" icon="./favicon.svg" accent={ACCENT}>
+    <AppShell title="Background Remover" icon="./favicon.svg" accent={ACCENT} tool="background-remover" library={library}>
       <DropOverlay visible={dragging} label="Drop to add images" />
       <BrowserSupport required={['wasm-simd', 'offscreen-canvas']} optional={['webgpu']} />
 
       {jobs.length === 0 ? (
-        <Landing onFiles={onFiles} dragging={dragging} />
+        <Landing onFiles={onFiles} dragging={dragging} library={library} />
       ) : (
         <div className="bg-layout">
           <section className="bg-stage" aria-label="Preview">
@@ -254,12 +267,11 @@ export function App() {
                     Download all ({done.length}) as ZIP
                   </Button>
                 )}
-                {job && job.status === 'done' && (
-                  <OpenInMenu
-                    block
-                    from="background-remover"
-                    file={{ name: `${stripExtension(job.file.name)}-no-bg.${look.format === 'jpeg' ? 'jpg' : look.format}`, type: `image/${look.format}`, load: () => exportJob(job, look, background) }}
-                  />
+                {resultFile && (
+                  <>
+                    <SaveToLibraryButton block size="md" from="background-remover" file={resultFile} />
+                    <OpenInMenu block save={false} from="background-remover" file={resultFile} />
+                  </>
                 )}
               </div>
             </div>
@@ -386,7 +398,7 @@ function Preview({ job, look, background }: { job: Job; look: Look; background: 
   );
 }
 
-function Landing({ onFiles, dragging }: { onFiles: (f: File[]) => void; dragging: boolean }) {
+function Landing({ onFiles, dragging, library }: { onFiles: (f: File[]) => void; dragging: boolean; library: LibraryImport }) {
   return (
     <div className="bg-landing">
       <div className="fl-hero">
@@ -395,7 +407,7 @@ function Landing({ onFiles, dragging }: { onFiles: (f: File[]) => void; dragging
         </h2>
         <p>Cut out people, products, pets and cars in seconds. Download a transparent PNG, or put the subject on a colour, a blur or a new photo.</p>
       </div>
-      <DropZone onFiles={onFiles} accept={ACCEPT} active={dragging} title="Drop images here" hint="or click to choose. You can also paste a screenshot" formats="JPG, PNG, WebP, AVIF (HEIC in Safari)" buttonLabel="Choose images" icon={<Eraser />} />
+      <DropZone onFiles={onFiles} accept={ACCEPT} active={dragging} title="Drop images here" hint="or click to choose. You can also paste a screenshot" formats="JPG, PNG, WebP, AVIF (HEIC in Safari)" buttonLabel="Choose images" icon={<Eraser />} library={library} tool="background-remover" />
       <ul className="fl-features">
         <li className="fl-feature">
           <Wand2 aria-hidden="true" />

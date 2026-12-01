@@ -1,4 +1,4 @@
-import { AlertTriangle, AudioLines, Film, Image as ImageIcon, Loader2, Plus, Trash2, Upload } from 'lucide-react';
+import { AlertTriangle, AudioLines, Film, FolderOpen, Image as ImageIcon, Loader2, Plus, Trash2, Upload } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { formatBytes, formatDuration } from '../../core/time';
 import type { AssetMeta } from '../../core/types';
@@ -9,6 +9,7 @@ import { useEditor, usePlayhead } from '../../state/store';
 import { cls } from '../common/controls';
 import { openContextMenu } from '../common/menu';
 import { mediaDrag } from '../timeline/Timeline';
+import { MyFilesDialog } from '../dialogs/MyFilesDialog';
 
 const ACCEPT = 'video/*,audio/*,image/*,.mkv,.mov,.m4a,.flac,.opus,.ts,.mts';
 
@@ -62,6 +63,7 @@ export function MediaPanel() {
   const assets = useEditor((s) => s.project.assets);
   const importing = useEditor((s) => s.importing);
   const [over, setOver] = useState(false);
+  const [myFiles, setMyFiles] = useState(false);
   useMediaVersion();
   const list = Object.values(assets).sort((a, b) => a.addedAt - b.addedAt);
   return (
@@ -90,6 +92,10 @@ export function MediaPanel() {
         <b style={{ fontSize: 12.5 }}>{importing > 0 ? `Importing ${importing} file${importing > 1 ? 's' : ''}…` : 'Import media'}</b>
         <span className="hint">Drop files here or click to browse. Video, audio & images.</span>
       </div>
+      <button type="button" className="btn small block myfiles-open" onClick={() => setMyFiles(true)} title="Recordings and results kept by any Framelumo tool">
+        <FolderOpen size={14} /> Import from My files
+      </button>
+      {myFiles && <MyFilesDialog onClose={() => setMyFiles(false)} />}
       {list.length > 0 && (
         <div className="panel-title" style={{ marginTop: 14 }}>
           Library <span style={{ fontWeight: 500 }}>{list.length}</span>

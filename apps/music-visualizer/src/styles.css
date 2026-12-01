@@ -1354,3 +1354,45 @@ input[type='color']::-webkit-color-swatch {
 .continue-in .row {
     flex-wrap: wrap;
 }
+.modal.myfiles {
+    width: min(560px, calc(100vw - 32px));
+}
+.myfiles .muted {
+    color: var(--muted, #a3a3b8);
+    font-size: 13px;
+}
+.myfiles-list {
+    list-style: none;
+    margin: 12px 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 50vh;
+    overflow: auto;
+}
+.myfiles-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.03);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.myfiles-item:hover {
+    border-color: var(--accent);
+}
+.myfiles-name {
+    max-width: 100%;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

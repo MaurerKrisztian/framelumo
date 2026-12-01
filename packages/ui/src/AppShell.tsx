@@ -1,6 +1,8 @@
 import { useEffect, useId, type CSSProperties, type ReactNode } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { siteRoot } from '@framelumo/media/site';
+import type { ToolSlug } from '@framelumo/media/tools';
+import { MyFilesButton, type LibraryImport } from './library';
 
 export interface AppShellProps {
   /** Tool name shown in the header, e.g. "Video Compressor". */
@@ -13,6 +15,10 @@ export interface AppShellProps {
   actions?: ReactNode;
   /** Footer content; a default privacy line is shown when omitted. */
   footer?: ReactNode;
+  /** Slug of this tool (left out of "Open in" lists, recorded as the source of saved files). */
+  tool?: ToolSlug;
+  /** How this tool opens files from My files (the header button lists them with "Use here"). */
+  library?: LibraryImport;
   children: ReactNode;
 }
 
@@ -38,7 +44,7 @@ export function BrandMark() {
  * Page layout shared by every tool: a sticky header with a link back to the Framelumo home page,
  * the tool's name and a privacy badge, the page content, and a footer.
  */
-export function AppShell({ title, icon, accent, actions, footer, children }: AppShellProps) {
+export function AppShell({ title, icon, accent, actions, footer, tool, library, children }: AppShellProps) {
   const home = siteRoot();
   useEffect(() => {
     if (!accent) return;
@@ -61,6 +67,7 @@ export function AppShell({ title, icon, accent, actions, footer, children }: App
         </div>
         <div className="fl-header-actions">
           {actions}
+          <MyFilesButton from={tool} importTo={library} />
           <span className="fl-private" title="Files are processed on this device and never uploaded">
             <ShieldCheck aria-hidden="true" />
             <span>Private · runs on your device</span>

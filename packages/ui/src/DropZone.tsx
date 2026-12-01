@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Upload } from 'lucide-react';
+import type { ToolSlug } from '@framelumo/media/tools';
+import { LibraryDialog, LibraryImportLink, type LibraryImport } from './library';
 
 /** Keeps only files whose type or extension matches an `accept` string like "video/*,.mkv". */
 export function filterAccepted(files: File[], accept?: string): File[] {
@@ -127,6 +129,10 @@ export interface DropZoneProps {
   disabled?: boolean;
   /** Highlights the zone (e.g. while a file is dragged over the page). */
   active?: boolean;
+  /** Also offer files kept in My files (shown when there are some this tool can open). */
+  library?: LibraryImport;
+  /** Slug of this tool, for the My files dialog. */
+  tool?: ToolSlug;
 }
 
 /**
@@ -145,49 +151,56 @@ export function DropZone({
   compact,
   disabled,
   active,
+  library,
+  tool,
 }: DropZoneProps) {
   const input = useRef<HTMLInputElement>(null);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const open = () => {
     if (!disabled) input.current?.click();
   };
   return (
-    <div
-      className={`fl-drop${compact ? ' fl-drop-compact' : ''}${active ? ' is-over' : ''}`}
-      role="button"
-      tabIndex={disabled ? -1 : 0}
-      aria-disabled={disabled}
-      onClick={open}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          open();
-        }
-      }}
-    >
-      <div className="fl-drop-icon">{icon ?? <Upload />}</div>
-      <div>
-        <div className="fl-drop-title">{title}</div>
-        {!compact && hint && <div className="fl-drop-hint">{hint}</div>}
-      </div>
-      {!compact && (
-        <span className="fl-btn fl-btn-primary fl-btn-lg" aria-hidden="true">
-          {buttonLabel}
-        </span>
-      )}
-      {!compact && formats && <div className="fl-drop-formats">{formats}</div>}
-      <input
-        ref={input}
-        type="file"
-        hidden
-        accept={accept}
-        multiple={multiple}
-        onChange={(e) => {
-          const files = [...(e.target.files ?? [])];
-          e.target.value = '';
-          if (files.length) onFiles(files);
+    <>
+      <div
+        className={`fl-drop${compact ? ' fl-drop-compact' : ''}${active ? ' is-over' : ''}`}
+        role="button"
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled}
+        onClick={open}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+          }
         }}
-      />
-    </div>
+      >
+        <div className="fl-drop-icon">{icon ?? <Upload />}</div>
+        <div>
+          <div className="fl-drop-title">{title}</div>
+          {!compact && hint && <div className="fl-drop-hint">{hint}</div>}
+        </div>
+        {!compact && (
+          <span className="fl-btn fl-btn-primary fl-btn-lg" aria-hidden="true">
+            {buttonLabel}
+          </span>
+        )}
+        {!compact && formats && <div className="fl-drop-formats">{formats}</div>}
+        {!compact && library && !disabled && <LibraryImportLink importTo={library} onOpen={() => setLibraryOpen(true)} />}
+        <input
+          ref={input}
+          type="file"
+          hidden
+          accept={accept}
+          multiple={multiple}
+          onChange={(e) => {
+            const files = [...(e.target.files ?? [])];
+            e.target.value = '';
+            if (files.length) onFiles(files);
+          }}
+        />
+      </div>
+      {library && <LibraryDialog open={libraryOpen} onClose={() => setLibraryOpen(false)} from={tool} importTo={library} />}
+    </>
   );
 }
 

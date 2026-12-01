@@ -15,7 +15,8 @@
     "./format": "./src/format.ts",
     "./audio": "./src/audio.ts",
     "./zip": "./src/zip.ts",
-    "./download": "./src/download.ts"
+    "./download": "./src/download.ts",
+    "./library": "./src/library.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

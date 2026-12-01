@@ -23,11 +23,11 @@ export default function Mute() {
     });
 
   return (
-    <ToolPage page="mute-video">
+    <ToolPage page="mute-video" library={media.library}>
       {!file ? (
         <>
           <HeroText title={<>Remove the sound from a video</>} text="Drop a video and get the same video without its audio track. The picture is copied as it is, so it is done in seconds with no loss in quality." />
-          <FilePicker onFiles={(f) => void media.open(f)} dragging={media.dragging} />
+          <FilePicker onFiles={(f) => void media.open(f)} dragging={media.dragging} library={media.library} page="mute-video" />
         </>
       ) : (
         <div className="vt-work">

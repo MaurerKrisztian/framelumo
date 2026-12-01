@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Archive, Check, Download, FilePlus2, ImageDown, Layers, Lock, Maximize2, RotateCcw, Scale, Trash2, X, Zap } from 'lucide-react';
+import { AlertTriangle, Archive, Check, Download, FilePlus2, FolderPlus, ImageDown, Layers, Lock, Maximize2, RotateCcw, Scale, Trash2, X, Zap } from 'lucide-react';
 import {
   AppShell,
   Badge,
@@ -16,10 +16,12 @@ import {
   useFileDrop,
   useIncomingFiles,
   usePersistentState,
+  type LibraryImport,
 } from '@framelumo/ui';
 import { downloadFile } from '@framelumo/media/download';
 import { formatBytes, percentChange } from '@framelumo/media/format';
 import { filterMedia } from '@framelumo/media/tools';
+import { saveToLibrary } from '@framelumo/media/library';
 import { createZip } from '@framelumo/media/zip';
 import { SettingsPanel } from './components/SettingsPanel';
 import { CompareDialog } from './components/CompareDialog';
@@ -38,6 +40,8 @@ export function App() {
   const [zipping, setZipping] = useState(false);
 
   const onFiles = useCallback((files: File[]) => addFiles(files, settings), [settings]);
+  const library: LibraryImport = { accept: ['image'], onFiles, multiple: true };
+  const [savingAll, setSavingAll] = useState(false);
   const dragging = useFileDrop(onFiles, { accept: ACCEPT }, (bad) => toast(`${bad.length === 1 ? `"${bad[0].name}" isn't` : `${bad.length} files aren't`} an image.`, { tone: 'error' }));
 
   useIncomingFiles((r) => {
@@ -80,12 +84,12 @@ export function App() {
   const comparing = jobs.find((j) => j.id === compare && j.result);
 
   return (
-    <AppShell title="Image Compressor" icon="./favicon.svg" accent={ACCENT}>
+    <AppShell title="Image Compressor" icon="./favicon.svg" accent={ACCENT} tool="image-compressor" library={library}>
       <DropOverlay visible={dragging} label="Drop to add images" />
       <BrowserSupport required={['wasm-simd', 'offscreen-canvas']} />
 
       {jobs.length === 0 ? (
-        <Landing onFiles={onFiles} dragging={dragging} />
+        <Landing onFiles={onFiles} dragging={dragging} library={library} />
       ) : (
         <div className="ic-layout">
           <section className="ic-list" aria-label="Images">
@@ -136,6 +140,28 @@ export function App() {
                 <Button variant="primary" size="lg" block icon={done.length > 1 ? <Archive /> : <Download />} disabled={!done.length || zipping || isBusy()} loading={zipping} onClick={() => void downloadAll()}>
                   {done.length > 1 ? `Download all (${done.length}) as ZIP` : 'Download'}
                 </Button>
+                {done.length > 1 && (
+                  <Button
+                    variant="secondary"
+                    block
+                    icon={<FolderPlus />}
+                    disabled={isBusy()}
+                    loading={savingAll}
+                    onClick={async () => {
+                      setSavingAll(true);
+                      try {
+                        for (const j of done) await saveToLibrary(j.result!.file, { from: 'image-compressor' });
+                        toast(`Saved ${done.length} images to My files.`, { tone: 'success' });
+                      } catch (e) {
+                        toast((e as Error).message, { tone: 'error' });
+                      } finally {
+                        setSavingAll(false);
+                      }
+                    }}
+                  >
+                    Save all to My files
+                  </Button>
+                )}
               </div>
             </div>
           </aside>
@@ -229,7 +255,7 @@ const ImageCard = memo(function ImageCard({ job, onCompare }: { job: ImageJob; o
   );
 });
 
-function Landing({ onFiles, dragging }: { onFiles: (f: File[]) => void; dragging: boolean }) {
+function Landing({ onFiles, dragging, library }: { onFiles: (f: File[]) => void; dragging: boolean; library: LibraryImport }) {
   return (
     <div className="ic-landing">
       <div className="fl-hero">
@@ -238,7 +264,7 @@ function Landing({ onFiles, dragging }: { onFiles: (f: File[]) => void; dragging
         </h2>
         <p>Compress photos and screenshots or convert them to WebP, AVIF, JPG or PNG. Set a quality or a size limit, resize, and process a whole folder at once.</p>
       </div>
-      <DropZone onFiles={onFiles} accept={ACCEPT} active={dragging} title="Drop images here" hint="or click to choose. Add as many as you like, or paste a screenshot" formats="JPG, PNG, WebP, AVIF, GIF, BMP, SVG (HEIC in Safari)" buttonLabel="Choose images" icon={<ImageDown />} />
+      <DropZone onFiles={onFiles} accept={ACCEPT} active={dragging} title="Drop images here" hint="or click to choose. Add as many as you like, or paste a screenshot" formats="JPG, PNG, WebP, AVIF, GIF, BMP, SVG (HEIC in Safari)" buttonLabel="Choose images" icon={<ImageDown />} library={library} tool="image-compressor" />
       <ul className="fl-features">
         <li className="fl-feature">
           <Zap aria-hidden="true" />

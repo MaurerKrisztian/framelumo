@@ -1,4 +1,4 @@
-import { CheckCircle2, Cpu, Download, FileAudio, FileVideo, Image as ImageIcon, Loader2, RotateCcw, Zap } from 'lucide-react';
+import { Check, CheckCircle2, Cpu, Download, FileAudio, FileVideo, FolderPlus, Image as ImageIcon, Loader2, RotateCcw, Zap } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { QualityLevel, VideoCodec } from 'mediabunny';
 import { formatBytes, formatDuration, formatTime } from '../../core/time';
@@ -11,7 +11,7 @@ import { downloadBlob } from '../../state/actions';
 import { useEditor } from '../../state/store';
 import { cls, Modal, Segmented, Toggle } from '../common/controls';
 import { ToolIcon, useHandoffSupported } from '@framelumo/ui';
-import { fileKind, handoffActions, sendToTool } from '@framelumo/media';
+import { fileKind, handoffActions, saveToLibrary, sendToTool } from '@framelumo/media';
 
 const QUALITY: { value: QualityLevel; label: string; bpp: number }[] = [
   { value: 'low', label: 'Small', bpp: 0.045 },
@@ -435,11 +435,25 @@ function NextSteps({ blob, filename }: { blob: Blob; filename: string }) {
   const supported = useHandoffSupported();
   const file = useMemo(() => new File([blob], filename, { type: blob.type }), [blob, filename]);
   const actions = handoffActions(fileKind(file), { exclude: 'video-editor', group: 'main' });
+  const [saved, setSaved] = useState(false);
+  useEffect(() => setSaved(false), [file]);
   if (!supported || !actions.length) return null;
+  const save = async () => {
+    try {
+      await saveToLibrary(file, { from: 'video-editor' });
+      setSaved(true);
+      useEditor.getState().toast('success', 'Saved to My files: every Framelumo tool can open it now.', 3000);
+    } catch (e) {
+      useEditor.getState().toast('error', (e as Error).message);
+    }
+  };
   return (
     <div className="export-next">
-      <span className="hint">Continue in another tool</span>
+      <span className="hint">Keep it or continue in another tool</span>
       <div className="export-next-list">
+        <button type="button" className="btn small" disabled={saved} onClick={() => void save()} title="Keep it in this browser to open in any tool later">
+          {saved ? <Check size={14} /> : <FolderPlus size={14} />} {saved ? 'Saved to My files' : 'Save to My files'}
+        </button>
         {actions.map((a) => (
           <button
             key={a.id}

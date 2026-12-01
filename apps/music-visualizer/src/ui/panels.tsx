@@ -9,6 +9,7 @@ import { addLook, listLooks, lookPreset, removeLook, subscribeLooks, type SavedL
 import { customFontList, ensureFont, FONTS } from '../project/fonts';
 import { applyPreset, PRESET_GROUPS, PRESETS, surprise, type Preset } from '../project/presets';
 import { projectStore, setProject, useProject, useStore } from '../project/store';
+import { MyFilesPicker } from './MyFiles';
 import { BACKGROUND_MODES, PARTICLE_MODES, SPECTRUM_STYLES, type BackgroundMode, type ParticleMode, type SpectrumStyle } from '../project/types';
 import { Color, Hint, ImageSlot, Section, Segmented, Select, Slider, TextField, Toggle } from './controls';
 import { useAssets } from './hooks';
@@ -360,6 +361,7 @@ function LiveSection() {
 }
 
 export function AudioPanel() {
+    const [myFiles, setMyFiles] = useState(false);
     const track = useStore(appStore, (s) => s.track);
     const sampleCredit = track?.isDemo ? SAMPLES.find((x) => x.name === track.name)?.credit : undefined;
     const interp = useStore(appStore, (s) => s.interp);
@@ -393,7 +395,11 @@ export function AudioPanel() {
                     <button className="btn primary" onClick={() => input.current?.click()}>
                         Open audio…
                     </button>
+                    <button className="btn ghost" onClick={() => setMyFiles(true)} title="Sound saved or recorded with any Framelumo tool">
+                        My files
+                    </button>
                 </div>
+                {myFiles && <MyFilesPicker onClose={() => setMyFiles(false)} />}
                 <div className="samples">
                     <span className="lbl">Or try a sample track</span>
                     <div className="chips">

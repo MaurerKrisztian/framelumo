@@ -87,3 +87,24 @@ export function filterMedia<T extends { type: string; name: string }>(files: T[]
     return k !== null && kinds.includes(k);
   });
 }
+
+/** Display names of the tools, e.g. for "from Video Compressor". */
+export const TOOL_TITLES: Record<string, string> = {
+  'video-editor': 'Video Editor',
+  'video-compressor': 'Video Compressor',
+  'subtitle-generator': 'Subtitle Generator',
+  'screen-recorder': 'Screen Recorder',
+  'music-visualizer': 'Canvasbeats',
+  'audio-cleaner': 'Audio Cleaner',
+  'background-remover': 'Background Remover',
+  'image-compressor': 'Image Compressor',
+  'social-reframe': 'Social Reframe',
+  'video-tools/rotate-video': 'Rotate & Flip',
+  'video-tools/mute-video': 'Remove Audio',
+  'video-tools/change-video-speed': 'Change Speed',
+  'video-tools/merge-videos': 'Merge Videos',
+  'video-tools/extract-frames': 'Extract Frames',
+  'video-tools/media-info': 'Media Info',
+};
+
+export const toolTitle = (slug: string | undefined): string | null => (slug ? (TOOL_TITLES[slug] ?? null) : null);

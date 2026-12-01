@@ -21,6 +21,8 @@ import {
   useIncomingFiles,
   useObjectUrl,
   usePersistentState,
+  SaveToLibraryButton,
+  type LibraryImport,
 } from '@framelumo/ui';
 import { downloadFile, filterMedia, formatBytes, formatDuration, isAbortError, MEDIA_ACCEPT, probe, READABLE_FORMATS_TEXT, type MediaInfo } from '@framelumo/media';
 import { captionAt, drawCaption, isModelSize, LANGUAGES, MODELS, STYLES, type Caption, type CaptionLook, type CaptionStyleId, type ModelSize } from '@framelumo/whisper';
@@ -119,6 +121,7 @@ export function App() {
     [runFaces],
   );
 
+  const library: LibraryImport = { accept: ['video'], onFiles: (f) => void open(f) };
   const dragging = useFileDrop((f) => void open(f), { accept: MEDIA_ACCEPT, multiple: false, disabled: !!busy });
   useIncomingFiles((r) => void open(r.files));
   useBeforeUnload(busy?.kind === 'export' || busy?.kind === 'captions', 'Work in progress will be lost.');
@@ -181,11 +184,11 @@ export function App() {
   const captionsWanted = prefs.captions && !captions;
 
   return (
-    <AppShell title="Social Reframe" icon="./favicon.svg" accent={ACCENT}>
+    <AppShell title="Social Reframe" icon="./favicon.svg" accent={ACCENT} tool="social-reframe" library={busy ? undefined : library}>
       <DropOverlay visible={dragging} label="Drop to open" />
       <BrowserSupport required={['video-decode', 'video-encode', 'wasm-simd']} optional={['webgpu']} />
       {!file ? (
-        <Landing onFiles={(f) => void open(f)} dragging={dragging} />
+        <Landing onFiles={(f) => void open(f)} dragging={dragging} library={library} />
       ) : (
         <div className="rf-layout">
           <section className="rf-main">
@@ -419,14 +422,15 @@ function Result({ file }: { file: File }) {
           <Button variant="primary" icon={<Download />} onClick={() => downloadFile(file, file.name)}>
             Download
           </Button>
-          <OpenInMenu file={file} from="social-reframe" />
+          <SaveToLibraryButton size="md" file={file} from="social-reframe" />
+          <OpenInMenu file={file} from="social-reframe" save={false} />
         </div>
       </div>
     </div>
   );
 }
 
-function Landing({ onFiles, dragging }: { onFiles: (f: File[]) => void; dragging: boolean }) {
+function Landing({ onFiles, dragging, library }: { onFiles: (f: File[]) => void; dragging: boolean; library: LibraryImport }) {
   return (
     <div className="rf-landing">
       <div className="fl-hero">
@@ -435,7 +439,7 @@ function Landing({ onFiles, dragging }: { onFiles: (f: File[]) => void; dragging
         </h2>
         <p>Turn interviews, podcasts, tutorials and gameplay into clips for Shorts, Reels and TikTok. The frame follows faces on its own, and captions are one click away.</p>
       </div>
-      <DropZone onFiles={onFiles} accept={MEDIA_ACCEPT} multiple={false} active={dragging} title="Drop a video here" hint="or click to choose a file" formats={`Reads ${READABLE_FORMATS_TEXT}`} buttonLabel="Choose a video" icon={<Smartphone />} />
+      <DropZone onFiles={onFiles} accept={MEDIA_ACCEPT} multiple={false} active={dragging} title="Drop a video here" hint="or click to choose a file" formats={`Reads ${READABLE_FORMATS_TEXT}`} buttonLabel="Choose a video" icon={<Smartphone />} library={library} tool="social-reframe" />
       <ul className="fl-features">
         <li className="fl-feature">
           <ScanFace aria-hidden="true" />

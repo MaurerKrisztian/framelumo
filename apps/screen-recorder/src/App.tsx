@@ -27,7 +27,7 @@ export function App() {
   useBeforeUnload(phase === 'recording' || phase === 'countdown' || phase === 'saving', 'A recording is in progress.');
 
   return (
-    <AppShell title="Screen Recorder" icon="./favicon.svg" accent={ACCENT}>
+    <AppShell title="Screen Recorder" icon="./favicon.svg" accent={ACCENT} tool="screen-recorder">
       {!canEncode() && (
         <div style={{ marginBottom: 16 }}>
           <Notice tone="error" title="Your browser can’t record video">

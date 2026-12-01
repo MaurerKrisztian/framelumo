@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { handoffSupported, sendToTool } from '@framelumo/media/handoff';
+import { saveToLibrary } from '@framelumo/media/library';
 import { handoffActions } from '@framelumo/media/tools';
 import { engineImages, preview } from '../app/preview';
 import { appStore, getAudioBuffer, player, reactOptions, toast } from '../app/session';
@@ -358,12 +359,25 @@ function ContinueIn({ blob, fileName }: { blob: Blob; fileName: string }) {
         };
     }, []);
     const file = useMemo(() => new File([blob], fileName, { type: blob.type || 'video/mp4' }), [blob, fileName]);
+    const [saved, setSaved] = useState(false);
     if (!supported) return null;
     const actions = handoffActions('video', { exclude: 'music-visualizer', group: 'main' });
+    const save = async () => {
+        try {
+            await saveToLibrary(file, { from: 'music-visualizer' });
+            setSaved(true);
+            toast('Saved to My files: every Framelumo tool can open it now.');
+        } catch (e) {
+            toast(e instanceof Error ? e.message : String(e), 'error');
+        }
+    };
     return (
         <div className="continue-in">
-            <span className="lbl">Continue in another tool</span>
+            <span className="lbl">Keep it or continue in another tool</span>
             <div className="row">
+                <button className="btn" disabled={saved} onClick={() => void save()} title="Keep it in this browser to open in any tool later">
+                    {saved ? 'Saved to My files' : 'Save to My files'}
+                </button>
                 {actions.map((a) => (
                     <button
                         key={a.id}

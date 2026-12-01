@@ -3,7 +3,7 @@
  * can be opened from the list later. Each recording is `<id>.<ext>` plus `<id>.json` (details) and
  * `<id>.jpg` (thumbnail) in the `recordings` folder.
  */
-import { getDirectory, listDirectory, readFileAt, readJson, removeEntry, storageSupported, videoThumbnail, writeBlob, writeJson } from '@framelumo/media';
+import { getDirectory, listDirectory, notifyLibraryChange, readFileAt, readJson, removeEntry, storageSupported, videoThumbnail, writeBlob, writeJson } from '@framelumo/media';
 
 const DIR = 'recordings';
 
@@ -42,11 +42,14 @@ export async function saveMeta(meta: RecordingMeta, file: File): Promise<void> {
   await writeJson([DIR, `${meta.id}.json`], meta);
   const thumb = await videoThumbnail(file, { at: Math.min(1, meta.duration / 2), width: 320 });
   if (thumb) await writeBlob([DIR, `${meta.id}.jpg`], thumb).catch(() => {});
+  // Recordings are part of My files: let every open tool know.
+  notifyLibraryChange();
 }
 
 export async function renameRecording(id: string, name: string): Promise<void> {
   const meta = await readJson<RecordingMeta>([DIR, `${id}.json`]);
   if (meta) await writeJson([DIR, `${id}.json`], { ...meta, name });
+  notifyLibraryChange();
 }
 
 export async function listRecordings(): Promise<StoredRecording[]> {
@@ -74,6 +77,7 @@ export async function openRecording(meta: RecordingMeta): Promise<File | null> {
 
 export async function deleteRecording(meta: RecordingMeta): Promise<void> {
   await Promise.all([removeEntry([DIR, `${meta.id}.${meta.ext}`]), removeEntry([DIR, `${meta.id}.json`]), removeEntry([DIR, `${meta.id}.jpg`])]);
+  notifyLibraryChange();
 }
 
 /** Removes files of recordings that never finished (e.g. the tab crashed while recording). */

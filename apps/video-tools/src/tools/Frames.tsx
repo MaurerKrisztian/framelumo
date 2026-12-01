@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Archive, Camera, Download, LayoutGrid, Images } from 'lucide-react';
+import { Archive, Camera, Download, FolderPlus, LayoutGrid, Images } from 'lucide-react';
 import { Button, Field, Range, Segmented, Select, Spinner, toast, useObjectUrl } from '@framelumo/ui';
-import { abortError, createZip, downloadFile, formatBytes, formatTimePrecise, openInput, stripExtension, type MediaInfo } from '@framelumo/media';
+import { abortError, createZip, downloadFile, formatBytes, formatTimePrecise, openInput, saveToLibrary, stripExtension, type MediaInfo } from '@framelumo/media';
 import { CanvasSink } from 'mediabunny';
 import { FileHeader, FilePicker, HeroText, JobError, ToolPage, useMediaFile } from '../shared/ToolPage';
 
@@ -140,11 +140,11 @@ export default function Frames() {
   const planned = info && mode !== 'pick' ? timesFor(info, mode, interval, count).length : 0;
 
   return (
-    <ToolPage page="extract-frames">
+    <ToolPage page="extract-frames" library={media.library}>
       {!file ? (
         <>
           <HeroText title={<>Save frames from a video</>} text="Grab a still every few seconds, a set number spread over the video, or the exact frame you pause on. Download them one by one, as a ZIP, or as one contact sheet." />
-          <FilePicker onFiles={(f) => void media.open(f)} dragging={media.dragging} />
+          <FilePicker onFiles={(f) => void media.open(f)} dragging={media.dragging} library={media.library} page="extract-frames" />
         </>
       ) : (
         <div className="vt-work">
@@ -249,6 +249,22 @@ export default function Frames() {
                     }}
                   >
                     Contact sheet
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    icon={<FolderPlus />}
+                    disabled={running}
+                    onClick={async () => {
+                      try {
+                        for (const s of stills) await saveToLibrary(new File([s.blob], stillName(s), { type: s.blob.type }), { from: 'video-tools/extract-frames' });
+                        toast(`Saved ${stills.length} frame${stills.length === 1 ? '' : 's'} to My files.`, { tone: 'success' });
+                      } catch (e) {
+                        toast((e as Error).message, { tone: 'error' });
+                      }
+                    }}
+                  >
+                    Save to My files
                   </Button>
                   <Button size="sm" variant="primary" icon={<Archive />} disabled={running} onClick={async () => downloadFile(await createZip(stills.map((s) => ({ name: stillName(s), blob: s.blob }))), `${base}-frames.zip`)}>
                     Download all (ZIP)

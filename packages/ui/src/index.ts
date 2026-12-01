@@ -23,3 +23,4 @@ export {
 export { Dialog, Toaster, toast, dismissToast, type DialogProps, type ToastTone } from './overlays';
 export { useBeforeUnload, useHotkey, useObjectUrl, usePersistentState, useTicker } from './hooks';
 export { BrowserSupport, OpenInList, OpenInMenu, ToolIcon, useHandoffSupported, useIncomingFiles, type LazyFile, type OpenInProps } from './handoff';
+export { LibraryDialog, LibraryThumb, MyFilesButton, SaveToLibraryButton, useLibraryItems, type LibraryImport } from './library';

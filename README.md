@@ -1,20 +1,90 @@
-# framelumo
+# Framelumo
 
-A monorepo of client-side web tools, built into **one static website** and deployed to **GitHub Pages**:
+**A free creative toolkit for video, audio and images that runs entirely in your browser.**
+Record, edit, clean up, caption, reframe, compress and convert without uploading a single file,
+without an account and without a watermark. Every tool works with every other one: what one tool
+makes, the next one can open.
 
-| URL                      | Source                    | What it does                                                         |
+**Try it:** https://maurerkrisztian.github.io/framelumo/
+
+## What's in the box
+
+| Tool | What it does |
+| --- | --- |
+| [Video Editor](https://maurerkrisztian.github.io/framelumo/video-editor/) | Multi-track editor: cut, trim, text, transitions, keyframes, auto captions, export MP4/WebM/GIF |
+| [Screen Recorder](https://maurerkrisztian.github.io/framelumo/screen-recorder/) | Screen, window, tab or an area, with a camera bubble and mic + system audio, no time limit |
+| [Video Compressor & Converter](https://maurerkrisztian.github.io/framelumo/video-compressor/) | Hit any size limit (Discord's 20 MB…), convert between MP4, WebM, MOV, MKV, GIF, MP3 |
+| [Subtitle Generator](https://maurerkrisztian.github.io/framelumo/subtitle-generator/) | Speech to subtitles with Whisper on your device, 30+ languages, SRT/VTT or burned in |
+| [Audio Cleaner](https://maurerkrisztian.github.io/framelumo/audio-cleaner/) | AI noise removal, leveler, -16/-14 LUFS loudness, shorter pauses, for audio and videos |
+| [Social Reframe](https://maurerkrisztian.github.io/framelumo/social-reframe/) | Landscape to 9:16 / 1:1 / 4:5 for Shorts, Reels and TikTok; the crop follows faces |
+| [Background Remover](https://maurerkrisztian.github.io/framelumo/background-remover/) | Cut out people, products and pets; transparent PNG, colour, blur or a new photo |
+| [Image Compressor](https://maurerkrisztian.github.io/framelumo/image-compressor/) | JPG, PNG, WebP and AVIF with the Squoosh codecs, to a quality or a size limit, in batches |
+| [Canvasbeats](https://maurerkrisztian.github.io/framelumo/music-visualizer/) | Beat-synced music visualizer: 50+ looks, kick and drop detection, MP4 export |
+| [Quick video tools](https://maurerkrisztian.github.io/framelumo/video-tools/) | Rotate & flip, remove audio, change speed, merge, extract frames, media info |
+
+## Why tools that run in the browser?
+
+Most "free online" media tools upload your file to a server, process it there and send it back.
+Framelumo does the work on your own device instead, and that changes a lot:
+
+- **Private by design.** Your files never leave your computer or phone. There is no upload, no copy
+  on someone else's server, nothing to leak and nothing to delete later. Client footage, contracts,
+  voice notes and family videos stay yours. (Open the network tab and check.)
+- **No waiting for uploads.** A 2 GB screen recording starts processing the moment you drop it, and
+  the result is ready on your disk the moment it's done. No upload bar, no download link, no queue.
+- **Free for real.** Without servers doing the heavy lifting there is no compute bill to pass on:
+  no credits, no paywall after three files, no size caps, no sign-up, no watermark.
+- **Fast, on your own hardware.** WebCodecs drives your graphics card's video encoder, WebGPU runs
+  the AI models, and WebAssembly runs the same codecs the pros use (MozJPEG, libavif, RNNoise, ONNX
+  Runtime). Large files stream from and to disk, so they don't have to fit in memory.
+- **Works offline.** Every tool is an installable web app with an offline cache: once it has loaded
+  (and its AI model has been downloaded, once), it works on a plane.
+- **Nothing to install, everywhere.** Windows, macOS, Linux, ChromeOS and Android, in any modern
+  browser. Install a tool as an app and it shows up in "Open with…" and the share sheet.
+- **Open and cheap to run.** It's a static website on GitHub Pages: every visitor brings their own
+  computing power, so it scales to any number of users for free, and all the code is right here.
+
+The honest trade-offs: you need a recent browser (Chrome, Edge, Firefox or Safari), heavy jobs are
+only as fast as your device, and the AI tools download their model the first time (from Hugging Face
+or Google's model storage; your files are never sent anywhere).
+
+## Everything works together
+
+The tools are one site, so they share one place on your device to keep files: **My files**.
+
+- **Save any result** with "Save to My files": a compressed video, a cleaned-up podcast, a cut-out
+  photo, a reframed clip, extracted frames. Screen recordings land there automatically.
+- **Open it in any tool** with the "My files" button (in every tool's header and drop zone), or send
+  a result straight on with **"Open in…"**: record your screen, shorten the pauses in the Audio
+  Cleaner, add subtitles, reframe it to 9:16 and compress it for Discord, without downloading and
+  re-uploading anything in between.
+- **Manage it** in the same dialog or on the home page: thumbnails, sizes, which tool made what,
+  rename, download, delete, plus a storage overview (recordings, AI models, offline copies…) with a
+  button to free each kind of space.
+
+Files are kept in your browser's private storage for this site (the Origin Private File System),
+read from disk when a tool opens them, and never synced or uploaded. Installed as an app, the tools
+also accept files from outside: "Open with…" on the desktop and the share sheet on phones.
+
+---
+
+# For developers
+
+A monorepo of client-side web tools, built into **one static website** and deployed to **GitHub Pages**.
+
+| URL                      | Source                    | What it is                                                           |
 | ------------------------ | ------------------------- | -------------------------------------------------------------------- |
-| `/`                      | `apps/home`               | Tool list, quick tools, your files & storage                         |
+| `/`                      | `apps/home`               | Tool list, quick tools, My files & storage                           |
 | `/video-editor/`         | `apps/video-editor`       | Multi-track video & audio editor                                     |
 | `/music-visualizer/`     | `apps/music-visualizer`   | Beat-synced music visualizer (Canvasbeats)                           |
-| `/video-compressor/`     | `apps/video-compressor`   | Compress to a size limit (Discord 20 MB…), convert, GIF, extract audio |
-| `/social-reframe/`       | `apps/social-reframe`     | 16:9 → 9:16 / 1:1 / 4:5 with face tracking (MediaPipe) and on-device captions |
+| `/video-compressor/`     | `apps/video-compressor`   | Compress to a size limit, convert, GIF, extract audio                |
+| `/social-reframe/`       | `apps/social-reframe`     | Reframing with face tracking (MediaPipe) and on-device captions      |
 | `/subtitle-generator/`   | `apps/subtitle-generator` | Whisper speech-to-text on the device; edit, SRT/VTT, burn-in, MKV    |
-| `/audio-cleaner/`        | `apps/audio-cleaner`      | Noise removal (RNNoise), leveler, LUFS normalization, pause shortening, for audio and video |
-| `/screen-recorder/`      | `apps/screen-recorder`    | Screen/window/tab or a selected area + camera bubble + mic/system audio → MP4 |
-| `/background-remover/`   | `apps/background-remover` | On-device AI cut-outs: transparent PNG, colour, blur or a new background |
-| `/image-compressor/`     | `apps/image-compressor`   | JPG/PNG/WebP/AVIF (Squoosh codecs) to a quality or size limit, resize, batch ZIP |
-| `/video-tools/…`         | `apps/video-tools`        | Quick tools, one page each: rotate/flip, mute, speed, merge, extract frames, media info |
+| `/audio-cleaner/`        | `apps/audio-cleaner`      | RNNoise, leveler, LUFS normalization, pause shortening               |
+| `/screen-recorder/`      | `apps/screen-recorder`    | Screen/window/tab or an area + camera bubble + mic/system audio → MP4 |
+| `/background-remover/`   | `apps/background-remover` | Segmentation models (Transformers.js) and canvas compositing         |
+| `/image-compressor/`     | `apps/image-compressor`   | Squoosh codecs (`@jsquash/*`) in a pool of workers                   |
+| `/video-tools/…`         | `apps/video-tools`        | Quick tools, one page each (a multi-page Vite app)                   |
 
 Until a custom domain is set the site lives at `https://maurerkrisztian.github.io/framelumo/`.
 
@@ -108,8 +178,9 @@ and must not assume it is at the domain root (no absolute `/foo` URLs, service w
 
 Shared code goes in `packages/<name>` and is added to an app with `"@framelumo/<name>": "workspace:*"`.
 
-To accept files from outside, call `useIncomingFiles` (`@framelumo/ui`) once, add the tool to
-`TOOL_ACTIONS` in `packages/media/src/tools.ts` (so other tools offer it in their "Open in…" menu),
+To accept files from outside, call `useIncomingFiles` (`@framelumo/ui`) once, give `AppShell` its
+`tool` slug and a `library` import config (for the "My files" picker), add the tool to `TOOL_ACTIONS` and
+`TOOL_TITLES` in `packages/media/src/tools.ts` (so other tools offer it in their "Open in…" menu),
 and give its `manifest.webmanifest` `file_handlers` and a `share_target` (copy one from an existing
 tool) with `shareTarget: true` in its `offlineServiceWorker` options.
 
@@ -129,22 +200,32 @@ change in a package shows up in every app immediately. Each package has `typeche
 
 | Package              | What it holds                                                                                                         |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `@framelumo/ui`      | React UI kit: `AppShell` (header, privacy badge, footer), drop zone + page-wide drop/paste, buttons, segmented controls, choice tiles, trim slider, dialogs, toasts, hooks, the "Open in…" menu (`OpenInMenu`, `OpenInList`), `useIncomingFiles` and `BrowserSupport` (explains missing browser features up front). Import `@framelumo/ui/styles.css` once. |
-| `@framelumo/media`   | Media helpers on Mediabunny/WebCodecs: `probe`, `convertMedia` / `convertToSize` (re-encodes until a file fits a size limit), `convertWith` (custom conversions), `videoToGif`, size/bitrate planning (`planForSize`), codec checks with WASM AAC/MP3 fallbacks, OPFS storage, downloads, ZIP, hand-off between tools and the tool registry, incoming files (hand-off, share target, file handlers), feature checks. Audio: streaming decode (`streamAudio`), LUFS meter (BS.1770), look-ahead limiter, silence detection, time-stretch. Framework-free modules are also exported on their own (`@framelumo/media/handoff`, `/tools`, `/storage`, …) for apps that don't need Mediabunny. |
+| `@framelumo/ui`      | React UI kit: `AppShell` (header, privacy badge, footer), drop zone + page-wide drop/paste, buttons, segmented controls, choice tiles, trim slider, dialogs, toasts, hooks, the "Open in…" menu (`OpenInMenu`, `OpenInList`), My files (`MyFilesButton`, `LibraryDialog`, `SaveToLibraryButton`), `useIncomingFiles` and `BrowserSupport` (explains missing browser features up front). Import `@framelumo/ui/styles.css` once. |
+| `@framelumo/media`   | Media helpers on Mediabunny/WebCodecs: `probe`, `convertMedia` / `convertToSize` (re-encodes until a file fits a size limit), `convertWith` (custom conversions), `videoToGif`, size/bitrate planning (`planForSize`), codec checks with WASM AAC/MP3 fallbacks, OPFS storage, downloads, ZIP, My files (the shared library), hand-off between tools and the tool registry, incoming files (hand-off, share target, file handlers), feature checks. Audio: streaming decode (`streamAudio`), LUFS meter (BS.1770), look-ahead limiter, silence detection, time-stretch. Framework-free modules are also exported on their own (`@framelumo/media/handoff`, `/tools`, `/storage`, …) for apps that don't need Mediabunny. |
 | `@framelumo/whisper` | On-device speech recognition: the Whisper worker (Transformers.js + ONNX Runtime, WebGPU or WASM), `decodeSpeechAudio`, `transcribeAudio`, caption grouping, caption styles (`drawCaption`), SRT/VTT parsing and writing. Used by the subtitle generator, the video editor and social reframe. |
 
 `scripts/vite-offline.mjs` is a Vite plugin that gives a tool an offline service worker (`offlineServiceWorker({ cachePrefix })`).
 
-### Passing files between tools
+### My files and passing files between tools
 
-Every tool is served from the same origin, so they share the browser's Origin Private File System. A tool
+Every tool is served from the same origin, so they share the browser's Origin Private File System.
+
+**My files** (`packages/media/src/library.ts`) is the shared library on top of it: `saveToLibrary(file,
+{ from })` keeps a copy (with a thumbnail) in `library/`, and `listLibrary()` returns it together with the
+screen recorder's `recordings/` and the temporary hand-offs, newest first. `onLibraryChange` fires in every
+open tab when something changes (BroadcastChannel). In React tools, pass `tool` and `library={{ accept,
+onFiles, multiple }}` to `AppShell` (and `library` to `DropZone`) to get the "My files" button and picker;
+`SaveToLibraryButton` and the "Open in…" menu save results. Apps on other UI stacks (the video editor and
+Canvasbeats) use the same functions with their own dialogs.
+
+To hand a file to another tool directly, a tool
 calls `sendToTool('video-compressor', file, { intent: 'discord' })`; the file is stored in OPFS and the other
 tool opens with `#handoff=<id>` and picks it up with `listenForIncomingFiles()` (or the `useIncomingFiles`
 hook). Nothing is uploaded. The "Open in…" menu (`OpenInMenu` in `@framelumo/ui`) lists every tool that
 accepts the file's kind, from the registry in `packages/media/src/tools.ts`, so results can move on to
-the next tool (compress, add subtitles, clean the sound, reframe, remove a background…). The home page
-lists stored recordings and hand-offs under "Your files & storage", with sizes and buttons to free space.
-In development each app runs on its own port (a separate origin), so hand-off only works in the assembled
+the next tool (compress, add subtitles, clean the sound, reframe, remove a background…). Hand-offs are
+temporary (a day); My files lists them with a "Keep" button. The home page shows My files with a storage
+overview and buttons to free each kind of space. In development each app runs on its own port (a separate origin), so hand-off only works in the assembled
 site (`pnpm build && pnpm preview`).
 
 When a tool is installed as an app, files also arrive from outside: "Open with…" on the desktop

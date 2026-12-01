@@ -3,9 +3,11 @@ import {
   ArrowUpRight,
   AudioLines,
   Captions,
+  Check,
   ChevronDown,
   Combine,
   Eraser,
+  FolderPlus,
   Gauge,
   ImageDown,
   Images,
@@ -21,6 +23,7 @@ import {
 } from 'lucide-react';
 import { handoffSupported, sendToTool } from '@framelumo/media/handoff';
 import { listenForIncomingFiles, type IncomingFiles } from '@framelumo/media/incoming';
+import { saveToLibrary } from '@framelumo/media/library';
 import { checkSupport, type Capability, type SupportIssue } from '@framelumo/media/support';
 import { fileKind, handoffActions, type ToolAction, type ToolSlug } from '@framelumo/media/tools';
 import { Button, Notice } from './controls';
@@ -73,13 +76,15 @@ export interface OpenInProps {
   /** The file to send (a result, a recording…), or a description of one made on demand. */
   file: File | LazyFile;
   /** Slug of the current tool; it is left out of the list and recorded as the sender. */
-  from: ToolSlug;
+  from?: ToolSlug;
   /** More tools to leave out. */
   exclude?: ToolSlug[];
   /** Hand over a file that already lives in on-device storage instead of copying it. */
   path?: string[];
   /** Only list main tools, or only quick tools. */
   group?: ToolAction['group'];
+  /** Offer "Save to My files" too (default true; off for files that are already there). */
+  save?: boolean;
 }
 
 async function send(action: ToolAction, { file, from, path }: OpenInProps) {
@@ -93,7 +98,20 @@ async function send(action: ToolAction, { file, from, path }: OpenInProps) {
 function useActions(props: OpenInProps): ToolAction[] {
   const supported = useHandoffSupported();
   if (!supported) return [];
-  return handoffActions(fileKind(props.file), { exclude: [props.from, ...(props.exclude ?? [])], group: props.group });
+  const exclude = [props.from, ...(props.exclude ?? [])].filter((s): s is ToolSlug => !!s);
+  return handoffActions(fileKind(props.file), { exclude, group: props.group });
+}
+
+/** Saves a (possibly lazily made) file to My files, with a message. */
+async function saveCopy({ file, from }: OpenInProps): Promise<boolean> {
+  try {
+    await saveToLibrary(file instanceof File ? file : await file.load(), { from });
+    toast('Saved to My files. Every tool can open it now.', { tone: 'success' });
+    return true;
+  } catch (e) {
+    toast((e as Error).message, { tone: 'error' });
+    return false;
+  }
 }
 
 /**
@@ -102,6 +120,7 @@ function useActions(props: OpenInProps): ToolAction[] {
  * passed between tools in this browser.
  */
 export function OpenInMenu({ label = 'Open in…', size = 'md', variant = 'secondary', block, ...props }: OpenInProps & { label?: string; size?: 'sm' | 'md' | 'lg'; variant?: 'secondary' | 'ghost' | 'default'; block?: boolean }) {
+  const supported = useHandoffSupported();
   const actions = useActions(props);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -127,7 +146,10 @@ export function OpenInMenu({ label = 'Open in…', size = 'md', variant = 'secon
     };
   }, [open]);
 
-  if (!actions.length) return null;
+  const [saved, setSaved] = useState(false);
+  useEffect(() => setSaved(false), [props.file]);
+  const offerSave = props.save !== false;
+  if (!supported || (!actions.length && !offerSave)) return null;
   const main = actions.filter((a) => a.group === 'main');
   const quick = actions.filter((a) => a.group === 'quick');
 
@@ -177,6 +199,31 @@ export function OpenInMenu({ label = 'Open in…', size = 'md', variant = 'secon
       </Button>
       {open && (
         <div className="fl-openin-menu" role="menu" id={menuId} aria-label="Open in another tool" onKeyDown={onMenuKey}>
+          {offerSave && (
+            <>
+              <button
+                type="button"
+                role="menuitem"
+                className="fl-openin-item"
+                disabled={saved}
+                onClick={() => {
+                  setOpen(false);
+                  void saveCopy(props).then((ok) => ok && setSaved(true));
+                }}
+              >
+                {saved ? <Check aria-hidden="true" /> : <FolderPlus aria-hidden="true" />}
+                <span>
+                  <span className="fl-openin-label">{saved ? 'Saved to My files' : 'Save to My files'}</span>
+                  <span className="fl-openin-hint">Keep it in this browser to open in any tool later</span>
+                </span>
+              </button>
+              {main.length > 0 && (
+                <div className="fl-openin-sep" role="presentation">
+                  Open in
+                </div>
+              )}
+            </>
+          )}
           {main.map(item)}
           {quick.length > 0 && (
             <>
@@ -195,11 +242,18 @@ export function OpenInMenu({ label = 'Open in…', size = 'md', variant = 'secon
 /** The same choices as a list of buttons, e.g. a "Next" section beside a result. */
 export function OpenInList({ title = 'Next', limit, ...props }: OpenInProps & { title?: ReactNode; limit?: number }) {
   const actions = useActions({ group: 'main', ...props });
+  const [saved, setSaved] = useState(false);
+  useEffect(() => setSaved(false), [props.file]);
   if (!actions.length) return null;
   const shown = limit ? actions.slice(0, limit) : actions;
   return (
     <div className="fl-openin-list">
       {title && <div className="fl-section-title">{title}</div>}
+      {props.save !== false && (
+        <Button variant="secondary" block icon={saved ? <Check /> : <FolderPlus />} disabled={saved} title="Keep it in this browser to open in any tool later" onClick={() => void saveCopy(props).then((ok) => ok && setSaved(true))}>
+          {saved ? 'Saved to My files' : 'Save to My files'}
+        </Button>
+      )}
       {shown.map((a) => (
         <Button key={a.id} variant="secondary" block icon={<ToolIcon id={a.id} />} title={a.hint} onClick={() => void send(a, props)}>
           {a.label}

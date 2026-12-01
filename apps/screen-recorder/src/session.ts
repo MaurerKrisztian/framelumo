@@ -3,7 +3,7 @@
  * saving → review, plus the list of saved recordings. Read with useSyncExternalStore.
  */
 import { useSyncExternalStore } from 'react';
-import { requestPersistentStorage } from '@framelumo/media';
+import { onLibraryChange, requestPersistentStorage } from '@framelumo/media';
 import { areaPixels, type Rect } from './recorder/area';
 import { createCompositor, type BubbleLayout, type Compositor } from './recorder/compositor';
 import { getCamera, getMicrophone, getScreen, mediaErrorText, stopStream } from './recorder/devices';
@@ -380,4 +380,10 @@ export async function remove(meta: RecordingMeta): Promise<void> {
 export async function initLibrary(): Promise<void> {
   await cleanupUnfinished();
   await refreshRecordings();
+  // Recordings can also be renamed or deleted from My files in any tool.
+  onLibraryChange(() => {
+    void refreshRecordings();
+    const open = state.review;
+    if (open) void openRecording(open.meta).then((f) => !f && state.review?.meta.id === open.meta.id && set({ phase: 'setup', review: null }));
+  });
 }

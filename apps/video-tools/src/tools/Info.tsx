@@ -188,11 +188,11 @@ export default function Info() {
   }, [file]);
 
   return (
-    <ToolPage page="media-info" required={[]}>
+    <ToolPage page="media-info" required={[]} library={media.library}>
       {!file ? (
         <>
           <HeroText title={<>What’s inside this file?</>} text="Drop a video or audio file to see its container, codecs, bitrate, frame rate, resolution, colour, tracks and tags. Nothing is uploaded." />
-          <FilePicker onFiles={(f) => void media.open(f)} dragging={media.dragging} title="Drop a video or audio file" />
+          <FilePicker onFiles={(f) => void media.open(f)} dragging={media.dragging} library={media.library} page="media-info" title="Drop a video or audio file" />
         </>
       ) : (
         <div className="vt-work">

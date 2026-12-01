@@ -5,7 +5,7 @@ import { ACCENT, PAGES } from '../pages';
 /** /video-tools/: the list of quick tools (also linked from the home page). */
 export default function Hub() {
   return (
-    <AppShell title="Quick Video Tools" icon="./favicon.svg" accent={ACCENT}>
+    <AppShell title="Quick Video Tools" icon="./favicon.svg" accent={ACCENT} tool="video-tools">
       <div className="fl-hero">
         <h2>
           Small fixes, <span className="fl-grad">done in seconds</span>

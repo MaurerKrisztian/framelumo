@@ -16,6 +16,7 @@ import {
   useFileDrop,
   useIncomingFiles,
   usePersistentState,
+  type LibraryImport,
 } from '@framelumo/ui';
 import { extensionOf, formatBytes, formatDuration, MEDIA_ACCEPT, READABLE_FORMATS_TEXT } from '@framelumo/media';
 import { captionAt, isModelSize } from '@framelumo/whisper';
@@ -63,6 +64,7 @@ export function App() {
     }
   }, []);
 
+  const library: LibraryImport = { accept: ['video', 'audio'], onFiles: (f) => void openFiles(f) };
   const dragging = useFileDrop((f) => void openFiles(f), { accept: ACCEPT, disabled: !!busy }, (bad) =>
     toast(`${bad[0].name} isn't a video, audio or subtitle file.`, { tone: 'error' }),
   );
@@ -107,9 +109,9 @@ export function App() {
 
   if (!file) {
     return (
-      <AppShell title="Subtitle Generator" icon="./favicon.svg" accent={ACCENT}>
+      <AppShell title="Subtitle Generator" icon="./favicon.svg" accent={ACCENT} tool="subtitle-generator" library={library}>
         <DropOverlay visible={dragging} label="Drop to make subtitles" />
-        <Landing onFiles={(f) => void openFiles(f)} dragging={dragging} />
+        <Landing onFiles={(f) => void openFiles(f)} dragging={dragging} library={library} />
         <Toaster />
       </AppShell>
     );
@@ -120,6 +122,8 @@ export function App() {
       title="Subtitle Generator"
       icon="./favicon.svg"
       accent={ACCENT}
+      tool="subtitle-generator"
+      library={library}
       actions={
         <Button size="sm" variant="ghost" icon={<X />} onClick={closeFile} disabled={!!busy}>
           Close file
@@ -236,7 +240,7 @@ function LookControls({ look, onChange, disabled }: { look: CaptionLook; onChang
   );
 }
 
-function Landing({ onFiles, dragging }: { onFiles: (f: File[]) => void; dragging: boolean }) {
+function Landing({ onFiles, dragging, library }: { onFiles: (f: File[]) => void; dragging: boolean; library: LibraryImport }) {
   return (
     <div className="sg-landing">
       <div className="fl-hero">
@@ -254,6 +258,8 @@ function Landing({ onFiles, dragging }: { onFiles: (f: File[]) => void; dragging
         hint="or click to choose one. Add an .srt too to edit existing subtitles"
         formats={`Reads ${READABLE_FORMATS_TEXT}`}
         buttonLabel="Choose a file"
+        library={library}
+        tool="subtitle-generator"
         icon={<Captions />}
       />
       <ul className="fl-features">
