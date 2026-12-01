@@ -1,26 +1,37 @@
 import { VolumeX } from 'lucide-react';
-import { Button, Notice } from '@framelumo/ui';
+import { Button, Notice, useWebMcpTools } from '@framelumo/ui';
 import { stripExtension } from '@framelumo/media';
 import { containerFor, convertFile } from '../shared/convert';
 import { FileHeader, FilePicker, HeroText, JobError, JobProgress, ResultPanel, ToolPage, useJob, useMediaFile } from '../shared/ToolPage';
+
+/** The tool for AI agents (WebMCP), loaded only in browsers that support it. */
+const loadAgent = () => import('../shared/agent');
+
+/** The video without its sound track (the picture is copied, not re-encoded). */
+export function muteJob(file: File, r: { onProgress: (p: number) => void; signal: AbortSignal }): Promise<File> {
+  const format = containerFor(file.name);
+  return convertFile(file, `${stripExtension(file.name)}-muted.${format}`, format, async () => ({ tracks: 'primary', video: {}, audio: { discard: true }, copy: { shiftTolerance: 0.1 } }), r);
+}
 
 export default function Mute() {
   const media = useMediaFile();
   const job = useJob();
   const { file, info } = media;
 
-  const run = () =>
-    file &&
-    job.start((r) => {
-      const format = containerFor(file.name);
-      return convertFile(
-        file,
-        `${stripExtension(file.name)}-muted.${format}`,
-        format,
-        async () => ({ tracks: 'primary', video: {}, audio: { discard: true }, copy: { shiftTolerance: 0.1 } }),
-        r,
-      );
-    });
+  const run = () => file && job.start((r) => muteJob(file, r));
+
+  useWebMcpTools(loadAgent, (w) => [
+    w.quickTool<{ file?: string; url?: string; download?: boolean }>({
+      description: 'Removes the sound from a video (without re-encoding the picture) and saves the silent video to My files.',
+      properties: {},
+      execute: async (a, { signal }) => {
+        const f = await w.agentFile(a, ['video'], signal);
+        await media.open([f]);
+        await w.settle();
+        return w.finish(await job.start((r) => muteJob(f, r)), 'video-tools/mute-video', a.download);
+      },
+    }),
+  ]);
 
   return (
     <ToolPage page="mute-video" library={media.library}>

@@ -1,0 +1,23 @@
+{
+  "name": "@framelumo/webmcp",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "WebMCP for Framelumo tools: lets AI agents in the browser use each tool through document.modelContext. Registers nothing (and costs nothing) in browsers without WebMCP.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./detect": "./src/detect.ts",
+    "./site": "./src/site.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@framelumo/media": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "5.1.0"
+  }
+}

@@ -34,6 +34,8 @@ const set = (patch: Partial<State>) => {
 };
 const patchJob = (id: string, patch: Partial<Job>) => set({ jobs: state.jobs.map((j) => (j.id === id ? { ...j, ...patch } : j)) });
 
+export const getState = () => state;
+
 export function useStore(): State {
   return useSyncExternalStore(
     (l) => {

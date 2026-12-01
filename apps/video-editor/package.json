@@ -52,6 +52,7 @@
     "@fontsource/poppins": "5.3.0",
     "@framelumo/media": "workspace:*",
     "@framelumo/ui": "workspace:*",
+    "@framelumo/webmcp": "workspace:*",
     "@framelumo/whisper": "workspace:*",
     "gifenc": "1.0.3",
     "immer": "11.2.10",

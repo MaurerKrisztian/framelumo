@@ -15,6 +15,7 @@ import {
   MessageCircle,
   Minimize2,
   Music,
+  Palette,
   RotateCw,
   Scissors,
   Smartphone,
@@ -31,6 +32,7 @@ import { toast } from './overlays';
 
 const ICONS: Record<string, LucideIcon> = {
   'video-editor': Scissors,
+  'image-editor': Palette,
   'video-compressor': Minimize2,
   'video-compressor:discord': MessageCircle,
   'subtitle-generator': Captions,

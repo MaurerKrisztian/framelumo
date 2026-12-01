@@ -22,11 +22,15 @@ import {
   useObjectUrl,
   usePersistentState,
   SaveToLibraryButton,
+  useWebMcpTools,
   type LibraryImport,
 } from '@framelumo/ui';
 import { downloadFile, filterMedia, formatBytes, formatDuration, MEDIA_ACCEPT, probe, READABLE_FORMATS_TEXT, type FormatId, type MediaInfo } from '@framelumo/media';
 import type { CleanRequest, CleanResponse, CleanStats } from './clean.worker';
 import { DEFAULT_OPTIONS, defaultOutput, outputChoices, sanitizeOptions, TARGETS, type CleanOptions, type Denoise, type Target } from './options';
+
+/** The tools for AI agents (WebMCP), loaded only in browsers that support it. */
+const loadAgentTools = () => import('./webmcp');
 
 const ACCENT: [string, string] = ['#34d399', '#60a5fa'];
 
@@ -80,7 +84,12 @@ export function App() {
     document.title = phase.kind === 'running' ? `${Math.round(phase.progress * 100)}% · ${base}` : phase.kind === 'done' ? `✓ Done · ${base}` : base;
   }, [phase]);
 
-  const start = () => {
+  // The latest state, for AI tools that wait for a step to finish.
+  const live = useRef({ phase, file, info });
+  live.current = { phase, file, info };
+
+  const start = (override?: { options: CleanOptions; output: FormatId }) => {
+    const { file, info } = live.current;
     if (!file || !info) return;
     worker.current?.terminate();
     const w = new Worker(new URL('./clean.worker.ts', import.meta.url), { type: 'module' });
@@ -109,8 +118,8 @@ export function App() {
         videoBitrate: info.video?.bitrate ?? null,
         channels: info.audio?.channels ?? 2,
       },
-      options,
-      output,
+      options: override?.options ?? options,
+      output: override?.output ?? output,
     };
     w.postMessage(req);
   };
@@ -127,6 +136,20 @@ export function App() {
     setInfo(null);
     setPhase({ kind: 'idle' });
   };
+
+  useWebMcpTools(loadAgentTools, (m) =>
+    m.cleanerTools({
+      open,
+      start,
+      phase: () => live.current.phase,
+      file: () => live.current.file,
+      info: () => live.current.info,
+      options,
+      setOptions: setStored,
+      output,
+      setOutput,
+    }),
+  );
 
   const set = <K extends keyof CleanOptions>(k: K, v: CleanOptions[K]) => {
     setStored({ ...options, [k]: v });
@@ -227,12 +250,12 @@ export function App() {
                     </Button>
                     <SaveToLibraryButton block size="md" file={phase.file} from="audio-cleaner" />
                     <OpenInMenu file={phase.file} from="audio-cleaner" block save={false} />
-                    <Button variant="ghost" block icon={<RotateCcw />} onClick={start}>
+                    <Button variant="ghost" block icon={<RotateCcw />} onClick={() => start()}>
                       Run again
                     </Button>
                   </>
                 ) : (
-                  <Button variant="primary" size="lg" block icon={<Wand2 />} disabled={phase.kind !== 'ready'} loading={phase.kind === 'probing'} onClick={start}>
+                  <Button variant="primary" size="lg" block icon={<Wand2 />} disabled={phase.kind !== 'ready'} loading={phase.kind === 'probing'} onClick={() => start()}>
                     Clean up the sound
                   </Button>
                 )}

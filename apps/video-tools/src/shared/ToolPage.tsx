@@ -193,7 +193,8 @@ export function useJob() {
   const [error, setError] = useState<string | null>(null);
   const controller = useRef<AbortController | null>(null);
 
-  const start = async (job: (run: { onProgress: (p: number) => void; signal: AbortSignal }) => Promise<File>) => {
+  /** Runs `job`; resolves with its file, or its error message (also shown on the page). */
+  const start = async (job: (run: { onProgress: (p: number) => void; signal: AbortSignal }) => Promise<File>): Promise<{ file: File | null; error: string | null }> => {
     controller.current?.abort();
     const c = new AbortController();
     controller.current = c;
@@ -202,9 +203,13 @@ export function useJob() {
     setProgress(0);
     try {
       const out = await job({ onProgress: (p) => setProgress(p), signal: c.signal });
-      if (!c.signal.aborted) setResult(out);
+      if (c.signal.aborted) return { file: null, error: 'Canceled.' };
+      setResult(out);
+      return { file: out, error: null };
     } catch (e) {
-      if (!isAbortError(e)) setError((e as Error).message);
+      if (isAbortError(e)) return { file: null, error: 'Canceled.' };
+      setError((e as Error).message);
+      return { file: null, error: (e as Error).message };
     } finally {
       if (controller.current === c) {
         controller.current = null;

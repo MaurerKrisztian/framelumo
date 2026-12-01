@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="A photo being edited: crop frame, text, a sticker and adjustment sliders">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c1410"/>
+      <stop offset="1" stop-color="#0a0b10"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7c2d12"/>
+      <stop offset="0.55" stop-color="#f97316"/>
+      <stop offset="1" stop-color="#fde68a"/>
+    </linearGradient>
+    <radialGradient id="vig" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.45"/>
+    </radialGradient>
+    <clipPath id="photo"><rect x="36" y="40" width="270" height="214" rx="8"/></clipPath>
+    <style>
+      .knob { animation: slide 3.2s ease-in-out infinite alternate; }
+      .k2 { animation-delay: -1.1s; }
+      .k3 { animation-delay: -2.1s; }
+      @keyframes slide { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+      @media (prefers-reduced-motion: reduce) { .knob { animation: none; } }
+    </style>
+  </defs>
+  <rect width="480" height="300" fill="url(#bg)"/>
+  <g clip-path="url(#photo)">
+    <rect x="36" y="40" width="270" height="214" fill="url(#sky)"/>
+    <circle cx="232" cy="120" r="26" fill="#fff7d6" opacity="0.95"/>
+    <path d="M36 254 L36 186 Q96 150 150 182 T262 168 Q290 162 306 170 L306 254 Z" fill="#431407"/>
+    <path d="M36 254 L36 214 Q110 190 170 214 T306 206 L306 254 Z" fill="#1c0a04"/>
+    <rect x="36" y="40" width="270" height="214" fill="url(#vig)"/>
+  </g>
+  <text x="171" y="86" text-anchor="middle" font-family="Montserrat, Inter, system-ui, sans-serif" font-size="27" font-weight="900" fill="#fff" stroke="#00000055" stroke-width="0.5">Golden hour</text>
+  <text x="252" y="232" font-size="30" font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">🔥</text>
+  <g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">
+    <path d="M30 60 V34 H56"/>
+    <path d="M286 34 H312 V60"/>
+    <path d="M30 234 V260 H56"/>
+    <path d="M286 260 H312 V234"/>
+  </g>
+  <g stroke="#ffffff59" stroke-width="1">
+    <path d="M126 40 V254 M216 40 V254 M36 111 H306 M36 183 H306"/>
+  </g>
+  <rect x="332" y="40" width="118" height="214" rx="12" fill="#12131a" stroke="#2a2d38"/>
+  <g font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#a5abbc">
+    <text x="346" y="66">Exposure</text>
+    <text x="346" y="108">Contrast</text>
+    <text x="346" y="150">Warmth</text>
+    <text x="346" y="192">Vignette</text>
+  </g>
+  <g stroke-linecap="round">
+    <path d="M346 80 H436" stroke="#2a2e3b" stroke-width="4"/>
+    <path d="M391 80 H412" stroke="url(#acc)" stroke-width="4"/>
+    <circle class="knob" cx="412" cy="80" r="6.5" fill="#fff"/>
+    <path d="M346 122 H436" stroke="#2a2e3b" stroke-width="4"/>
+    <path d="M391 122 H418" stroke="url(#acc)" stroke-width="4"/>
+    <circle class="knob k2" cx="418" cy="122" r="6.5" fill="#fff"/>
+    <path d="M346 164 H436" stroke="#2a2e3b" stroke-width="4"/>
+    <path d="M391 164 H424" stroke="url(#acc)" stroke-width="4"/>
+    <circle class="knob k3" cx="424" cy="164" r="6.5" fill="#fff"/>
+    <path d="M346 206 H436" stroke="#2a2e3b" stroke-width="4"/>
+    <path d="M366 206 H391" stroke="url(#acc)" stroke-width="4"/>
+    <circle cx="366" cy="206" r="6.5" fill="#fff"/>
+  </g>
+  <rect x="346" y="224" width="90" height="20" rx="10" fill="url(#acc)"/>
+  <text x="391" y="238" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#2a0a1c">Auto enhance</text>
+  <g font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700" fill="#fed7aa">
+    <rect x="36" y="268" width="50" height="22" rx="11" fill="#2a1608" stroke="#7c2d12"/><text x="48" y="283">Crop</text>
+    <rect x="92" y="268" width="52" height="22" rx="11" fill="#2a1608" stroke="#7c2d12"/><text x="103" y="283">Filter</text>
+    <rect x="150" y="268" width="44" height="22" rx="11" fill="#2a1608" stroke="#7c2d12"/><text x="161" y="283">Text</text>
+    <rect x="200" y="268" width="48" height="22" rx="11" fill="#2a1608" stroke="#7c2d12"/><text x="211" y="283">Blur</text>
+    <rect x="254" y="268" width="56" height="22" rx="11" fill="#2a1608" stroke="#7c2d12"/><text x="265" y="283">Layers</text>
+  </g>
+</svg>

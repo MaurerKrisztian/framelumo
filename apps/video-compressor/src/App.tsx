@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, FilePlus2, Gauge, Layers, Lock, Scissors, Trash2, Zap } from 'lucide-react';
-import { AppShell, BrowserSupport, Button, Choices, DropOverlay, DropZone, ProgressBar, Toaster, pickFiles, toast, useBeforeUnload, useFileDrop, useIncomingFiles, usePersistentState, type LibraryImport } from '@framelumo/ui';
+import { AppShell, BrowserSupport, Button, Choices, DropOverlay, DropZone, ProgressBar, Toaster, pickFiles, toast, useBeforeUnload, useFileDrop, useIncomingFiles, usePersistentState, useWebMcpTools, type LibraryImport } from '@framelumo/ui';
 import { downloadFiles, filterMedia, formatBytes, MEDIA_ACCEPT, READABLE_FORMATS_TEXT } from '@framelumo/media';
 import { GOALS, SettingsPanel } from './components/SettingsPanel';
 import { JobCard } from './components/JobCard';
@@ -8,6 +8,9 @@ import { TrimDialog } from './components/TrimDialog';
 import { PreviewDialog } from './components/PreviewDialog';
 import { addFiles, cancelAll, clearJobs, pendingJobs, runQueue, setTrim, useJobsState, type Job } from './jobs';
 import { DEFAULT_SETTINGS, sanitizeSettings, sizeLimitLabel, type Goal, type Settings } from './settings';
+
+/** The tools for AI agents (WebMCP), loaded only in browsers that support it. */
+const loadAgentTools = () => import('./webmcp');
 
 const ACCENT: [string, string] = ['#22d3ee', '#34d399'];
 
@@ -43,6 +46,7 @@ export function App() {
   });
 
   useBeforeUnload(running, 'Files are still being processed.');
+  useWebMcpTools(loadAgentTools, (m) => m.compressorTools({ settings, setSettings: setStored }));
 
   const pending = pendingJobs(settings);
   const done = jobs.filter((j) => j.status === 'done' && j.result);

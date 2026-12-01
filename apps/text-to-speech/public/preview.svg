@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="A script turning into a speech waveform with a voice picker">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1424"/>
+      <stop offset="1" stop-color="#0a0b10"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <style>
+      .bar { animation: pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .b2 { animation-delay: -0.3s; } .b3 { animation-delay: -0.6s; } .b4 { animation-delay: -0.9s; } .b5 { animation-delay: -1.2s; }
+      @keyframes pulse { 0%, 100% { transform: scaleY(0.55); } 50% { transform: scaleY(1); } }
+      @media (prefers-reduced-motion: reduce) { .bar { animation: none; } }
+    </style>
+  </defs>
+  <rect width="480" height="300" fill="url(#bg)"/>
+  <rect x="32" y="38" width="226" height="168" rx="12" fill="#12131a" stroke="#252935"/>
+  <g font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#c9cfdd">
+    <text x="48" y="66">Welcome back to the channel.</text>
+    <text x="48" y="88">Today we turn a script into a</text>
+    <text x="48" y="110">natural voice-over, right in</text>
+    <text x="48" y="132">the browser. <tspan fill="#67e8f9">[pause]</tspan> Nothing</text>
+    <text x="48" y="154">is uploaded.</text>
+  </g>
+  <rect x="48" y="172" width="92" height="22" rx="11" fill="#0e2230" stroke="#155e75"/>
+  <text x="58" y="187" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700" fill="#a5f3fc">Alex: · Sam:</text>
+  <path d="M266 122 H302" stroke="url(#acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 5"/>
+  <path d="M296 112 L308 122 L296 132" fill="none" stroke="#a78bfa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="url(#acc)">
+    <rect class="bar" x="320" y="92" width="8" height="60" rx="4"/>
+    <rect class="bar b2" x="334" y="78" width="8" height="88" rx="4"/>
+    <rect class="bar b3" x="348" y="100" width="8" height="44" rx="4"/>
+    <rect class="bar b4" x="362" y="70" width="8" height="104" rx="4"/>
+    <rect class="bar b5" x="376" y="88" width="8" height="68" rx="4"/>
+    <rect class="bar b2" x="390" y="104" width="8" height="36" rx="4"/>
+    <rect class="bar b3" x="404" y="82" width="8" height="80" rx="4"/>
+    <rect class="bar" x="418" y="96" width="8" height="52" rx="4"/>
+    <rect class="bar b4" x="432" y="108" width="8" height="28" rx="4"/>
+  </g>
+  <g font-family="Inter, system-ui, sans-serif">
+    <rect x="320" y="186" width="128" height="40" rx="10" fill="#151a2b" stroke="#a78bfa"/>
+    <circle cx="340" cy="206" r="11" fill="#c4b5fd"/>
+    <text x="336" y="210" font-size="11" font-weight="800" fill="#0b1530">H</text>
+    <text x="358" y="203" font-size="12" font-weight="700" fill="#eceef4">Heart</text>
+    <text x="358" y="218" font-size="10" fill="#8f96a9">Warm · English</text>
+  </g>
+  <g font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700" fill="#a5f3fc">
+    <rect x="32" y="250" width="58" height="22" rx="11" fill="#0e2230" stroke="#155e75"/><text x="44" y="265">MP3</text>
+    <rect x="96" y="250" width="58" height="22" rx="11" fill="#0e2230" stroke="#155e75"/><text x="108" y="265">WAV</text>
+    <rect x="160" y="250" width="70" height="22" rx="11" fill="#0e2230" stroke="#155e75"/><text x="172" y="265">SRT out</text>
+    <rect x="236" y="250" width="92" height="22" rx="11" fill="#0e2230" stroke="#155e75"/><text x="248" y="265">5 languages</text>
+    <rect x="334" y="250" width="114" height="22" rx="11" fill="#0e2230" stroke="#155e75"/><text x="346" y="265">Runs offline</text>
+  </g>
+</svg>

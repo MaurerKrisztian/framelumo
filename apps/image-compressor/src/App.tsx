@@ -16,6 +16,7 @@ import {
   useFileDrop,
   useIncomingFiles,
   usePersistentState,
+  useWebMcpTools,
   type LibraryImport,
 } from '@framelumo/ui';
 import { downloadFile } from '@framelumo/media/download';
@@ -27,6 +28,9 @@ import { SettingsPanel } from './components/SettingsPanel';
 import { CompareDialog } from './components/CompareDialog';
 import { addFiles, apply, clearImages, isBusy, removeImage, retry, useImages, type ImageJob } from './images';
 import { DEFAULT_SETTINGS, FORMAT_LABEL, sanitizeSettings, type Settings } from './settings';
+
+/** The tools for AI agents (WebMCP), loaded only in browsers that support it. */
+const loadAgentTools = () => import('./webmcp');
 
 const ACCENT: [string, string] = ['#38bdf8', '#a3e635'];
 const ACCEPT = 'image/*,.heic,.heif,.avif,.webp,.svg';
@@ -48,6 +52,7 @@ export function App() {
     const images = filterMedia(r.files, ['image']);
     if (images.length) onFiles(images);
   });
+  useWebMcpTools(loadAgentTools, (m) => m.compressorTools({ settings, setSettings: setStored }));
 
   // Re-encode what changed, shortly after the settings settle.
   useEffect(() => {

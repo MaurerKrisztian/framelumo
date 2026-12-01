@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { Clapperboard, Copy, Download, Layers } from 'lucide-react';
-import { Button, Dialog, OpenInMenu, ProgressBar, SaveToLibraryButton, toast, useObjectUrl } from '@framelumo/ui';
-import { copyText, downloadFile, formatBytes, formatDuration, isAbortError, type ConvertProgress, type MediaInfo } from '@framelumo/media';
+import { Clapperboard, Copy, Download, Layers, Volume2 } from 'lucide-react';
+import { Button, Dialog, OpenInMenu, ProgressBar, SaveToLibraryButton, toast, useHandoffSupported, useObjectUrl } from '@framelumo/ui';
+import { copyText, downloadFile, formatBytes, formatDuration, isAbortError, sendToTool, stripExtension, type ConvertProgress, type MediaInfo } from '@framelumo/media';
 import { burnInSubtitles, downloadSubtitles, embedSubtitles, subtitleText } from '../export';
 import type { CaptionLook } from '@framelumo/whisper';
 import type { Cue } from '../store';
@@ -9,6 +9,12 @@ import type { Cue } from '../store';
 export function ExportPanel({ file, info, cues, look }: { file: File; info: MediaInfo; cues: Cue[]; look: CaptionLook }) {
   const [job, setJob] = useState<'burn' | 'embed' | null>(null);
   const empty = !cues.some((c) => c.text.trim());
+  const canHandOff = useHandoffSupported();
+  // The subtitles go to Text to Speech as an SRT file, where each line is spoken on its cue.
+  const voiceOver = () =>
+    void sendToTool('text-to-speech', new File([subtitleText(cues, 'srt')], `${stripExtension(info.name)}.srt`, { type: 'application/x-subrip' }), { from: 'subtitle-generator', newTab: true }).catch((e: Error) =>
+      toast(e.message, { tone: 'error' }),
+    );
   return (
     <div className="sg-export">
       <div className="fl-section-title">Download subtitles</div>
@@ -33,6 +39,11 @@ export function ExportPanel({ file, info, cues, look }: { file: File; info: Medi
         >
           Copy text
         </Button>
+        {canHandOff && (
+          <Button variant="ghost" icon={<Volume2 />} disabled={empty} onClick={voiceOver} title="Read the subtitles aloud with an AI voice, each line on its cue (Text to Speech)">
+            Voice-over
+          </Button>
+        )}
       </div>
       {info.video && (
         <>

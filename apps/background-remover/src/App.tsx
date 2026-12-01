@@ -23,6 +23,7 @@ import {
   useIncomingFiles,
   usePersistentState,
   SaveToLibraryButton,
+  useWebMcpTools,
   type LazyFile,
   type LibraryImport,
 } from '@framelumo/ui';
@@ -33,6 +34,9 @@ import { createZip } from '@framelumo/media/zip';
 import { compose, coverage, DEFAULT_LOOK, encodeCanvas, sanitizeLook, type Backdrop, type Look, type OutFormat } from './compose';
 import { isModelCached, isModelId, MODELS, type ModelId } from './models';
 import { addFiles, clearJobs, configure, removeJob, retryJob, retryModel, select, useStore, type Job } from './store';
+
+/** The tools for AI agents (WebMCP), loaded only in browsers that support it. */
+const loadAgentTools = () => import('./webmcp');
 
 const ACCENT: [string, string] = ['#c084fc', '#f472b6'];
 const ACCEPT = 'image/*,.heic,.heif,.avif,.webp';
@@ -58,6 +62,11 @@ export function App() {
   const look = useMemo(() => sanitizeLook(storedLook), [storedLook]);
   const modelId: ModelId = isModelId(prefs.model) ? prefs.model : 'general';
   const [background, setBackground] = useState<ImageBitmap | null>(null);
+  // The latest look and background, for exports started by AI tools.
+  const backgroundRef = useRef<ImageBitmap | null>(null);
+  backgroundRef.current = background;
+  const lookRef = useRef(look);
+  lookRef.current = look;
   const [cached, setCached] = useState<Record<ModelId, boolean>>({ people: false, general: false, detail: false });
   const [zipping, setZipping] = useState(false);
 
@@ -93,6 +102,22 @@ export function App() {
       toast('That image could not be opened.', { tone: 'error' });
     }
   };
+
+  useWebMcpTools(loadAgentTools, (m) =>
+    m.bgTools({
+      look,
+      setLook,
+      model: modelId,
+      setModel: (model) => setPrefs({ ...prefs, model }),
+      setBackground: async (file) => {
+        const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        background?.close();
+        setBackground(bmp);
+        backgroundRef.current = bmp;
+      },
+      exportJob: (j) => exportJob(j, lookRef.current, backgroundRef.current),
+    }),
+  );
 
   const downloadOne = async (j: Job) => {
     try {

@@ -16,6 +16,7 @@ import {
   useFileDrop,
   useIncomingFiles,
   usePersistentState,
+  useWebMcpTools,
   type LibraryImport,
 } from '@framelumo/ui';
 import { extensionOf, formatBytes, formatDuration, MEDIA_ACCEPT, READABLE_FORMATS_TEXT } from '@framelumo/media';
@@ -26,6 +27,9 @@ import { CaptionList } from './components/CaptionList';
 import { ExportPanel } from './components/ExportPanel';
 import { DEFAULT_LOOK, STYLES, type CaptionLook, type CaptionPosition, type CaptionSize, type CaptionStyleId } from '@framelumo/whisper';
 import { cancel, closeFile, generate, getState, importSubtitleFile, loadFile, redo, undo, useStore, type GenerateOptions } from './store';
+
+/** The tools for AI agents (WebMCP), loaded only in browsers that support it. */
+const loadAgentTools = () => import('./webmcp');
 
 const ACCENT: [string, string] = ['#facc15', '#fb923c'];
 const SUBTITLE_EXT = ['srt', 'vtt'];
@@ -72,6 +76,7 @@ export function App() {
   // A file sent from another tool (e.g. the screen recorder's "Add subtitles"), shared from another
   // app or opened with the installed app.
   useIncomingFiles((r) => void openFiles(r.files));
+  useWebMcpTools(loadAgentTools, (m) => m.subtitleTools({ openFiles, options, setOptions: setOpts, look }));
 
   // Keyboard: Space plays/pauses, Ctrl+Z / Ctrl+Shift+Z undo and redo (outside text fields).
   useEffect(() => {

@@ -36,6 +36,7 @@
   "dependencies": {
     "@framelumo/media": "workspace:*",
     "@framelumo/ui": "workspace:*",
+    "@framelumo/webmcp": "workspace:*",
     "@shiguredo/rnnoise-wasm": "2025.1.5",
     "lucide-react": "1.73.0",
     "mediabunny": "1.66.0",

@@ -8,6 +8,8 @@ export type MediaKind = 'video' | 'audio' | 'image';
 /** URL folders (relative to the site root) of the tools that can receive files. */
 export type ToolSlug =
   | 'video-editor'
+  | 'image-editor'
+  | 'text-to-speech'
   | 'video-compressor'
   | 'subtitle-generator'
   | 'screen-recorder'
@@ -47,6 +49,7 @@ export const TOOL_ACTIONS: ToolAction[] = [
   { id: 'audio-cleaner', slug: 'audio-cleaner', label: 'Clean up the sound', hint: 'Remove noise, even out the volume', accepts: ['video', 'audio'], group: 'main' },
   { id: 'social-reframe', slug: 'social-reframe', label: 'Reframe for Shorts & Reels', hint: 'Vertical 9:16 that follows faces', accepts: ['video'], group: 'main' },
   { id: 'music-visualizer', slug: 'music-visualizer', label: 'Make a visualizer video', hint: 'Beat-synced visuals for the track', accepts: ['audio'], group: 'main' },
+  { id: 'image-editor', slug: 'image-editor', label: 'Edit in Image Editor', hint: 'Crop, adjust, filters, text and drawing', accepts: ['image'], group: 'main' },
   { id: 'background-remover', slug: 'background-remover', label: 'Remove the background', hint: 'Transparent PNG with on-device AI', accepts: ['image'], group: 'main' },
   { id: 'image-compressor', slug: 'image-compressor', label: 'Compress or convert', hint: 'JPG, PNG, WebP or AVIF, any size', accepts: ['image'], group: 'main' },
   { id: 'video-tools/rotate-video', slug: 'video-tools/rotate-video', label: 'Rotate or flip', hint: 'Fix sideways phone videos', accepts: ['video'], group: 'quick' },
@@ -91,6 +94,8 @@ export function filterMedia<T extends { type: string; name: string }>(files: T[]
 /** Display names of the tools, e.g. for "from Video Compressor". */
 export const TOOL_TITLES: Record<string, string> = {
   'video-editor': 'Video Editor',
+  'image-editor': 'Image Editor',
+  'text-to-speech': 'Text to Speech',
   'video-compressor': 'Video Compressor',
   'subtitle-generator': 'Subtitle Generator',
   'screen-recorder': 'Screen Recorder',

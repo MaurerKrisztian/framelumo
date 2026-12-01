@@ -36,6 +36,7 @@
     "@fontsource/montserrat": "5.3.0",
     "@framelumo/media": "workspace:*",
     "@framelumo/ui": "workspace:*",
+    "@framelumo/webmcp": "workspace:*",
     "@framelumo/whisper": "workspace:*",
     "@mediapipe/tasks-vision": "1.2.3",
     "lucide-react": "1.73.0",

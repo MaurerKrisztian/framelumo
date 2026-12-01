@@ -25,8 +25,12 @@ import '@fontsource/jetbrains-mono/700.css';
 import './styles/app.css';
 
 import { cleanupHandoffs, incomingChecked, listenForIncomingFiles } from '@framelumo/media';
+import { webmcpAvailable } from '@framelumo/webmcp/detect';
 import { App } from './App';
-import { importFiles } from './state/actions';
+import { TEXT_PRESETS } from './core/presets';
+import { projectDuration } from './core/timeline';
+import { engine } from './playback/engine';
+import { addAssetToTimeline, addTextClip, importFiles } from './state/actions';
 import { requestPersistentStorage } from './state/persistence';
 import { newProject, restoreLastSession, startAutosave, flushSave } from './state/session';
 import { getProject, useEditor } from './state/store';
@@ -39,6 +43,12 @@ createRoot(document.getElementById('root')!).render(
 );
 
 installShortcuts();
+
+// Tools for AI agents in the browser (WebMCP), loaded only when the browser offers it.
+if (webmcpAvailable()) {
+  const editor = { TEXT_PRESETS, projectDuration, engine, addAssetToTimeline, addTextClip, importFiles, getProject, useEditor };
+  void import('./webmcp').then((m) => m.registerEditorTools(editor));
+}
 
 void (async () => {
   const restored = await restoreLastSession();

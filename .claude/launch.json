@@ -13,6 +13,8 @@
     { "name": "background-remover-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:background-remover", "--", "--strictPort"], "port": 5179 },
     { "name": "audio-cleaner-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:audio-cleaner", "--", "--strictPort"], "port": 5180 },
     { "name": "social-reframe-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:social-reframe", "--", "--strictPort"], "port": 5181 },
-    { "name": "video-tools-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:video-tools", "--", "--strictPort"], "port": 5182 }
+    { "name": "video-tools-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:video-tools", "--", "--strictPort"], "port": 5182 },
+    { "name": "image-editor-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:image-editor", "--", "--strictPort"], "port": 5183 },
+    { "name": "text-to-speech-dev", "runtimeExecutable": "corepack", "runtimeArgs": ["pnpm", "dev:text-to-speech", "--", "--strictPort"], "port": 5184 }
   ]
 }

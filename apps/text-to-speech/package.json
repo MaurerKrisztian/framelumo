@@ -1,0 +1,58 @@
+{
+  "name": "@framelumo/text-to-speech",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Natural text to speech that runs in the browser with on-device AI voices (Kokoro, Supertonic): voice-overs, dialogues with a voice per speaker, and timed voice-overs from subtitles. MP3, WAV or M4A.",
+  "type": "module",
+  "framelumo": {
+    "slug": "text-to-speech",
+    "title": "Text to Speech",
+    "order": 42,
+    "icon": "favicon.svg",
+    "description": "Turn text into natural speech with AI voices that run on your device. Voice-overs, audiobooks, dialogues with a voice per speaker, and timed voice-overs from subtitles. MP3, WAV or M4A.",
+    "preview": "preview.svg",
+    "accent": [
+      "#22d3ee",
+      "#a78bfa"
+    ],
+    "tags": [
+      "On-device AI voices",
+      "30+ voices",
+      "Dialogue",
+      "Subtitles to voice",
+      "MP3 · WAV"
+    ],
+    "budget": {
+      "initialKb": 130,
+      "totalMb": 34
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "@framelumo/webmcp": "workspace:*",
+    "@framelumo/whisper": "workspace:*",
+    "@huggingface/transformers": "4.3.2",
+    "lucide-react": "1.73.0",
+    "mediabunny": "1.66.0",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
+    "phonemizer": "1.2.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

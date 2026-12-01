@@ -21,6 +21,7 @@ import {
   useIncomingFiles,
   useObjectUrl,
   usePersistentState,
+  useWebMcpTools,
   SaveToLibraryButton,
   type LibraryImport,
 } from '@framelumo/ui';
@@ -30,6 +31,10 @@ import type { FaceSample } from './faces';
 import { ASPECTS, planCrop, type AspectId, type Camera } from './path';
 import { outputDims, OUTPUT_SIZES } from './sizes';
 import type { CaptionProgress } from './render';
+import type { ReframeLive } from './webmcp';
+
+/** The tools for AI agents (WebMCP), loaded only in browsers that support it. */
+const loadAgentTools = () => import('./webmcp');
 
 const ACCENT: [string, string] = ['#818cf8', '#e879f9'];
 
@@ -156,20 +161,39 @@ export function App() {
     }
   };
 
-  const exportVideo = async () => {
-    if (!file || !info || !plan || !out) return;
+  /** Renders the video. Returns the file, or why there is none (errors are also shown as a toast). */
+  const exportVideo = async (): Promise<File | string> => {
+    if (!file || !info || !plan || !out) return 'The video is not ready to export yet.';
     const c = new AbortController();
     controller.current = c;
     setBusy({ kind: 'export', fraction: 0 });
     try {
       const { renderReframe } = await import('./render');
-      setResult(await renderReframe(file, info, plan, out, prefs.captions ? captions : null, look, { signal: c.signal, onProgress: (fraction) => setBusy({ kind: 'export', fraction }) }));
+      const made = await renderReframe(file, info, plan, out, prefs.captions ? captions : null, look, { signal: c.signal, onProgress: (fraction) => setBusy({ kind: 'export', fraction }) });
+      setResult(made);
+      return made;
     } catch (e) {
-      if (!isAbortError(e)) toast((e as Error).message, { tone: 'error' });
+      if (isAbortError(e)) return 'The export was canceled.';
+      toast((e as Error).message, { tone: 'error' });
+      return (e as Error).message;
     } finally {
       if (controller.current === c) setBusy(null);
     }
   };
+
+  // The latest state and actions, for AI tools that wait between steps.
+  const live = useRef<ReframeLive | null>(null);
+  live.current = { file, info, error, faces, captions, busy, result, prefs, out, generateCaptions, exportVideo };
+  useWebMcpTools(loadAgentTools, (m) =>
+    m.reframeTools({
+      live: () => live.current!,
+      open: async (files) => void (await open(files)),
+      setPrefs: (p) => {
+        setStored(p);
+        setResult(null);
+      },
+    }),
+  );
 
   const reset = () => {
     controller.current?.abort();

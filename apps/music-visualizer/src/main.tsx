@@ -3,8 +3,12 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { prepareDownloads } from './export/settings';
 import './styles.css';
+import { webmcpAvailable } from '@framelumo/webmcp/detect';
 
 void prepareDownloads();
+
+// Tools for AI agents in the browser (WebMCP), loaded only when the browser offers it.
+if (webmcpAvailable()) void import('./webmcp').then((m) => m.registerVisualizerTools());
 
 createRoot(document.getElementById('root')!).render(
     <React.StrictMode>

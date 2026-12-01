@@ -36,6 +36,7 @@
   "dependencies": {
     "@framelumo/media": "workspace:*",
     "@framelumo/ui": "workspace:*",
+    "@framelumo/webmcp": "workspace:*",
     "@jsquash/avif": "2.1.1",
     "@jsquash/jpeg": "1.6.0",
     "@jsquash/oxipng": "2.3.0",

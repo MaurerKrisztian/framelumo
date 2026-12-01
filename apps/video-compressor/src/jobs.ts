@@ -73,6 +73,7 @@ function patchJob(id: string, patch: Partial<Job>) {
 }
 
 export const getJobs = () => state.jobs;
+export const isRunning = () => state.running;
 export const useJobsState = () => useSyncExternalStore(subscribe, () => state);
 
 /** Identifies the settings + trim a result was made with. */

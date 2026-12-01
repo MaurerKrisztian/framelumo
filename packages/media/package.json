@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "sideEffects": false,
   "description": "Shared media helpers for Framelumo tools: probing, conversion and compression (Mediabunny + WebCodecs), GIF encoding, on-device storage, downloads and handing files between tools.",
   "exports": {
     ".": "./src/index.ts",

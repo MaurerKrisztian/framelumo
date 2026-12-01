@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { Infinity as InfinityIcon, Lock, MonitorPlay, Pause, Zap } from 'lucide-react';
-import { AppShell, Notice, Spinner, Toaster, useBeforeUnload, usePersistentState } from '@framelumo/ui';
+import { AppShell, Notice, Spinner, Toaster, useBeforeUnload, usePersistentState, useWebMcpTools } from '@framelumo/ui';
 import { Setup } from './components/Setup';
 import { Countdown, Recording } from './components/Recording';
 import { AreaSelector } from './components/AreaSelector';
@@ -10,6 +10,9 @@ import { canEncode } from './recorder/devices';
 import { DEFAULT_SETTINGS, sanitizeSettings, type RecorderSettings } from './recorder/settings';
 import { cancelCountdown, clearError, initLibrary, useSession } from './session';
 
+/** The tools for AI agents (WebMCP), loaded only in browsers that support it. */
+const loadAgentTools = () => import('./webmcp');
+
 const ACCENT: [string, string] = ['#f43f5e', '#a78bfa'];
 
 export function App() {
@@ -18,6 +21,7 @@ export function App() {
   const settings = useMemo(() => sanitizeSettings(stored), [stored]);
 
   useEffect(() => void initLibrary(), []);
+  useWebMcpTools(loadAgentTools, (m) => m.recorderTools());
   // The shared window usually gets the focus, so show the countdown in the tab title too.
   useEffect(() => {
     if (phase === 'countdown') document.title = `Recording in ${countdown}…`;

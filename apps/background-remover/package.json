@@ -36,6 +36,7 @@
   "dependencies": {
     "@framelumo/media": "workspace:*",
     "@framelumo/ui": "workspace:*",
+    "@framelumo/webmcp": "workspace:*",
     "@huggingface/transformers": "4.3.2",
     "lucide-react": "1.73.0",
     "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",

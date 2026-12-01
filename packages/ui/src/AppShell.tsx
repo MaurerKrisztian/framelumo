@@ -3,6 +3,7 @@ import { ShieldCheck } from 'lucide-react';
 import { siteRoot } from '@framelumo/media/site';
 import type { ToolSlug } from '@framelumo/media/tools';
 import { MyFilesButton, type LibraryImport } from './library';
+import { useSiteTools } from './webmcp';
 
 export interface AppShellProps {
   /** Tool name shown in the header, e.g. "Video Compressor". */
@@ -46,6 +47,7 @@ export function BrandMark() {
  */
 export function AppShell({ title, icon, accent, actions, footer, tool, library, children }: AppShellProps) {
   const home = siteRoot();
+  useSiteTools(tool);
   useEffect(() => {
     if (!accent) return;
     const root = document.documentElement;

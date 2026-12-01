@@ -1,0 +1,69 @@
+{
+  "name": "@framelumo/image-editor",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A fast photo editor and design canvas that runs in the browser: crop, straighten, light and colour adjustments on the GPU, filters, text, shapes, drawing, stickers, blur and pixelate, layers, and export to PNG, JPG, WebP or AVIF.",
+  "type": "module",
+  "framelumo": {
+    "slug": "image-editor",
+    "title": "Image Editor",
+    "order": 15,
+    "icon": "favicon.svg",
+    "description": "Crop and straighten, fix light and colour, add filters, text, shapes, drawings and stickers, blur faces or plates, then export a PNG, JPG, WebP or AVIF. Fast on your GPU, nothing uploaded.",
+    "preview": "preview.svg",
+    "accent": [
+      "#f59e0b",
+      "#ec4899"
+    ],
+    "tags": [
+      "GPU adjustments",
+      "Filters",
+      "Text & stickers",
+      "Draw",
+      "Blur & pixelate",
+      "Layers"
+    ],
+    "budget": {
+      "initialKb": 160,
+      "totalMb": 10
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource/anton": "5.3.0",
+    "@fontsource/bebas-neue": "5.3.0",
+    "@fontsource/caveat": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/lobster": "5.3.0",
+    "@fontsource/montserrat": "5.3.0",
+    "@fontsource/oswald": "5.3.0",
+    "@fontsource/pacifico": "5.3.0",
+    "@fontsource/permanent-marker": "5.3.0",
+    "@fontsource/playfair-display": "5.3.0",
+    "@fontsource/poppins": "5.3.0",
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "@framelumo/webmcp": "workspace:*",
+    "@jsquash/avif": "2.1.1",
+    "@jsquash/webp": "1.5.0",
+    "lucide-react": "1.73.0",
+    "perfect-freehand": "1.2.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

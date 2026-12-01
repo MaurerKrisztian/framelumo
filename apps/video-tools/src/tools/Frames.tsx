@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Archive, Camera, Download, FolderPlus, LayoutGrid, Images } from 'lucide-react';
-import { Button, Field, Range, Segmented, Select, Spinner, toast, useObjectUrl } from '@framelumo/ui';
-import { abortError, createZip, downloadFile, formatBytes, formatTimePrecise, openInput, saveToLibrary, stripExtension, type MediaInfo } from '@framelumo/media';
+import { Button, Field, Range, Segmented, Select, Spinner, toast, useObjectUrl, useWebMcpTools } from '@framelumo/ui';
+import { abortError, createZip, downloadFile, formatBytes, formatTimePrecise, openInput, probe, saveToLibrary, stripExtension, type MediaInfo } from '@framelumo/media';
+import type { ContentBlock } from '@framelumo/webmcp';
 import { CanvasSink } from 'mediabunny';
 import { FileHeader, FilePicker, HeroText, JobError, ToolPage, useMediaFile } from '../shared/ToolPage';
+
+/** The tool for AI agents (WebMCP), loaded only in browsers that support it. */
+const loadAgent = () => import('../shared/agent');
 
 type Mode = 'interval' | 'count' | 'pick';
 type Fmt = 'jpeg' | 'png' | 'webp';
@@ -134,6 +138,63 @@ export default function Frames() {
       setRunning(false);
     }
   };
+
+  useWebMcpTools(loadAgent, (w) => [
+    w.quickTool<{ file?: string; url?: string; download?: boolean; every_seconds?: number; count?: number; times?: number[]; width?: number; format?: Fmt; contact_sheet?: boolean; preview?: number }>({
+      description:
+        'Saves stills from a video to My files: one every few seconds (every_seconds), a number spread over the video (count), or at given times (times, in seconds). Optionally one contact-sheet image. Returns small previews of the frames so you can see the video.',
+      properties: {
+        every_seconds: { type: 'number', minimum: 0.1, maximum: 3600 },
+        count: { type: 'integer', minimum: 1, maximum: 200 },
+        times: { type: 'array', items: { type: 'number', minimum: 0 }, maxItems: 200 },
+        width: { type: 'integer', minimum: 0, maximum: 7680, description: 'Width of the stills in pixels (0 = full size).' },
+        format: { type: 'string', enum: ['jpeg', 'png', 'webp'] },
+        contact_sheet: { type: 'boolean', description: 'Also save one image with all the stills in a grid.' },
+        preview: { type: 'integer', minimum: 0, maximum: 12, description: 'How many frames to show you inline (default 6).' },
+      },
+      execute: async (a, { signal }) => {
+        const f = await w.agentFile(a, ['video'], signal);
+        const i = await probe(f);
+        if (!i.video) throw new w.ToolError(`"${f.name}" has no video in it.`);
+        const times = a.times?.length ? a.times.filter((t) => t <= i.duration) : timesFor(i, a.every_seconds ? 'interval' : 'count', a.every_seconds ?? 5, a.count ?? 12);
+        if (!times.length) throw new w.ToolError(`The video is ${i.duration.toFixed(1)} s long; no times fall inside it.`);
+        const format = a.format ?? 'jpeg';
+        await media.open([f]);
+        setFmt(format);
+        setWidth(a.width ?? 0);
+        await w.settle();
+        clear();
+        setRunning(true);
+        const got: Still[] = [];
+        try {
+          await grab(f, i, times, a.width ?? 0, format, (st) => {
+            got.push(st);
+            setStills((list) => [...list, st].sort((x, y) => x.time - y.time));
+          }, signal);
+        } finally {
+          setRunning(false);
+        }
+        const { saveOutput } = await import('@framelumo/webmcp/site');
+        const name = stripExtension(f.name);
+        const saved = [];
+        for (const st of got.slice(0, 200)) saved.push((await saveOutput(new File([st.blob], `${name}-${formatTimePrecise(st.time).replace(/[:.]/g, '-')}.${EXT[format]}`, { type: st.blob.type }), { from: 'video-tools/extract-frames', download: a.download })).saved_to_my_files.key);
+        let sheet: string | null = null;
+        if (a.contact_sheet && got.length) sheet = (await saveOutput(new File([await contactSheet(got, i, f.name, format)], `${name}-contact-sheet.${format === 'png' ? 'png' : 'jpg'}`, { type: format === 'png' ? 'image/png' : 'image/jpeg' }), { from: 'video-tools/extract-frames', download: a.download })).saved_to_my_files.key;
+        const content: ContentBlock[] = [{ type: 'text', text: JSON.stringify({ frames: got.length, times: got.map((g) => Math.round(g.time * 100) / 100), saved_to_my_files: saved, ...(sheet ? { contact_sheet: sheet } : {}) }, null, 2) }];
+        const show = Math.min(a.preview ?? 6, got.length);
+        for (let k = 0; k < show; k++) {
+          const st = got[Math.floor((k * got.length) / show)];
+          const bmp = await createImageBitmap(st.blob);
+          const s2 = Math.min(1, 512 / bmp.width);
+          const c = new OffscreenCanvas(Math.round(bmp.width * s2), Math.round(bmp.height * s2));
+          c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+          bmp.close();
+          content.push({ type: 'text', text: `Frame at ${formatTimePrecise(st.time)}` }, { type: 'image', data: await w.blobToBase64(await c.convertToBlob({ type: 'image/jpeg', quality: 0.8 })), mimeType: 'image/jpeg' });
+        }
+        return { content };
+      },
+    }),
+  ]);
 
   const base = file ? stripExtension(file.name) : 'video';
   const stillName = (s: Still) => `${base}-${formatTimePrecise(s.time).replace(/[:.]/g, '-')}.${EXT[fmt]}`;

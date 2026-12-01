@@ -20,7 +20,9 @@ export type Capability =
   | 'offscreen-canvas'
   | 'screen-capture'
   | 'webp-encode'
-  | 'avif-encode';
+  | 'avif-encode'
+  /** WebGL 2, for drawing and image processing on the graphics card. */
+  | 'webgl2';
 
 export interface SupportIssue {
   capability: Capability;
@@ -75,6 +77,11 @@ const MESSAGES: Record<Capability, { title: string; required: string; optional: 
     title: 'WebP output isn’t available',
     required: 'This browser can’t create WebP images. Use a recent Chrome, Edge, Firefox or Safari.',
     optional: 'This browser can’t create WebP images, so that format is turned off.',
+  },
+  webgl2: {
+    title: 'Graphics acceleration is off',
+    required: 'This tool needs WebGL 2 to draw with your graphics card. Turn on hardware acceleration in your browser’s settings, or update the browser.',
+    optional: 'Previews are slower without WebGL 2. Turning on hardware acceleration in the browser settings helps.',
   },
   'avif-encode': {
     title: 'AVIF output isn’t available',
@@ -141,6 +148,12 @@ export function hasCapability(c: Capability): Promise<boolean> {
           return await canEncodeImage('image/webp');
         case 'avif-encode':
           return await canEncodeImage('image/avif');
+        case 'webgl2': {
+          const canvas = document.createElement('canvas');
+          const gl = canvas.getContext('webgl2');
+          gl?.getExtension('WEBGL_lose_context')?.loseContext();
+          return !!gl;
+        }
       }
     } catch {
       return false;

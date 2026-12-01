@@ -1,10 +1,35 @@
 import { useEffect, useState } from 'react';
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from 'lucide-react';
-import { Button, Switch } from '@framelumo/ui';
+import { Button, Switch, useWebMcpTools } from '@framelumo/ui';
 import { stripExtension, videoThumbnail } from '@framelumo/media';
 import type { Rotation } from 'mediabunny';
 import { containerFor, convertFile } from '../shared/convert';
 import { FileHeader, FilePicker, HeroText, JobError, JobProgress, ResultPanel, ToolPage, useJob, useMediaFile } from '../shared/ToolPage';
+
+/** The tool for AI agents (WebMCP), loaded only in browsers that support it. */
+const loadAgent = () => import('../shared/agent');
+
+/** Rotates and/or flips a video: losslessly with a rotation flag when possible. */
+export function rotateJob(file: File, o: { rotation: Rotation; flipH: boolean; flipV: boolean; reencode: boolean }, r: { onProgress: (p: number) => void; signal: AbortSignal }): Promise<File> {
+  const flipping = o.flipH || o.flipV;
+  const lossless = !o.reencode && !flipping;
+  // A vertical flip is a horizontal flip plus half a turn.
+  const rotate = ((o.rotation + (o.flipV ? 180 : 0)) % 360) as Rotation;
+  const flip = o.flipH !== o.flipV;
+  const format = containerFor(file.name);
+  return convertFile(
+    file,
+    `${stripExtension(file.name)}-rotated.${format === 'mov' ? 'mov' : format}`,
+    format,
+    async () => ({
+      tracks: 'primary',
+      video: { rotate, flip, allowTransformationMetadata: lossless, forceTranscode: !lossless },
+      audio: {},
+      copy: { shiftTolerance: 0.1 },
+    }),
+    r,
+  );
+}
 
 export default function Rotate() {
   const media = useMediaFile();
@@ -36,26 +61,31 @@ export default function Rotate() {
   const changed = rotation !== 0 || flipping;
   const turn = (d: number) => setRotation(((((rotation + d) % 360) + 360) % 360) as Rotation);
 
-  const run = () =>
-    file &&
-    job.start((r) => {
-      // A vertical flip is a horizontal flip plus half a turn.
-      const rotate = ((rotation + (flipV ? 180 : 0)) % 360) as Rotation;
-      const flip = flipH !== flipV;
-      const format = containerFor(file.name);
-      return convertFile(
-        file,
-        `${stripExtension(file.name)}-rotated.${format === 'mov' ? 'mov' : format}`,
-        format,
-        async () => ({
-          tracks: 'primary',
-          video: { rotate, flip, allowTransformationMetadata: lossless, forceTranscode: !lossless },
-          audio: {},
-          copy: { shiftTolerance: 0.1 },
-        }),
-        r,
-      );
-    });
+  const run = () => file && job.start((r) => rotateJob(file, { rotation, flipH, flipV, reencode }, r));
+
+  useWebMcpTools(loadAgent, (w) => [
+    w.quickTool<{ file?: string; url?: string; download?: boolean; rotation?: Rotation; mirror?: boolean; upside_down?: boolean; reencode?: boolean }>({
+      description: 'Rotates a video by 90, 180 or 270 degrees (clockwise) and/or mirrors it, and saves it to My files. Plain rotations are lossless (no re-encoding) unless reencode is true.',
+      properties: {
+        rotation: { type: 'integer', enum: [0, 90, 180, 270], description: 'Clockwise degrees.' },
+        mirror: { type: 'boolean', description: 'Flip left to right.' },
+        upside_down: { type: 'boolean', description: 'Flip top to bottom.' },
+        reencode: { type: 'boolean', description: 'Re-encode instead of setting a rotation flag (for apps that ignore the flag).' },
+      },
+      execute: async (a, { signal }) => {
+        const f = await w.agentFile(a, ['video'], signal);
+        const opts = { rotation: a.rotation ?? 90, flipH: !!a.mirror, flipV: !!a.upside_down, reencode: !!a.reencode };
+        if (!opts.rotation && !opts.flipH && !opts.flipV) throw new w.ToolError('Choose a rotation or a flip.');
+        await media.open([f]);
+        setRotation(opts.rotation);
+        setFlipH(opts.flipH);
+        setFlipV(opts.flipV);
+        setReencode(opts.reencode);
+        await w.settle();
+        return w.finish(await job.start((r) => rotateJob(f, opts, r)), 'video-tools/rotate-video', a.download);
+      },
+    }),
+  ]);
 
   return (
     <ToolPage page="rotate-video" library={media.library}>

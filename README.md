@@ -1,7 +1,7 @@
 # Framelumo
 
 **A free creative toolkit for video, audio and images that runs entirely in your browser.**
-Record, edit, clean up, caption, reframe, compress and convert without uploading a single file,
+Record, edit, retouch, voice, clean up, caption, reframe, compress and convert without uploading a single file,
 without an account and without a watermark. Every tool works with every other one: what one tool
 makes, the next one can open.
 
@@ -12,6 +12,8 @@ makes, the next one can open.
 | Tool | What it does |
 | --- | --- |
 | [Video Editor](https://maurerkrisztian.github.io/framelumo/video-editor/) | Multi-track editor: cut, trim, text, transitions, keyframes, auto captions, export MP4/WebM/GIF |
+| [Image Editor](https://maurerkrisztian.github.io/framelumo/image-editor/) | Crop, straighten, GPU light & colour adjustments, 24 filters, auto-enhance, text, shapes, drawing, stickers, blur/pixelate, layers; PNG/JPG/WebP/AVIF |
+| [Text to Speech](https://maurerkrisztian.github.io/framelumo/text-to-speech/) | Natural AI voices on your device (Kokoro, Supertonic): voice-overs, dialogues with a voice per speaker, subtitles to a timed voice-over |
 | [Screen Recorder](https://maurerkrisztian.github.io/framelumo/screen-recorder/) | Screen, window, tab or an area, with a camera bubble and mic + system audio, no time limit |
 | [Video Compressor & Converter](https://maurerkrisztian.github.io/framelumo/video-compressor/) | Hit any size limit (Discord's 20 MB…), convert between MP4, WebM, MOV, MKV, GIF, MP3 |
 | [Subtitle Generator](https://maurerkrisztian.github.io/framelumo/subtitle-generator/) | Speech to subtitles with Whisper on your device, 30+ languages, SRT/VTT or burned in |
@@ -35,8 +37,9 @@ Framelumo does the work on your own device instead, and that changes a lot:
 - **Free for real.** Without servers doing the heavy lifting there is no compute bill to pass on:
   no credits, no paywall after three files, no size caps, no sign-up, no watermark.
 - **Fast, on your own hardware.** WebCodecs drives your graphics card's video encoder, WebGPU runs
-  the AI models, and WebAssembly runs the same codecs the pros use (MozJPEG, libavif, RNNoise, ONNX
-  Runtime). Large files stream from and to disk, so they don't have to fit in memory.
+  the AI models, WebGL renders photo edits, and WebAssembly runs the same codecs the pros use
+  (MozJPEG, libavif, RNNoise, ONNX Runtime). Large files stream from and to disk, so they don't have
+  to fit in memory.
 - **Works offline.** Every tool is an installable web app with an offline cache: once it has loaded
   (and its AI model has been downloaded, once), it works on a plane.
 - **Nothing to install, everywhere.** Windows, macOS, Linux, ChromeOS and Android, in any modern
@@ -47,6 +50,24 @@ Framelumo does the work on your own device instead, and that changes a lot:
 The honest trade-offs: you need a recent browser (Chrome, Edge, Firefox or Safari), heavy jobs are
 only as fast as your device, and the AI tools download their model the first time (from Hugging Face
 or Google's model storage; your files are never sent anywhere).
+
+## AI agents can use every tool (WebMCP)
+
+Every page offers its features as [WebMCP](https://webmachinelearning.github.io/webmcp/) tools, so
+an AI agent in the browser (built into the browser or an extension) can use Framelumo the way a
+person would: "make this photo brighter, crop it to 4:5 and add a title", "read this script with a
+British voice and put it under my screen recording", "compress these videos for Discord".
+
+- The tools call the same code as the buttons, so the user sees every step on the page, and the
+  image editor's edits can be undone like any other.
+- Files go in and out through **My files**: tools take a My files key (or a URL) and save their
+  results there, so one tool's output is the next one's input. `list_my_files`,
+  `open_framelumo_tool` and `list_framelumo_tools` are on every page.
+- It costs nothing in browsers without WebMCP: pages only check whether `document.modelContext` (or
+  the older `navigator.modelContext`) exists. The tools themselves are separate chunks, downloaded
+  only when it does and only after the page has rendered. Nothing is polyfilled.
+- Input is checked against each tool's JSON Schema first; problems come back as messages the agent
+  can act on, and long jobs report their result when they finish.
 
 ## Everything works together
 
@@ -76,6 +97,8 @@ A monorepo of client-side web tools, built into **one static website** and deplo
 | ------------------------ | ------------------------- | -------------------------------------------------------------------- |
 | `/`                      | `apps/home`               | Tool list, quick tools, My files & storage                           |
 | `/video-editor/`         | `apps/video-editor`       | Multi-track video & audio editor                                     |
+| `/image-editor/`         | `apps/image-editor`       | Photo editor and design canvas: WebGL2 pipeline, Canvas 2D layers    |
+| `/text-to-speech/`       | `apps/text-to-speech`     | Kokoro and Supertonic voices (Transformers.js) in a worker           |
 | `/music-visualizer/`     | `apps/music-visualizer`   | Beat-synced music visualizer (Canvasbeats)                           |
 | `/video-compressor/`     | `apps/video-compressor`   | Compress to a size limit, convert, GIF, extract audio                |
 | `/social-reframe/`       | `apps/social-reframe`     | Reframing with face tracking (MediaPipe) and on-device captions      |
@@ -114,7 +137,7 @@ pnpm dev:video-editor            # one app (also dev:home, dev:music-visualizer,
 
 Dev ports: home 5170, video-editor 5173, music-visualizer 5174, video-compressor 5175,
 subtitle-generator 5176, screen-recorder 5177, image-compressor 5178, background-remover 5179,
-audio-cleaner 5180, social-reframe 5181, video-tools 5182.
+audio-cleaner 5180, social-reframe 5181, video-tools 5182, image-editor 5183, text-to-speech 5184.
 
 ```bash
 pnpm build                       # build all apps, then assemble them into dist/
@@ -178,6 +201,12 @@ and must not assume it is at the domain root (no absolute `/foo` URLs, service w
 
 Shared code goes in `packages/<name>` and is added to an app with `"@framelumo/<name>": "workspace:*"`.
 
+To let AI agents use the tool, give it a `src/webmcp.ts` that makes its tools (see any app) and call
+`useWebMcpTools(() => import('./webmcp'), (m) => m.myTools(…))` in its component, so the tools load
+only in browsers with WebMCP (import nothing else from `./webmcp` except types); describe each tool
+for an agent, take files with `resolveFileInput` and save results with `saveOutput`
+(`@framelumo/webmcp/site`), and add its tool names to `DIRECTORY` in `packages/webmcp/src/site.ts`.
+
 To accept files from outside, call `useIncomingFiles` (`@framelumo/ui`) once, give `AppShell` its
 `tool` slug and a `library` import config (for the "My files" picker), add the tool to `TOOL_ACTIONS` and
 `TOOL_TITLES` in `packages/media/src/tools.ts` (so other tools offer it in their "Open in…" menu),
@@ -202,6 +231,7 @@ change in a package shows up in every app immediately. Each package has `typeche
 | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `@framelumo/ui`      | React UI kit: `AppShell` (header, privacy badge, footer), drop zone + page-wide drop/paste, buttons, segmented controls, choice tiles, trim slider, dialogs, toasts, hooks, the "Open in…" menu (`OpenInMenu`, `OpenInList`), My files (`MyFilesButton`, `LibraryDialog`, `SaveToLibraryButton`), `useIncomingFiles` and `BrowserSupport` (explains missing browser features up front). Import `@framelumo/ui/styles.css` once. |
 | `@framelumo/media`   | Media helpers on Mediabunny/WebCodecs: `probe`, `convertMedia` / `convertToSize` (re-encodes until a file fits a size limit), `convertWith` (custom conversions), `videoToGif`, size/bitrate planning (`planForSize`), codec checks with WASM AAC/MP3 fallbacks, OPFS storage, downloads, ZIP, My files (the shared library), hand-off between tools and the tool registry, incoming files (hand-off, share target, file handlers), feature checks. Audio: streaming decode (`streamAudio`), LUFS meter (BS.1770), look-ahead limiter, silence detection, time-stretch. Framework-free modules are also exported on their own (`@framelumo/media/handoff`, `/tools`, `/storage`, …) for apps that don't need Mediabunny. |
+| `@framelumo/webmcp`  | WebMCP: `registerTools` (feature detection, AbortSignal unregistering, the older `navigator.modelContext`), input validation against each tool's JSON Schema, results (`jsonResult`, `imageResult`, `ToolError`), `waitFor`. `@framelumo/webmcp/site` holds the tools every page shares (tool list, My files, opening another tool) and `resolveFileInput` / `saveOutput` for taking files from agents and handing results back. `@framelumo/webmcp/detect` is the only part pages load up front. React tools use `useWebMcpTools` from `@framelumo/ui`; `AppShell` registers the shared tools. |
 | `@framelumo/whisper` | On-device speech recognition: the Whisper worker (Transformers.js + ONNX Runtime, WebGPU or WASM), `decodeSpeechAudio`, `transcribeAudio`, caption grouping, caption styles (`drawCaption`), SRT/VTT parsing and writing. Used by the subtitle generator, the video editor and social reframe. |
 
 `scripts/vite-offline.mjs` is a Vite plugin that gives a tool an offline service worker (`offlineServiceWorker({ cachePrefix })`).

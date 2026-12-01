@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
+import { useWebMcpTools } from '@framelumo/ui';
 import { Copy, FileJson } from 'lucide-react';
 import { Badge, Button, Spinner, toast } from '@framelumo/ui';
 import { codecLabel, copyText, downloadFile, formatBitrate, formatBytes, formatDuration, formatFps, openInput, stripExtension } from '@framelumo/media';
 import { EncodedPacketSink, type InputTrack } from 'mediabunny';
 import { FilePicker, HeroText, JobError, ToolPage, useMediaFile } from '../shared/ToolPage';
+
+/** The tool for AI agents (WebMCP), loaded only in browsers that support it. */
+const loadAgent = () => import('../shared/agent');
 
 type Row = [label: string, value: string];
 
@@ -172,6 +176,20 @@ export default function Info() {
   const { file } = media;
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useWebMcpTools(loadAgent, (w) => [
+    w.quickTool<{ file?: string; url?: string }>({
+      description: 'Describes what is inside a video or audio file: container, duration, size, codecs, bitrate, frame rate, resolution, colour, tracks and tags. Reads only.',
+      kinds: ['video', 'audio'],
+      properties: {},
+      readOnly: true,
+      execute: async (a, { signal }) => {
+        const f = await w.agentFile(a, ['video', 'audio'], signal);
+        await media.open([f]);
+        return asText(await inspect(f));
+      },
+    }),
+  ]);
 
   useEffect(() => {
     if (!file) return;

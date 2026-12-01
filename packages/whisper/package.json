@@ -5,7 +5,9 @@
   "type": "module",
   "description": "On-device speech recognition for Framelumo tools: Whisper (Transformers.js + ONNX Runtime) in a worker, audio preparation, subtitle grouping and SRT/VTT parsing.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./subtitles": "./src/subtitles.ts",
+    "./captions": "./src/captions.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

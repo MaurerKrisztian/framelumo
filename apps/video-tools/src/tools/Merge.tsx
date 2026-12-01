@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Combine, FilePlus2, X } from 'lucide-react';
-import { Button, Field, Segmented, pickFiles, toast, useFileDrop, useIncomingFiles } from '@framelumo/ui';
+import { Button, Field, Segmented, pickFiles, toast, useFileDrop, useIncomingFiles, useWebMcpTools } from '@framelumo/ui';
 import {
   abortError,
   codecLabel,
@@ -22,6 +22,9 @@ import {
 } from '@framelumo/media';
 import { AudioSampleSource, CanvasSink, CanvasSource, Output, Quality } from 'mediabunny';
 import { FilePicker, HeroText, JobError, JobProgress, ResultPanel, ToolPage, useJob } from '../shared/ToolPage';
+
+/** The tool for AI agents (WebMCP), loaded only in browsers that support it. */
+const loadAgent = () => import('../shared/agent');
 
 interface Clip {
   id: number;
@@ -176,6 +179,38 @@ export default function Merge() {
   };
 
   const library = { accept: ['video' as const], onFiles: (f: File[]) => void add(f), multiple: true };
+
+  useWebMcpTools(loadAgent, (w) => [
+    w.quickTool<{ files: string[]; urls?: string[]; download?: boolean; size?: SizeChoice; format?: Container }>({
+      description: 'Joins videos (My files keys, in order) into one video and saves it to My files. Different sizes and formats are fine; size picks the output size (first: like the first clip).',
+      noFile: true,
+      properties: {
+        files: { type: 'array', items: { type: 'string' }, minItems: 1, description: 'Keys of the videos in My files, in playing order.' },
+        urls: { type: 'array', items: { type: 'string' }, description: 'Or URLs, added after the files.' },
+        size: { type: 'string', enum: ['first', '1080', '720'] },
+        format: { type: 'string', enum: ['mp4', 'webm'] },
+      },
+      required: ['files'],
+      execute: async (a, { signal }) => {
+        const inputs = [...a.files.map((file) => ({ file })), ...(a.urls ?? []).map((url) => ({ url }))];
+        if (inputs.length < 2) throw new w.ToolError('Give at least two videos to merge.');
+        const files: File[] = [];
+        for (const i of inputs) files.push(await w.agentFile(i, ['video'], signal));
+        const list: Clip[] = [];
+        for (const file of files) {
+          const info = await probe(file);
+          if (!info.video) throw new w.ToolError(`"${file.name}" has no video in it.`);
+          if (!info.video.canDecode) throw new w.ToolError(`Your browser can't decode the video in "${file.name}".`);
+          list.push({ id: nextId++, file, info, error: null });
+        }
+        setClips(list);
+        if (a.size) setSize(a.size);
+        if (a.format) setContainer(a.format);
+        await w.settle();
+        return w.finish(await job.start((r) => merge(list, a.size ?? size, a.format ?? container, r)), 'video-tools/merge-videos', a.download);
+      },
+    }),
+  ]);
   const dragging = useFileDrop((f) => void add(f), { accept: MEDIA_ACCEPT, disabled: job.running });
   useIncomingFiles((r) => void add(r.files));
 

@@ -2,6 +2,11 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import './style.css';
 import './files.js';
+import { webmcpAvailable } from '@framelumo/webmcp/detect';
+
+// Tools for AI agents in the browser (WebMCP): the list of tools and My files. Loaded only when the
+// browser offers WebMCP.
+if (webmcpAvailable()) void import('@framelumo/webmcp/site').then((m) => m.registerSiteTools(''));
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
