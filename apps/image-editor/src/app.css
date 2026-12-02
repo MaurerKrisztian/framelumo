@@ -82,7 +82,8 @@
 
 /* ---------- editor layout: fills the window below the header ---------- */
 
-body.ie-editing .fl-footer {
+body.ie-editing .fl-footer,
+body.ie-editing .fl-about-slot {
   display: none;
 }
 
