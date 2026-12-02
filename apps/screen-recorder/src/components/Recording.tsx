@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Pause, PictureInPicture2, Play, Square, Trash2 } from 'lucide-react';
 import { Button, useTicker } from '@framelumo/ui';
 import { formatBytes } from '@framelumo/media';
+import { pageTitle } from '@framelumo/media/site';
 import { discardRecording, getRecorder, stopRecording, togglePause, updateBubble, useSession } from '../session';
 import type { RecorderSettings } from '../recorder/settings';
 
@@ -55,7 +56,7 @@ export function Recording({ settings, onSettings }: { settings: RecorderSettings
   useEffect(() => {
     document.title = `${paused ? '❚❚' : '●'} ${clock(elapsed)} · Recording`;
   }, [elapsed, paused]);
-  useEffect(() => () => void (document.title = 'Screen Recorder · Framelumo'), []);
+  useEffect(() => () => void (document.title = pageTitle), []);
 
   // Close the floating window when the recording ends.
   useEffect(() => () => pip?.close(), [pip]);

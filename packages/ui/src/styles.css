@@ -240,6 +240,128 @@ p {
   color: var(--text-dim);
 }
 
+/* ---------- About section ----------
+ * Static HTML added after #root when the site is assembled (scripts/seo.mjs): what the tool does,
+ * its highlights and links to the other tools. Hidden until AppShell moves it between the tool and
+ * the footer. */
+
+.fl-about {
+  display: none;
+}
+
+.fl-about-slot > .fl-about {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 26px;
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 34px max(16px, env(safe-area-inset-left)) 40px;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+.fl-about h2 {
+  margin-bottom: 10px;
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.fl-about h3 {
+  margin-bottom: 4px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.fl-about p {
+  max-width: 780px;
+  line-height: 1.6;
+}
+
+.fl-about ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fl-about .fl-about-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.fl-about-tags li {
+  padding: 3px 10px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.fl-about-points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fl-about-points li {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.fl-about-points p {
+  font-size: 13px;
+}
+
+.fl-about-more h3 {
+  margin: 16px 0 6px;
+  font-size: 12px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.fl-about-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 4px;
+}
+
+.fl-about-links a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  text-decoration: none;
+}
+
+.fl-about-links a:hover {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.fl-about-links img {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+@media (max-width: 720px) {
+  .fl-about-points {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
   .fl-header-sep,
   .fl-private span {

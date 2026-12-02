@@ -9,7 +9,13 @@ const appsDir = join(repoRoot, 'apps');
 /**
  * A page of a multi-page app (served at `/<slug>/<path>/`), e.g. one of the quick video tools.
  * @typedef {{ path: string, title: string, description: string, icon?: string, tags?: string[] }} ToolPage
- * @typedef {{ slug: string, title: string, description: string, order?: number, root?: boolean, pages?: ToolPage[] }} ToolMeta
+ * The `framelumo` field of an app's package.json. Besides what the home page shows (title,
+ * description, icon, preview, accent, tags), SEO uses:
+ *   category  schema.org applicationCategory of the tool (default 'MultimediaApplication')
+ *   about     false for apps that fill the window, which have no room for the static About section
+ *             that tool pages get (see scripts/seo.mjs)
+ * @typedef {{ slug: string, title: string, description: string, order?: number, root?: boolean, pages?: ToolPage[],
+ *   icon?: string, preview?: string, accent?: string | string[], tags?: string[], category?: string, about?: boolean }} ToolMeta
  * @typedef {ToolMeta & { name: string, dir: string }} Tool
  */
 

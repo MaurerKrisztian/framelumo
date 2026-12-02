@@ -23,6 +23,7 @@ import { downloadFile } from '@framelumo/media/download';
 import { formatBytes, percentChange } from '@framelumo/media/format';
 import { filterMedia } from '@framelumo/media/tools';
 import { saveToLibrary } from '@framelumo/media/library';
+import { pageTitle } from '@framelumo/media/site';
 import { createZip } from '@framelumo/media/zip';
 import { SettingsPanel } from './components/SettingsPanel';
 import { CompareDialog } from './components/CompareDialog';
@@ -70,7 +71,7 @@ export function App() {
 
   useEffect(() => {
     const base = 'Image Compressor · Framelumo';
-    document.title = running ? `${running} left · ${base}` : done.length ? `✓ ${formatBytes(before - after)} saved · ${base}` : base;
+    document.title = running ? `${running} left · ${base}` : done.length ? `✓ ${formatBytes(before - after)} saved · ${base}` : pageTitle;
   }, [running, done.length, before, after]);
 
   const downloadAll = async () => {

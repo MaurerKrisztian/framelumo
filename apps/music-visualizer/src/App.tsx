@@ -210,7 +210,7 @@ export default function App() {
                     {createElement('framelumo-brand', { current: 'music-visualizer' })}
                     <span className="brand-sep" aria-hidden="true" />
                     <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={26} height={26} />
-                    <span className="brand-name">Music Visualizer</span>
+                    <h1 className="brand-name">Music Visualizer</h1>
                 </div>
                 <div className="now-playing" title={track?.name}>
                     {track ? track.name : ''}

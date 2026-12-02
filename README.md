@@ -244,9 +244,12 @@ E2E_AI=1 E2E_GPU=1 pnpm --filter @framelumo/e2e e2e tests/ai.spec.ts   # the sam
 ## How the site is assembled
 
 1. `turbo run build` builds every app into its own `apps/<app>/dist/`.
-2. `scripts/assemble-site.mjs` copies `apps/home/dist` to `dist/` and each tool's build to `dist/<slug>/`, then:
-   - adds `<link rel="canonical">` and `og:url` to every app's `index.html`,
-   - writes `sitemap.xml`, `robots.txt`, a self-contained `404.html`, `.nojekyll`, and `CNAME` when a custom domain is set.
+2. `scripts/assemble-site.mjs` copies `apps/home/dist` to `dist/`, each tool's build to `dist/<slug>/` and
+   `site-root/` (social preview images and icons) to `dist/`, then:
+   - adds what search engines and social sites read to every page, and an About section to tool pages
+     (see [SEO](#seo)),
+   - writes `sitemap.xml`, `robots.txt`, `llms.txt`, a self-contained `404.html`, `.nojekyll`, and `CNAME`
+     when a custom domain is set.
 
 Apps are discovered from `apps/*/package.json`: any package with a `framelumo` field is part of the site.
 
@@ -260,6 +263,8 @@ Apps are discovered from `apps/*/package.json`: any package with a `framelumo` f
   "accent": ["#7c5cff", "#22d3ee"], // optional, card glow / border colours
   "tags": ["MP4", "GIF"],       // optional, feature chips on the card
   "order": 10,                  // optional, sort order on the home page
+  "category": "UtilitiesApplication", // optional, schema.org applicationCategory (default MultimediaApplication)
+  "about": false,               // optional, for apps that fill the window: no static About section (see SEO)
   "budget": { "initialKb": 300, "totalMb": 10 }, // optional, checked by `pnpm size` (see below)
   "pages": [                    // optional, further pages of a multi-page app (see "Quick tools")
     { "path": "rotate-video", "title": "Rotate & Flip Video", "description": "…", "icon": "icons/rotate-video.svg", "tags": ["…"] }
@@ -276,7 +281,10 @@ and must not assume it is at the domain root (no absolute `/foo` URLs, service w
 2. In its `package.json`: name it `@framelumo/<slug>`, add the `framelumo` field above and `build` / `dev`
    scripts (plus `test`, `lint`, `typecheck` if it has them — Turborepo runs whatever exists).
 3. Set `base: './'` and a free `server.port` in its Vite config.
-4. `pnpm install`, then `pnpm build && pnpm preview`. It appears on the home page and in the sitemap.
+4. Give its `index.html` a `<title>`, a meta description, `og:title` and `og:description` (copy an existing
+   app's), and render it with `AppShell` (`@framelumo/ui`) or give it an `<h1>` of its own.
+5. `pnpm install`, then `pnpm og` (its social preview image), then `pnpm build && pnpm preview`. It appears
+   on the home page, in the sitemap and in every other tool's About section.
 
 Shared code goes in `packages/<name>` and is added to an app with `"@framelumo/<name>": "workspace:*"`.
 
@@ -296,9 +304,10 @@ tool) with `shareTarget: true` in its `offlineServiceWorker` options.
 
 `apps/video-tools` is one Vite build with one HTML page per tool (`rotate-video/index.html`, …), so
 each task has its own URL, title and description for search engines while sharing code chunks. The
-pages are listed in `framelumo.pages`; the site build gives each a canonical link and a sitemap
-entry, and the home page lists them under "Quick tools". Deeper pages declare where the site root is
-with `<meta name="framelumo:root" content="../../">` (used by the header link and hand-offs).
+pages are listed in `framelumo.pages`; the site build gives each a canonical link, a sitemap
+entry, its own preview image and structured data, and the home page lists them under
+"Quick tools". Deeper pages declare where the site root is with
+`<meta name="framelumo:root" content="../../">` (used by the header link and hand-offs).
 
 ## Shared packages
 
@@ -386,3 +395,37 @@ relative paths.
 Note: `robots.txt` and `sitemap.xml` are only picked up by crawlers at the root of a domain. On
 `<user>.github.io/framelumo/` submit the sitemap URL in Google Search Console directly; with a custom domain
 they work as is.
+
+## SEO
+
+Titles and descriptions are written by hand in each app's `index.html` (`<title>`, meta description,
+`og:title`, `og:description`). Everything else is generated when the site is assembled
+(`scripts/seo.mjs`), from those and the `framelumo` field of each `package.json`:
+
+- **Every page:** canonical URL, `robots` (large image previews allowed), Open Graph and Twitter card tags
+  with a 1200×630 preview image, and structured data (JSON-LD): the site and its publisher on every page,
+  each tool as a free `WebApplication` with its features, and breadcrumbs. The home page lists every tool
+  (`ItemList`).
+- **Tool pages:** an About section (the page's title and description, its tags as highlights, why it is
+  private and free, and links to every other tool and quick tool). It is static HTML after `#root`, so
+  crawlers that don't run JavaScript read it too; `AppShell` moves it between the tool and the footer, and it
+  stays hidden until then. Apps that fill the window (`"about": false`) skip it.
+- **`sitemap.xml`** with each page's `<lastmod>` from the date of its app's last commit (the workflow checks
+  out the full history for that), **`robots.txt`** pointing to it, and **`llms.txt`** describing the site and
+  its tools for AI assistants.
+
+The preview images (`site-root/og/`), the logo for structured data (`site-root/logo.png`),
+`apple-touch-icon.png` and `favicon.ico` are rendered from each tool's title, description, tags, accent
+colours and preview art, with the site's fonts, and committed. Run `pnpm og` after changing any of those or
+adding a tool (it uses Google Chrome through Playwright, like the e2e tests). A page without its own image
+uses the home page's, and the build warns about it.
+
+`e2e/tests/seo.spec.ts` checks the assembled site: every page in the sitemap has one canonical URL, the
+social tags, an existing preview image and valid structured data, and every link in the About sections
+works.
+
+After deploying, add the site to [Google Search Console](https://search.google.com/search-console) and
+[Bing Webmaster Tools](https://www.bing.com/webmasters) (it can import from Search Console) and submit
+`https://framelumo.com/sitemap.xml`. The tools get no software-app rich results, which need ratings or
+reviews, so Search Console may list them as "missing aggregateRating". The breadcrumbs, site name and
+logo work without those.

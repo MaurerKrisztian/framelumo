@@ -20,6 +20,7 @@ import {
   type LibraryImport,
 } from '@framelumo/ui';
 import { extensionOf, formatBytes, formatDuration, MEDIA_ACCEPT, READABLE_FORMATS_TEXT } from '@framelumo/media';
+import { pageTitle } from '@framelumo/media/site';
 import { captionAt, isModelSize } from '@framelumo/whisper';
 import { Player, type PlayerApi } from './components/Player';
 import { GeneratePanel } from './components/GeneratePanel';
@@ -101,7 +102,7 @@ export function App() {
 
   useBeforeUnload(!!busy, 'Subtitles are still being generated.');
   useEffect(() => {
-    document.title = busy && progress?.value != null ? `${Math.round(progress.value * 100)}% · Subtitle Generator` : 'Subtitle Generator · Framelumo';
+    document.title = busy && progress?.value != null ? `${Math.round(progress.value * 100)}% · Subtitle Generator` : pageTitle;
   }, [busy, progress?.value]);
 
   const activeIndex = useMemo(() => captionAt(cues, time), [cues, time]);

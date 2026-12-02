@@ -198,6 +198,11 @@ button {
   height: 24px;
   flex: none;
 }
+.brand-title {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
 .brand-sep {
   width: 1px;
   height: 22px;
@@ -2113,6 +2118,7 @@ button {
     padding: 0 4px;
   }
   .brand span,
+  .brand-title,
   .brand-sep,
   .topbar .btn.primary span,
   .hide-mobile {

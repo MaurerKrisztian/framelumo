@@ -28,6 +28,7 @@ import { downloadFile, filterMedia, formatBytes, formatDuration, MEDIA_ACCEPT, p
 import { findGpu, gpuSettingHint } from '@framelumo/media/gpu';
 import { isModelCached } from '@framelumo/media/models';
 import { createZip } from '@framelumo/media/zip';
+import { pageTitle } from '@framelumo/media/site';
 import { pieceCount, SAMPLE_RATE } from './demucs';
 import { isMode, MODEL, OUTPUTS, type Device, type Mode, type OutputId } from './model';
 import type { SeparateRequest, SeparateResponse } from './separate.worker';
@@ -105,7 +106,7 @@ export function App() {
 
   useEffect(() => {
     const base = 'Vocal Remover · Framelumo';
-    document.title = phase.kind === 'running' && phase.step === 'separate' && phase.progress !== null ? `${Math.round(phase.progress * 100)}% · ${base}` : phase.kind === 'done' ? `✓ Done · ${base}` : base;
+    document.title = phase.kind === 'running' && phase.step === 'separate' && phase.progress !== null ? `${Math.round(phase.progress * 100)}% · ${base}` : phase.kind === 'done' ? `✓ Done · ${base}` : pageTitle;
   }, [phase]);
 
   const start = (override?: { mode?: Mode; output?: FormatId }) => {

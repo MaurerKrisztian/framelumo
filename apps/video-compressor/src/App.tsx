@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, FilePlus2, Gauge, Layers, Lock, Scissors, Trash2, Zap } from 'lucide-react';
 import { AppShell, BrowserSupport, Button, Choices, DropOverlay, DropZone, ProgressBar, Toaster, pickFiles, toast, useBeforeUnload, useFileDrop, useIncomingFiles, usePersistentState, useWebMcpTools, type LibraryImport } from '@framelumo/ui';
 import { downloadFiles, filterMedia, formatBytes, MEDIA_ACCEPT, READABLE_FORMATS_TEXT } from '@framelumo/media';
+import { pageTitle } from '@framelumo/media/site';
 import { GOALS, SettingsPanel } from './components/SettingsPanel';
 import { JobCard } from './components/JobCard';
 import { TrimDialog } from './components/TrimDialog';
@@ -59,7 +60,7 @@ export function App() {
     const base = 'Video Compressor & Converter · Framelumo';
     if (active) document.title = `${Math.round(active.progress * 100)}% · ${active.file.name}`;
     else if (done.length && !running) document.title = `✓ Done · ${base}`;
-    else document.title = base;
+    else document.title = pageTitle;
   }, [active, active?.progress, done.length, running]);
 
   const start = () => void runQueue(settings);

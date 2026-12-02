@@ -25,6 +25,7 @@ import {
 import { downloadFile } from '@framelumo/media/download';
 import { findGpu, gpuSettingHint } from '@framelumo/media/gpu';
 import { formatBytes, formatDuration } from '@framelumo/media/format';
+import { pageTitle } from '@framelumo/media/site';
 import { parseSubtitles } from '@framelumo/whisper/subtitles';
 import { AUDIO_FORMATS, encodeAudio, isAudioFormat, piecesToSrt, type AudioFormat } from './tts/audio';
 import { isEngineCached, tts, useEnginePhases, type EnginePhase } from './tts/client';
@@ -140,7 +141,7 @@ export function App() {
   useBeforeUnload(running, 'The speech is still being made.');
   useEffect(() => {
     const base = 'Text to Speech · Framelumo';
-    document.title = running && phase.total ? `${Math.round((phase.done / phase.total) * 100)}% · ${base}` : base;
+    document.title = running && phase.total ? `${Math.round((phase.done / phase.total) * 100)}% · ${base}` : pageTitle;
   }, [running, phase]);
 
   // Text files can be dropped or pasted.

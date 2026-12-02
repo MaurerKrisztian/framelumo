@@ -51,26 +51,17 @@ function quickTile(tool, page) {
         </li>`;
 }
 
-/** Renders the tool list into index.html at build time, so the page is plain static HTML (good for SEO). */
+/**
+ * Renders the tool list into index.html at build time, so the page is plain static HTML (good for SEO).
+ * Structured data, Open Graph tags and the canonical URL are added when the site is assembled
+ * (scripts/seo.mjs).
+ */
 function renderTools() {
   return {
     name: 'framelumo-tools',
     transformIndexHtml(html) {
       const tools = listTools();
       const primary = tools[0];
-      const jsonLd = {
-        '@context': 'https://schema.org',
-        '@graph': [
-          { '@type': 'WebSite', name: site.name, url: `${site.siteUrl}/`, description: site.tagline },
-          {
-            '@type': 'ItemList',
-            itemListElement: [
-              ...tools.map((t) => ({ url: `${site.siteUrl}/${t.slug}/`, name: t.title })),
-              ...tools.flatMap((t) => (t.pages ?? []).map((pg) => ({ url: `${site.siteUrl}/${t.slug}/${pg.path}/`, name: pg.title }))),
-            ].map((item, i) => ({ '@type': 'ListItem', position: i + 1, ...item })),
-          },
-        ],
-      };
       const repoLink = site.repoUrl
         ? `<a href="${esc(site.repoUrl)}" rel="noopener">GitHub</a>`
         : '';
@@ -82,8 +73,7 @@ function renderTools() {
         .replaceAll('%PRIMARY_TITLE%', primary ? esc(primary.title) : 'the tools')
         .replaceAll('<!--repo-link-->', repoLink)
         .replace('<!--tools-->', tools.map(card).join(''))
-        .replace('<!--quick-tools-->', tools.flatMap((t) => (t.pages ?? []).map((pg) => quickTile(t, pg))).join(''))
-        .replace('<!--json-ld-->', `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`);
+        .replace('<!--quick-tools-->', tools.flatMap((t) => (t.pages ?? []).map((pg) => quickTile(t, pg))).join(''));
     },
   };
 }

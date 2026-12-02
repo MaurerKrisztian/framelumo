@@ -27,7 +27,7 @@ export function TopBar() {
       <span className="brand-sep" aria-hidden="true" />
       <div className="brand">
         <img className="brand-logo" src="./favicon.svg" alt="" width={24} height={24} />
-        <span>Video Editor</span>
+        <h1 className="brand-title">Video Editor</h1>
       </div>
       <input
         className="project-name"

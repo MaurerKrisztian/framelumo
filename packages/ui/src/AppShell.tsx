@@ -52,8 +52,19 @@ export function BrandLink({ current }: { current?: string }) {
 }
 
 /**
+ * Ref of the slot between the tool and the footer: moves the page's About section into it. The
+ * section is static HTML added after #root when the site is assembled (scripts/seo.mjs), so search
+ * engines read it without running the app; it stays hidden until it is here (styles.css).
+ */
+function placeAboutSection(slot: HTMLDivElement | null) {
+  const about = document.getElementById('fl-about');
+  if (slot && about && about.parentElement !== slot) slot.appendChild(about);
+}
+
+/**
  * Page layout shared by every tool: a sticky header with a link back to the Framelumo home page,
- * the tool's name and a privacy badge, the page content, and a footer.
+ * the tool's name and a privacy badge, the page content, the page's About section (in the built
+ * site), and a footer.
  */
 export function AppShell({ title, icon, accent, actions, footer, tool, library, children }: AppShellProps) {
   const home = siteRoot();
@@ -86,6 +97,7 @@ export function AppShell({ title, icon, accent, actions, footer, tool, library, 
       <main className="fl-main" id="main">
         {children}
       </main>
+      <div className="fl-about-slot" ref={placeAboutSection} />
       <footer className="fl-footer">
         {footer ?? (
           <p>

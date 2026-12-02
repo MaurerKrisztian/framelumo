@@ -8,6 +8,7 @@
     "slug": "video-editor",
     "title": "Video Editor",
     "order": 10,
+    "about": false,
     "icon": "favicon.svg",
     "description": "Cut, trim and merge video & audio, add text, filters and transitions, then export MP4, WebM, GIF, MP3 or WAV.",
     "preview": "preview.svg",

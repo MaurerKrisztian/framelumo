@@ -26,6 +26,7 @@ import {
   type LibraryImport,
 } from '@framelumo/ui';
 import { downloadFile, filterMedia, formatBytes, formatDuration, MEDIA_ACCEPT, probe, READABLE_FORMATS_TEXT, type FormatId, type MediaInfo } from '@framelumo/media';
+import { pageTitle } from '@framelumo/media/site';
 import type { CleanRequest, CleanResponse, CleanStats } from './clean.worker';
 import { DEFAULT_OPTIONS, defaultOutput, outputChoices, sanitizeOptions, TARGETS, type CleanOptions, type Denoise, type Target } from './options';
 
@@ -81,7 +82,7 @@ export function App() {
 
   useEffect(() => {
     const base = 'Audio Cleaner · Framelumo';
-    document.title = phase.kind === 'running' ? `${Math.round(phase.progress * 100)}% · ${base}` : phase.kind === 'done' ? `✓ Done · ${base}` : base;
+    document.title = phase.kind === 'running' ? `${Math.round(phase.progress * 100)}% · ${base}` : phase.kind === 'done' ? `✓ Done · ${base}` : pageTitle;
   }, [phase]);
 
   // The latest state, for AI tools that wait for a step to finish.

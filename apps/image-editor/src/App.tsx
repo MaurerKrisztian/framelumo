@@ -42,6 +42,7 @@ import {
   type LibraryImport,
 } from '@framelumo/ui';
 import { filterMedia } from '@framelumo/media/tools';
+import { pageTitle } from '@framelumo/media/site';
 import { addImageLayer, addSticker, addText, autoEnhance, newCanvas, openImage } from './editor/actions';
 import { closeDoc, duplicateLayer, getState, redo, removeLayer, select, setTool, subscribe, undo, updateLayer, type EditorState, type Layer, type ToolId } from './editor/doc';
 import { editedName } from './editor/export';
@@ -146,7 +147,7 @@ export function App() {
   useBeforeUnload(dirty, 'Your edits are not exported yet.');
 
   useEffect(() => {
-    document.title = state.doc ? `${state.name} · Image Editor · Framelumo` : 'Image Editor — Free photo editor in your browser, no upload · Framelumo';
+    document.title = state.doc ? `${state.name} · Image Editor · Framelumo` : pageTitle;
   }, [state.doc, state.name]);
 
   const createCanvas = (w: number, h: number, bg: string | null, name: string) => {

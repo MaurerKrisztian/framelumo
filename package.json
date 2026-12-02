@@ -28,6 +28,7 @@
     "dev:object-remover": "pnpm --filter @framelumo/object-remover dev",
     "build": "turbo run build && node scripts/assemble-site.mjs",
     "assemble": "node scripts/assemble-site.mjs",
+    "og": "node scripts/og-images.mjs",
     "preview": "node scripts/preview.mjs",
     "size": "node scripts/check-size.mjs",
     "test": "turbo run test",

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AudioWaveform, Headphones, Lock, Mic, Scissors, Sparkles, Timer } from 'lucide-react';
 import { AppShell, BrowserSupport, Button, DropOverlay, DropZone, ProgressBar, Toaster, toast, useBeforeUnload, useFileDrop, useIncomingFiles, useWebMcpTools, type LibraryImport } from '@framelumo/ui';
 import { filterMedia } from '@framelumo/media/tools';
+import { pageTitle } from '@framelumo/media/site';
 import { MEDIA_TYPES, READABLE_TEXT } from './accept';
 import { editor, useEditor } from './store';
 import { Editor } from './ui/Editor';
@@ -42,7 +43,7 @@ export function App() {
 
   useEffect(() => {
     const base = 'Audio Editor · Framelumo';
-    document.title = name ? `${dirty ? '• ' : ''}${name} · ${base}` : base;
+    document.title = name ? `${dirty ? '• ' : ''}${name} · ${base}` : pageTitle;
   }, [name, dirty]);
 
   return (

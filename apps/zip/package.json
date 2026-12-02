@@ -8,6 +8,7 @@
     "slug": "zip",
     "title": "Zip & Unzip",
     "order": 65,
+    "category": "UtilitiesApplication",
     "icon": "favicon.svg",
     "description": "Make ZIP, 7Z or TAR.GZ archives, with a password if you like, and open ZIP, RAR, 7Z, TAR, GZ and more. Whole folders and huge files work, and nothing is uploaded.",
     "preview": "preview.svg",

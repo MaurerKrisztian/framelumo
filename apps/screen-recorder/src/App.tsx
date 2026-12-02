@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Infinity as InfinityIcon, Lock, MonitorPlay, Pause, Zap } from 'lucide-react';
 import { AppShell, Notice, Spinner, Toaster, useBeforeUnload, usePersistentState, useWebMcpTools } from '@framelumo/ui';
+import { pageTitle } from '@framelumo/media/site';
 import { Setup } from './components/Setup';
 import { Countdown, Recording } from './components/Recording';
 import { AreaSelector } from './components/AreaSelector';
@@ -26,7 +27,7 @@ export function App() {
   useEffect(() => {
     if (phase === 'countdown') document.title = `Recording in ${countdown}…`;
     else if (phase === 'select') document.title = 'Select the area to record · Screen Recorder';
-    else if (phase === 'setup' || phase === 'review') document.title = 'Screen Recorder · Framelumo';
+    else if (phase === 'setup' || phase === 'review') document.title = pageTitle;
   }, [phase, countdown]);
   useBeforeUnload(phase === 'recording' || phase === 'countdown' || phase === 'saving', 'A recording is in progress.');
 

@@ -8,6 +8,7 @@
     "slug": "music-visualizer",
     "title": "Music Visualizer",
     "order": 20,
+    "about": false,
     "icon": "logo.svg",
     "description": "Beat-synced visuals for any genre and podcasts. Detects kicks, BPM and drops and exports YouTube-ready MP4 videos.",
     "preview": "preview.svg",
