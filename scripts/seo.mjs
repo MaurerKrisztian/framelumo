@@ -7,13 +7,16 @@
 // - On tool pages: an "About" section with the page's description, highlights and links to every
 //   other tool, as static HTML that crawlers read without running the app. AppShell
 //   (@framelumo/ui) moves it between the tool and the footer; it stays hidden until then.
-// - sitemap.xml (with each page's last change from git), robots.txt and llms.txt.
+// - sitemap.xml (with each page's last change from git), robots.txt and llms.txt (with the WebMCP
+//   tools AI agents can call on each page).
 //
 // Text comes from each app's index.html (<title>, meta description) and package.json `framelumo`
 // field (title, description, tags, category), so there is one source for each.
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+// A TypeScript file with type-only imports: Node (22.18+) strips the types when loading it.
+import { DIRECTORY, SHARED_TOOL_NAMES } from '../packages/webmcp/src/directory.ts';
 import site from '../site.config.mjs';
 import { repoRoot } from './tools.mjs';
 
@@ -292,21 +295,38 @@ export function robotsTxt() {
   return `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`;
 }
 
-/** llms.txt (https://llmstxt.org): what the site is and where each tool is, for AI assistants. */
+/**
+ * llms.txt (https://llmstxt.org): what the site is, where each tool is and how AI agents can use
+ * it (WebMCP; the tool names come from packages/webmcp/src/directory.ts, as agents get them).
+ */
 export function llmsTxt(tools) {
-  const line = (url, title, description) => `- [${title}](${url}): ${description}`;
+  const webmcp = new Map(DIRECTORY.map((d) => [d.slug, d.tools]));
+  const names = (list) => list.map((n) => `\`${n}\``).join(', ');
+  const line = (slug, title, description) => {
+    const own = webmcp.get(slug);
+    return `- [${title}](${base}/${slug}/): ${description}${own?.length ? ` WebMCP tools: ${names(own)}.` : ''}`;
+  };
   const groups = tools
     .filter((t) => t.pages?.length)
-    .map((t) => `\n## ${t.title}\n\n${t.pages.map((pg) => line(`${base}/${t.slug}/${pg.path}/`, pg.title, pg.description)).join('\n')}\n`)
+    .map((t) => `\n## ${t.title}\n\n${t.pages.map((pg) => line(`${t.slug}/${pg.path}`, pg.title, pg.description)).join('\n')}\n`)
     .join('');
+  const shared = SHARED_TOOL_NAMES.includes('list_framelumo_tools')
+    ? `${names(SHARED_TOOL_NAMES)}. \`list_framelumo_tools\` describes every tool below with its own WebMCP tools`
+    : names(SHARED_TOOL_NAMES);
   return `# ${site.name}
 
 > ${site.tagline}
 
 Every tool runs in the browser on the visitor's own device: files are never uploaded to a server. The tools are free, with no sign-up and no watermark, and work in any modern browser on ${OPERATING_SYSTEMS.replace(/, (?=[^,]*$)/, ' and ')}.
 
+AI agents can use every tool through [WebMCP](https://webmachinelearning.github.io/webmcp/). In browsers that support it (\`document.modelContext\`), each page offers its features as WebMCP tools that run the same code as the page's buttons, on the user's device, and check their input against a JSON Schema.
+
+- Files go in and out through My files, the storage all the tools share: tools take a My files key or a URL and save their results there, so one tool's output is the next one's input.
+- Shared WebMCP tools on every page: ${shared}.
+- Each tool's own WebMCP tools are listed with it below; they are there once its page is open.
+
 ## Tools
 
-${tools.map((t) => line(`${base}/${t.slug}/`, t.title, t.description)).join('\n')}
+${tools.map((t) => line(t.slug, t.title, t.description)).join('\n')}
 ${groups}${site.repoUrl ? `\n## Optional\n\n- [Source code](${site.repoUrl}): the site is open source\n` : ''}`;
 }

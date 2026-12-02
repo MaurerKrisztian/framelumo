@@ -70,6 +70,10 @@ test('every page in the sitemap has its canonical URL, a preview image and struc
 
   const llms = await (await request.get('llms.txt')).text();
   for (const url of pages.slice(1)) expect(llms, `llms.txt lists ${url}`).toContain(`(${url})`);
+  // …and tells AI agents how to use the tools (WebMCP), with the tools shared by every page.
+  expect(llms).toContain('[WebMCP](');
+  for (const name of ['list_framelumo_tools', 'open_framelumo_tool', 'list_my_files']) expect(llms).toContain(`\`${name}\``);
+  expect(llms, 'tools list their own WebMCP tools').toMatch(/\(https:[^)]+\/zip\/\): .+ WebMCP tools: `zip_/);
 });
 
 test('tool pages link to every other page of the site, and the links work', async ({ request }) => {

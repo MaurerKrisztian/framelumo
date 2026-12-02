@@ -73,6 +73,9 @@ British voice and put it under my screen recording", "compress these videos for 
   only when it does and only after the page has rendered. Nothing is polyfilled.
 - Input is checked against each tool's JSON Schema first; problems come back as messages the agent
   can act on, and long jobs report their result when they finish.
+- [`llms.txt`](https://framelumo.com/llms.txt) tells AI assistants about WebMCP and lists every
+  tool with its WebMCP tools, from the same directory `list_framelumo_tools` returns
+  (`packages/webmcp/src/directory.ts`).
 
 ## Everything works together
 
@@ -127,7 +130,8 @@ another uses React 19 / Vite 8).
 
 ## Getting started
 
-Needs Node 22.12+ (`.nvmrc`). pnpm comes from Corepack, pinned in `package.json`:
+Needs Node 22.18+ (`.nvmrc`; the site build loads a TypeScript file directly). pnpm comes from
+Corepack, pinned in `package.json`:
 
 ```bash
 corepack enable
@@ -292,7 +296,7 @@ To let AI agents use the tool, give it a `src/webmcp.ts` that makes its tools (s
 `useWebMcpTools(() => import('./webmcp'), (m) => m.myTools(…))` in its component, so the tools load
 only in browsers with WebMCP (import nothing else from `./webmcp` except types); describe each tool
 for an agent, take files with `resolveFileInput` and save results with `saveOutput`
-(`@framelumo/webmcp/site`), and add its tool names to `DIRECTORY` in `packages/webmcp/src/site.ts`.
+(`@framelumo/webmcp/site`), and add its tool names to `DIRECTORY` in `packages/webmcp/src/directory.ts`.
 
 To accept files from outside, call `useIncomingFiles` (`@framelumo/ui`) once, give `AppShell` its
 `tool` slug and a `library` import config (for the "My files" picker), add the tool to `TOOL_ACTIONS` and
@@ -411,8 +415,8 @@ Titles and descriptions are written by hand in each app's `index.html` (`<title>
   crawlers that don't run JavaScript read it too; `AppShell` moves it between the tool and the footer, and it
   stays hidden until then. Apps that fill the window (`"about": false`) skip it.
 - **`sitemap.xml`** with each page's `<lastmod>` from the date of its app's last commit (the workflow checks
-  out the full history for that), **`robots.txt`** pointing to it, and **`llms.txt`** describing the site and
-  its tools for AI assistants.
+  out the full history for that), **`robots.txt`** pointing to it, and **`llms.txt`** describing the site,
+  its tools and the WebMCP tools AI agents can call on each page.
 
 The preview images (`site-root/og/`), the logo for structured data (`site-root/logo.png`),
 `apple-touch-icon.png` and `favicon.ico` are rendered from each tool's title, description, tags, accent
