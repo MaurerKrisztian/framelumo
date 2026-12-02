@@ -1,6 +1,6 @@
 # Music Visualizer: beat-synced visuals for any genre
 
-Demo: https://maurerkrisztian.github.io/music-visualizer/
+Demo: https://framelumo.com/music-visualizer/
 
 A browser music visualizer for **any genre and for podcasts**: hard dance (hardstyle, rawstyle, hardcore, uptempo, frenchcore), EDM and techno, lo-fi and ambient, pop, rock, hip-hop, jazz, classical, and spoken word. Drop in a track, pick a look, and export a YouTube-ready video. Everything runs locally in the browser.
 

@@ -5,29 +5,29 @@ Record, edit, retouch, voice, clean up, caption, reframe, compress and convert w
 without an account and without a watermark. Every tool works with every other one: what one tool
 makes, the next one can open.
 
-**Try it:** https://maurerkrisztian.github.io/framelumo/
+**Try it:** https://framelumo.com/
 
 ## What's in the box
 
 | Tool | What it does |
 | --- | --- |
-| [Video Editor](https://maurerkrisztian.github.io/framelumo/video-editor/) | Multi-track editor: cut, trim, text, transitions, keyframes, auto captions, export MP4/WebM/GIF |
-| [Audio Editor](https://maurerkrisztian.github.io/framelumo/audio-editor/) | Cut, trim, fade and join audio, record a voice-over, waveform and spectrogram views, effects you hear while you tweak them (EQ, compressor, reverb, echo, AI noise reduction, speed, pitch); MP3/WAV/M4A/OGG/FLAC |
-| [Image Editor](https://maurerkrisztian.github.io/framelumo/image-editor/) | Crop, straighten, GPU light & colour adjustments, 24 filters, auto-enhance, text, shapes, drawing, stickers, blur/pixelate, layers; PNG/JPG/WebP/AVIF |
-| [Text to Speech](https://maurerkrisztian.github.io/framelumo/text-to-speech/) | Natural AI voices on your device (Kokoro, Supertonic): voice-overs, dialogues with a voice per speaker, subtitles to a timed voice-over |
-| [Screen Recorder](https://maurerkrisztian.github.io/framelumo/screen-recorder/) | Screen, window, tab or an area, with a camera bubble and mic + system audio, no time limit |
-| [Video Compressor & Converter](https://maurerkrisztian.github.io/framelumo/video-compressor/) | Hit any size limit (Discord's 20 MB…), convert between MP4, WebM, MOV, MKV, GIF, MP3 |
-| [Subtitle Generator](https://maurerkrisztian.github.io/framelumo/subtitle-generator/) | Speech to subtitles with Whisper on your device, 30+ languages, SRT/VTT or burned in |
-| [Audio Cleaner](https://maurerkrisztian.github.io/framelumo/audio-cleaner/) | AI noise removal, leveler, -16/-14 LUFS loudness, shorter pauses, for audio and videos |
-| [Social Reframe](https://maurerkrisztian.github.io/framelumo/social-reframe/) | Landscape to 9:16 / 1:1 / 4:5 for Shorts, Reels and TikTok; the crop follows faces |
-| [Background Remover](https://maurerkrisztian.github.io/framelumo/background-remover/) | Cut out people, products and pets; transparent PNG, colour, blur or a new photo |
-| [Image Compressor](https://maurerkrisztian.github.io/framelumo/image-compressor/) | JPG, PNG, WebP and AVIF with the Squoosh codecs, to a quality or a size limit, in batches |
-| [Music Visualizer](https://maurerkrisztian.github.io/framelumo/music-visualizer/) | Beat-synced music visualizer: 50+ looks, kick and drop detection, MP4 export |
-| [Vocal Remover](https://maurerkrisztian.github.io/framelumo/vocal-remover/) | Vocals and instrumental (karaoke) or four stems with HT-Demucs on your device; videos keep their picture |
-| [Object Remover](https://maurerkrisztian.github.io/framelumo/object-remover/) | Paint over people, objects or blemishes and LaMa fills them in, at full resolution, with undo |
-| [Image Upscaler](https://maurerkrisztian.github.io/framelumo/image-upscaler/) | 2× or 4× with Real-ESRGAN on your device, before/after compare, batch + ZIP |
-| [Zip & Unzip](https://maurerkrisztian.github.io/framelumo/zip/) | Make ZIP, 7Z, TAR.GZ (AES-256 passwords, folders, huge files); open ZIP, RAR, 7Z, TAR, XZ, ZST, ISO… |
-| [Quick video tools](https://maurerkrisztian.github.io/framelumo/video-tools/) | Rotate & flip, remove audio, change speed, merge, extract frames, media info |
+| [Video Editor](https://framelumo.com/video-editor/) | Multi-track editor: cut, trim, text, transitions, keyframes, auto captions, export MP4/WebM/GIF |
+| [Audio Editor](https://framelumo.com/audio-editor/) | Cut, trim, fade and join audio, record a voice-over, waveform and spectrogram views, effects you hear while you tweak them (EQ, compressor, reverb, echo, AI noise reduction, speed, pitch); MP3/WAV/M4A/OGG/FLAC |
+| [Image Editor](https://framelumo.com/image-editor/) | Crop, straighten, GPU light & colour adjustments, 24 filters, auto-enhance, text, shapes, drawing, stickers, blur/pixelate, layers; PNG/JPG/WebP/AVIF |
+| [Text to Speech](https://framelumo.com/text-to-speech/) | Natural AI voices on your device (Kokoro, Supertonic): voice-overs, dialogues with a voice per speaker, subtitles to a timed voice-over |
+| [Screen Recorder](https://framelumo.com/screen-recorder/) | Screen, window, tab or an area, with a camera bubble and mic + system audio, no time limit |
+| [Video Compressor & Converter](https://framelumo.com/video-compressor/) | Hit any size limit (Discord's 20 MB…), convert between MP4, WebM, MOV, MKV, GIF, MP3 |
+| [Subtitle Generator](https://framelumo.com/subtitle-generator/) | Speech to subtitles with Whisper on your device, 30+ languages, SRT/VTT or burned in |
+| [Audio Cleaner](https://framelumo.com/audio-cleaner/) | AI noise removal, leveler, -16/-14 LUFS loudness, shorter pauses, for audio and videos |
+| [Social Reframe](https://framelumo.com/social-reframe/) | Landscape to 9:16 / 1:1 / 4:5 for Shorts, Reels and TikTok; the crop follows faces |
+| [Background Remover](https://framelumo.com/background-remover/) | Cut out people, products and pets; transparent PNG, colour, blur or a new photo |
+| [Image Compressor](https://framelumo.com/image-compressor/) | JPG, PNG, WebP and AVIF with the Squoosh codecs, to a quality or a size limit, in batches |
+| [Music Visualizer](https://framelumo.com/music-visualizer/) | Beat-synced music visualizer: 50+ looks, kick and drop detection, MP4 export |
+| [Vocal Remover](https://framelumo.com/vocal-remover/) | Vocals and instrumental (karaoke) or four stems with HT-Demucs on your device; videos keep their picture |
+| [Object Remover](https://framelumo.com/object-remover/) | Paint over people, objects or blemishes and LaMa fills them in, at full resolution, with undo |
+| [Image Upscaler](https://framelumo.com/image-upscaler/) | 2× or 4× with Real-ESRGAN on your device, before/after compare, batch + ZIP |
+| [Zip & Unzip](https://framelumo.com/zip/) | Make ZIP, 7Z, TAR.GZ (AES-256 passwords, folders, huge files); open ZIP, RAR, 7Z, TAR, XZ, ZST, ISO… |
+| [Quick video tools](https://framelumo.com/video-tools/) | Rotate & flip, remove audio, change speed, merge, extract frames, media info |
 
 ## Why tools that run in the browser?
 
@@ -119,7 +119,7 @@ A monorepo of client-side web tools, built into **one static website** and deplo
 | `/zip/`                  | `apps/zip`                | zip.js, a TAR writer/reader, browser gzip, 7-Zip in WebAssembly      |
 | `/video-tools/…`         | `apps/video-tools`        | Quick tools, one page each (a multi-page Vite app)                   |
 
-Until a custom domain is set the site lives at `https://maurerkrisztian.github.io/framelumo/`.
+The site is live at `https://framelumo.com/` (GitHub Pages, DNS on Cloudflare).
 
 **Stack:** [pnpm workspaces](https://pnpm.io/workspaces) + [Turborepo](https://turborepo.com) (task running and caching).
 Each app is an independent Vite project with its own dependencies (one app can stay on React 18 / Vite 5 while
@@ -358,12 +358,17 @@ One-time setup: **Settings → Pages → Build and deployment → Source: GitHub
 
 ### Custom domain
 
-1. Point the domain at GitHub Pages (a `CNAME` DNS record for `www` → `<user>.github.io`).
-2. In **Settings → Secrets and variables → Actions → Variables**, add
-   `SITE_URL` = `https://www.yourdomain.com` and `CUSTOM_DOMAIN` = `www.yourdomain.com`
-   (or change the defaults in `site.config.mjs`).
-3. Push. The build writes `dist/CNAME` and uses the domain for canonical links and the sitemap.
-   Then turn on **Enforce HTTPS** in the Pages settings.
+The site is served at `framelumo.com`, with `www.framelumo.com` redirecting to it. How it is wired:
+
+1. **DNS (Cloudflare, all records "DNS only", not proxied):** `A` records on `@` →
+   `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`; `AAAA` records on `@` →
+   `2606:50c0:8000::153` … `2606:50c0:8003::153`; `CNAME` `www` → `maurerkrisztian.github.io`.
+   Turning on Cloudflare's proxy would stop GitHub from renewing the HTTPS certificate.
+2. **Settings → Pages → Custom domain:** `framelumo.com`, with **Enforce HTTPS** on. With a GitHub Actions
+   deploy this setting is what counts; the `dist/CNAME` file is only informational.
+3. **Settings → Secrets and variables → Actions → Variables:** `SITE_URL` = `https://framelumo.com` and
+   `CUSTOM_DOMAIN` = `framelumo.com` (the same values are the defaults in `site.config.mjs`). The build uses
+   them for canonical links, `og:url`, the sitemap and `dist/CNAME`.
 
 ## Subfolders vs. subdomains
 
