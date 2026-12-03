@@ -9,6 +9,7 @@ export type MediaKind = 'video' | 'audio' | 'image' | 'pdf';
 export type ToolSlug =
   | 'video-editor'
   | 'audio-editor'
+  | 'music-mixer'
   | 'image-editor'
   | 'text-to-speech'
   | 'video-compressor'
@@ -77,6 +78,7 @@ export const TOOL_ACTIONS: ToolAction[] = [
   { id: 'vocal-remover', slug: 'vocal-remover', label: 'Separate vocals and music', hint: 'Karaoke, a cappella or stems with AI', accepts: ['audio', 'video'], group: 'main' },
   { id: 'social-reframe', slug: 'social-reframe', label: 'Reframe for Shorts & Reels', hint: 'Vertical 9:16 that follows faces', accepts: ['video'], group: 'main' },
   { id: 'music-visualizer', slug: 'music-visualizer', label: 'Make a visualizer video', hint: 'Beat-synced visuals for the track', accepts: ['audio'], group: 'main' },
+  { id: 'music-mixer', slug: 'music-mixer', label: 'Mix with other songs', hint: 'A seamless, beat-matched DJ mix', accepts: ['audio'], group: 'main' },
   { id: 'image-editor', slug: 'image-editor', label: 'Edit in Image Editor', hint: 'Crop, adjust, filters, text and drawing', accepts: ['image'], group: 'main' },
   { id: 'background-remover', slug: 'background-remover', label: 'Remove the background', hint: 'Transparent PNG with on-device AI', accepts: ['image'], group: 'main' },
   { id: 'object-remover', slug: 'object-remover', label: 'Remove objects', hint: 'Paint over things and AI erases them', accepts: ['image'], group: 'main' },
@@ -149,6 +151,7 @@ export function filterMedia<T extends { type: string; name: string }>(files: T[]
 export const TOOL_TITLES: Record<string, string> = {
   'video-editor': 'Video Editor',
   'audio-editor': 'Audio Editor',
+  'music-mixer': 'Music Mixer',
   'image-editor': 'Image Editor',
   'text-to-speech': 'Text to Speech',
   'video-compressor': 'Video Compressor',

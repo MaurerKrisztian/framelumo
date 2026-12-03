@@ -13,6 +13,7 @@ makes, the next one can open.
 | --- | --- |
 | [Video Editor](https://framelumo.com/video-editor/) | Multi-track editor: cut, trim, text, transitions, keyframes, auto captions, export MP4/WebM/GIF |
 | [Audio Editor](https://framelumo.com/audio-editor/) | Cut, trim, fade and join audio, record a voice-over, waveform and spectrogram views, effects you hear while you tweak them (EQ, compressor, reverb, echo, AI noise reduction, speed, pitch); MP3/WAV/M4A/OGG/FLAC |
+| [Music Mixer](https://framelumo.com/music-mixer/) | Mix songs into one seamless track: tempo, beats and key detected, smooth song order, beat-matched transitions (blend, bass swap, filter, echo out), even loudness; mixes of any length to MP3/WAV/M4A/OGG/FLAC with a tracklist and CUE sheet |
 | [Image Editor](https://framelumo.com/image-editor/) | Crop, straighten, GPU light & colour adjustments, 24 filters, auto-enhance, text, shapes, drawing, stickers, blur/pixelate, layers; PNG/JPG/WebP/AVIF |
 | [Text to Speech](https://framelumo.com/text-to-speech/) | Natural AI voices on your device (Kokoro, Supertonic): voice-overs, dialogues with a voice per speaker, subtitles to a timed voice-over |
 | [Screen Recorder](https://framelumo.com/screen-recorder/) | Screen, window, tab or an area, with a camera bubble and mic + system audio, no time limit |
@@ -107,6 +108,7 @@ A monorepo of client-side web tools, built into **one static website** and deplo
 | `/`                      | `apps/home`               | Tool list, quick tools, PDF tools, My files & storage                |
 | `/video-editor/`         | `apps/video-editor`       | Multi-track video & audio editor                                     |
 | `/audio-editor/`         | `apps/audio-editor`       | Waveform editor: piece-table edits, Web Audio live effects, RNNoise   |
+| `/music-mixer/`          | `apps/music-mixer`        | DJ mixer: beat/key analysis, beat-matched rendering in a worker → AudioWorklet, streamed export |
 | `/image-editor/`         | `apps/image-editor`       | Photo editor and design canvas: WebGL2 pipeline, Canvas 2D layers    |
 | `/text-to-speech/`       | `apps/text-to-speech`     | Kokoro and Supertonic voices (Transformers.js) in a worker           |
 | `/music-visualizer/`     | `apps/music-visualizer`   | Beat-synced music visualizer                                         |
@@ -154,7 +156,8 @@ pnpm dev:video-editor            # one app (also dev:home, dev:music-visualizer,
 Dev ports: home 5170, video-editor 5173, music-visualizer 5174, video-compressor 5175,
 subtitle-generator 5176, screen-recorder 5177, image-compressor 5178, background-remover 5179,
 audio-cleaner 5180, social-reframe 5181, video-tools 5182, image-editor 5183, text-to-speech 5184,
-zip 5185, vocal-remover 5186, image-upscaler 5187, object-remover 5188, audio-editor 5189, pdf 5190.
+zip 5185, vocal-remover 5186, image-upscaler 5187, object-remover 5188, audio-editor 5189, pdf 5190,
+music-mixer 5191.
 
 ```bash
 pnpm build                       # build all apps, then assemble them into dist/
@@ -202,6 +205,7 @@ passwords, form values).
 | `video-tools` | Media info, remove audio, rotate, 2× speed, merge two clips, extract frames |
 | `audio-cleaner` | Noise removal + -16 LUFS, with the voice still in time; shortening a long pause |
 | `music-visualizer` | Tempo detection (120 BPM), MP4 render |
+| `music-mixer` | Tempo detection of three songs, ordering by tempo, playback, beat-matched MP3 export with tracklist and CUE sheet; a transition edit and undo; the mix reopening after a reload, its songs found again by name and size |
 | `screen-recorder` | Record Chrome's fake screen with sound to MP4 |
 | `subtitle-generator` | Import SRT, edit, export SRT/VTT; burn captions into the video |
 | `social-reframe` | Landscape to 9:16 MP4 |

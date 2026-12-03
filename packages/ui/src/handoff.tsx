@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Combine,
   Crop,
+  Disc3,
   Eraser,
   FileArchive,
   FileCog,
@@ -54,6 +55,7 @@ import { toast } from './overlays';
 const ICONS: Record<string, LucideIcon> = {
   'video-editor': Scissors,
   'audio-editor': AudioWaveform,
+  'music-mixer': Disc3,
   'image-editor': Palette,
   'video-compressor': Minimize2,
   'video-compressor:discord': MessageCircle,

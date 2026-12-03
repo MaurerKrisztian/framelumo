@@ -109,6 +109,13 @@ export const DIRECTORY: DirectoryEntry[] = [
     tools: ['audio_editor_open_file', 'audio_editor_get_state', 'audio_editor_select', 'audio_editor_edit', 'audio_editor_list_effects', 'audio_editor_apply_effect', 'audio_editor_save'],
   },
   {
+    slug: 'music-mixer',
+    title: 'Music Mixer',
+    does: 'Mixes songs into one seamless DJ-style track of any length: detects tempo, beats and key, orders songs for smooth tempo and key changes, beat-matches transitions (blend, bass swap, filter sweep, echo out, cut or gap), evens out loudness, and exports MP3, WAV, M4A, OGG or FLAC with a tracklist and CUE sheet.',
+    accepts: ['audio'],
+    tools: ['mixer_add_song', 'mixer_get_state', 'mixer_order', 'mixer_set_transition', 'mixer_set_song', 'mixer_set_mix', 'mixer_playback', 'mixer_get_tracklist', 'mixer_export'],
+  },
+  {
     slug: 'vocal-remover',
     title: 'Vocal Remover',
     does: 'Separates a song or a video\'s sound with AI on the device (HT-Demucs): vocals and instrumental (karaoke), or vocals, drums, bass and other. Videos keep their picture with the new sound.',

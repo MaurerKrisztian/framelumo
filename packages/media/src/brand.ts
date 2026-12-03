@@ -22,6 +22,7 @@ interface BrandTool {
 export const BRAND_TOOLS: BrandTool[] = [
   { slug: 'video-editor', title: 'Video Editor', icon: 'favicon.svg' },
   { slug: 'audio-editor', title: 'Audio Editor', icon: 'favicon.svg' },
+  { slug: 'music-mixer', title: 'Music Mixer', icon: 'favicon.svg' },
   { slug: 'image-editor', title: 'Image Editor', icon: 'favicon.svg' },
   { slug: 'music-visualizer', title: 'Music Visualizer', icon: 'logo.svg' },
   { slug: 'video-compressor', title: 'Video Compressor', icon: 'favicon.svg' },

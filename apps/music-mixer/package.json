@@ -1,0 +1,54 @@
+{
+  "name": "@framelumo/music-mixer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A music mixer that runs in the browser: put songs in order, get beat-matched transitions (blend, bass swap, filter, echo out), even loudness, and export mixes of any length as MP3, WAV, M4A, OGG or FLAC.",
+  "type": "module",
+  "framelumo": {
+    "slug": "music-mixer",
+    "title": "Music Mixer",
+    "order": 13,
+    "icon": "favicon.svg",
+    "description": "Mix songs into one seamless track. BPM, key and beats are detected for you, transitions are beat-matched (blend, bass swap, filter, echo out), loudness is evened out, and mixes of any length export as MP3, WAV, M4A, OGG or FLAC.",
+    "preview": "preview.svg",
+    "accent": [
+      "#2dd4bf",
+      "#f59e0b"
+    ],
+    "tags": [
+      "Auto BPM & key",
+      "Beat-matched",
+      "DJ transitions",
+      "Hour-long mixes",
+      "Tracklist"
+    ],
+    "budget": {
+      "initialKb": 240,
+      "totalMb": 10
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "@framelumo/webmcp": "workspace:*",
+    "lucide-react": "1.73.0",
+    "mediabunny": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

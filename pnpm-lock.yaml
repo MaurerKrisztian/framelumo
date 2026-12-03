@@ -523,6 +523,49 @@ importers:
         specifier: 8.3.8
         version: 8.3.8(@types/node@26.6.11)
 
+  apps/music-mixer:
+    dependencies:
+      '@framelumo/media':
+        specifier: workspace:*
+        version: link:../../packages/media
+      '@framelumo/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@framelumo/webmcp':
+        specifier: workspace:*
+        version: link:../../packages/webmcp
+      lucide-react:
+        specifier: 1.73.0
+        version: 1.73.0(@types/react@19.3.0)(react@19.3.1)
+      mediabunny:
+        specifier: 1.66.0
+        version: 1.66.0
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-react':
+        specifier: 6.3.0
+        version: 6.3.0(vite@8.3.8(@types/node@26.6.11))
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vite:
+        specifier: 8.3.8
+        version: 8.3.8(@types/node@26.6.11)
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@types/node@26.6.11)(vite@8.3.8(@types/node@26.6.11))
+
   apps/music-visualizer:
     dependencies:
       '@fontsource/anton':
