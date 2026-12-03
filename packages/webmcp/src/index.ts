@@ -78,6 +78,7 @@ export class ToolError extends Error {
 // The browser API
 // ---------------------------------------------------------------------------
 
+import type { MediaKind } from '@framelumo/media/tools';
 import { modelContext } from './detect';
 
 export { modelContext, webmcpAvailable } from './detect';
@@ -368,8 +369,8 @@ export function waitFor<T>(check: () => T | null | undefined | false, opts: { ti
 // ---------------------------------------------------------------------------
 
 /** Input properties for a tool that opens a file: a My files key, or a URL. */
-export function fileInputProperties(kinds: ('video' | 'audio' | 'image')[]): Record<string, JsonSchema> {
-  const what = kinds.length ? kinds.join(' or ') : 'file';
+export function fileInputProperties(kinds: MediaKind[]): Record<string, JsonSchema> {
+  const what = kinds.length ? kinds.map((k) => (k === 'pdf' ? 'PDF' : k)).join(' or ') : 'file';
   return {
     file: { type: 'string', description: `The ${what} to use: the "key" of an item in My files (see list_my_files), e.g. "saved:lx3k2a9f". Its exact name works too.` },
     url: { type: 'string', description: `Or a URL to fetch the ${what} from (https: or data:). The site must allow downloads from other pages (CORS).` },

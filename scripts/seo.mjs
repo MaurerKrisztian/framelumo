@@ -197,7 +197,7 @@ export function withHead(html, p, ctx) {
   if (!head.ogDescription && head.description) tags.push(`<meta property="og:description" content="${attr(head.description)}" />`);
   if (p.image) {
     const alt = p.app.root
-      ? `${site.name}: ${ctx.tools.length} free tools for video, audio and images that run in your browser`
+      ? `${site.name}: ${ctx.tools.length} free tools for video, audio, images and PDFs that run in your browser`
       : `${it.title}: ${firstSentence(it.description)}`;
     tags.push(
       `<meta property="og:image" content="${attr(`${base}/${p.image}`)}" />`,

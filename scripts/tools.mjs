@@ -14,8 +14,13 @@ const appsDir = join(repoRoot, 'apps');
  *   category  schema.org applicationCategory of the tool (default 'MultimediaApplication')
  *   about     false for apps that fill the window, which have no room for the static About section
  *             that tool pages get (see scripts/seo.mjs)
+ * and the home page:
+ *   homeSection  lists the app's pages in a section of their own (with a link in the menu) instead
+ *                of among the quick tools, for apps with many pages (the PDF tools)
+ * @typedef {{ eyebrow?: string, title?: string, lead?: string }} HomeSection
  * @typedef {{ slug: string, title: string, description: string, order?: number, root?: boolean, pages?: ToolPage[],
- *   icon?: string, preview?: string, accent?: string | string[], tags?: string[], category?: string, about?: boolean }} ToolMeta
+ *   icon?: string, preview?: string, accent?: string | string[], tags?: string[], category?: string, about?: boolean,
+ *   homeSection?: HomeSection }} ToolMeta
  * @typedef {ToolMeta & { name: string, dir: string }} Tool
  */
 

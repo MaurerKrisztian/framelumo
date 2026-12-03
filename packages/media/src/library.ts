@@ -34,6 +34,8 @@ export interface LibraryItem {
   duration?: number;
   width?: number;
   height?: number;
+  /** Number of pages, for PDFs. */
+  pages?: number;
   /** Hand-offs are removed after a day unless kept. */
   temporary: boolean;
   /** Where the data lives (hand-offs to other tools reuse it without copying). */
@@ -51,6 +53,7 @@ interface SavedMeta {
   duration?: number;
   width?: number;
   height?: number;
+  pages?: number;
 }
 
 /** The screen recorder's metadata format (apps/screen-recorder/src/recorder/library.ts). */
@@ -134,6 +137,7 @@ export async function listLibrary(opts: { temporary?: boolean } = {}): Promise<L
       duration: meta.duration,
       width: meta.width,
       height: meta.height,
+      pages: meta.pages,
       temporary: false,
       path,
       thumbPath: [LIB, e.name, 'thumb.jpg'],
@@ -287,8 +291,12 @@ async function mediaDetails(file: File): Promise<Details> {
 
 let persistAsked = false;
 
-/** Keeps a copy of `file` in My files. `from` is the slug of the tool that made it. */
-export async function saveToLibrary(file: File, opts: { from?: string; name?: string } = {}): Promise<LibraryItem> {
+/**
+ * Keeps a copy of `file` in My files. `from` is the slug of the tool that made it. Pictures and
+ * videos get their thumbnail and size here; tools that know more about their files (e.g. the page
+ * count and first page of a PDF) can pass `thumb` and `pages`.
+ */
+export async function saveToLibrary(file: File, opts: { from?: string; name?: string; thumb?: Blob; pages?: number } = {}): Promise<LibraryItem> {
   if (!(await storageSupported())) throw new Error('This browser can’t keep files (on-device storage is off, e.g. in a private window).');
   if (!persistAsked) {
     persistAsked = true;
@@ -298,9 +306,9 @@ export async function saveToLibrary(file: File, opts: { from?: string; name?: st
   const name = safeFilename(opts.name ?? file.name, 'file');
   try {
     await writeBlob([LIB, id, 'data'], file);
-    const details = await mediaDetails(file);
+    const details: Details = opts.thumb ? { thumb: opts.thumb } : await mediaDetails(file);
     if (details.thumb) await writeBlob([LIB, id, 'thumb.jpg'], details.thumb).catch(() => {});
-    const meta: SavedMeta = { id, name, type: file.type, size: file.size, createdAt: Date.now(), from: opts.from, duration: details.duration, width: details.width, height: details.height };
+    const meta: SavedMeta = { id, name, type: file.type, size: file.size, createdAt: Date.now(), from: opts.from, duration: details.duration, width: details.width, height: details.height, pages: opts.pages };
     // Written last: an item only appears once its data is complete.
     await writeJson([LIB, id, 'meta.json'], meta);
     notifyLibraryChange();
@@ -317,6 +325,7 @@ export async function saveToLibrary(file: File, opts: { from?: string; name?: st
       duration: meta.duration,
       width: meta.width,
       height: meta.height,
+      pages: meta.pages,
       temporary: false,
       path: [LIB, id, 'data'],
       thumbPath: [LIB, id, 'thumb.jpg'],

@@ -51,6 +51,25 @@ function quickTile(tool, page) {
         </li>`;
 }
 
+/** Id of the home page section of a tool that has one (`homeSection` in its framelumo field). */
+const sectionId = (tool) => `${tool.slug}-tools`;
+
+/** A section of its own for the pages of a tool with many of them (e.g. the PDF tools). */
+function pageSection(tool) {
+  const s = tool.homeSection;
+  const id = esc(sectionId(tool));
+  return `
+      <section id="${id}" class="section" aria-labelledby="${id}-heading">
+        <div class="section-head">
+          <p class="eyebrow">${esc(s.eyebrow ?? tool.title)}</p>
+          <h2 id="${id}-heading">${esc(s.title ?? tool.title)}</h2>
+          ${s.lead ? `<p class="section-lead">${esc(s.lead)}</p>` : ''}
+        </div>
+        <ul class="quick">${(tool.pages ?? []).map((pg) => quickTile(tool, pg)).join('')}</ul>
+        <p class="section-more"><a class="btn btn-ghost" href="./${esc(tool.slug)}/">Open ${esc(tool.title)} <span aria-hidden="true">→</span></a></p>
+      </section>`;
+}
+
 /**
  * Renders the tool list into index.html at build time, so the page is plain static HTML (good for SEO).
  * Structured data, Open Graph tags and the canonical URL are added when the site is assembled
@@ -61,6 +80,8 @@ function renderTools() {
     name: 'framelumo-tools',
     transformIndexHtml(html) {
       const tools = listTools();
+      const sections = tools.filter((t) => t.homeSection && t.pages?.length);
+      const quick = tools.filter((t) => !sections.includes(t));
       const primary = tools[0];
       const repoLink = site.repoUrl
         ? `<a href="${esc(site.repoUrl)}" rel="noopener">GitHub</a>`
@@ -73,7 +94,10 @@ function renderTools() {
         .replaceAll('%PRIMARY_TITLE%', primary ? esc(primary.title) : 'the tools')
         .replaceAll('<!--repo-link-->', repoLink)
         .replace('<!--tools-->', tools.map(card).join(''))
-        .replace('<!--quick-tools-->', tools.flatMap((t) => (t.pages ?? []).map((pg) => quickTile(t, pg))).join(''));
+        // Tools with a section of their own list their pages there; the others' pages are quick tools.
+        .replace('<!--quick-tools-->', quick.flatMap((t) => (t.pages ?? []).map((pg) => quickTile(t, pg))).join(''))
+        .replace('<!--tool-sections-->', sections.map(pageSection).join(''))
+        .replace('<!--section-links-->', sections.map((t) => `<a href="#${esc(sectionId(t))}">${esc(t.homeSection.eyebrow ?? t.title)}</a>`).join(''));
     },
   };
 }

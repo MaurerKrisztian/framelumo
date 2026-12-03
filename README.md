@@ -1,7 +1,7 @@
 # Framelumo
 
-**A free creative toolkit for video, audio and images that runs entirely in your browser.**
-Record, edit, retouch, voice, clean up, caption, reframe, compress and convert without uploading a single file,
+**A free creative toolkit for video, audio, images and PDFs that runs entirely in your browser.**
+Record, edit, retouch, voice, clean up, caption, reframe, compress, convert, merge and sign without uploading a single file,
 without an account and without a watermark. Every tool works with every other one: what one tool
 makes, the next one can open.
 
@@ -28,6 +28,7 @@ makes, the next one can open.
 | [Image Upscaler](https://framelumo.com/image-upscaler/) | 2× or 4× with Real-ESRGAN on your device, before/after compare, batch + ZIP |
 | [Zip & Unzip](https://framelumo.com/zip/) | Make ZIP, 7Z, TAR.GZ (AES-256 passwords, folders, huge files); open ZIP, RAR, 7Z, TAR, XZ, ZST, ISO… |
 | [Quick video tools](https://framelumo.com/video-tools/) | Rotate & flip, remove audio, change speed, merge, extract frames, media info |
+| [PDF Tools](https://framelumo.com/pdf/) | 20 PDF tools in one place: merge, split, organize, compress, edit (text, pictures, shapes, highlights), sign, fill in forms, redact, crop, page numbers, watermarks, protect/unlock, PDF ↔ JPG/PNG, PDF to text |
 
 ## Why tools that run in the browser?
 
@@ -103,7 +104,7 @@ A monorepo of client-side web tools, built into **one static website** and deplo
 
 | URL                      | Source                    | What it is                                                           |
 | ------------------------ | ------------------------- | -------------------------------------------------------------------- |
-| `/`                      | `apps/home`               | Tool list, quick tools, My files & storage                           |
+| `/`                      | `apps/home`               | Tool list, quick tools, PDF tools, My files & storage                |
 | `/video-editor/`         | `apps/video-editor`       | Multi-track video & audio editor                                     |
 | `/audio-editor/`         | `apps/audio-editor`       | Waveform editor: piece-table edits, Web Audio live effects, RNNoise   |
 | `/image-editor/`         | `apps/image-editor`       | Photo editor and design canvas: WebGL2 pipeline, Canvas 2D layers    |
@@ -121,6 +122,7 @@ A monorepo of client-side web tools, built into **one static website** and deplo
 | `/image-upscaler/`       | `apps/image-upscaler`     | Real-ESRGAN in tiles (ONNX Runtime Web)                              |
 | `/zip/`                  | `apps/zip`                | zip.js, a TAR writer/reader, browser gzip, 7-Zip in WebAssembly      |
 | `/video-tools/…`         | `apps/video-tools`        | Quick tools, one page each (a multi-page Vite app)                   |
+| `/pdf/…`                 | `apps/pdf`                | PDF tools, one page each: pdf.js to view, pdf-lib in a worker to edit |
 
 The site is live at `https://framelumo.com/` (GitHub Pages, DNS on Cloudflare).
 
@@ -152,7 +154,7 @@ pnpm dev:video-editor            # one app (also dev:home, dev:music-visualizer,
 Dev ports: home 5170, video-editor 5173, music-visualizer 5174, video-compressor 5175,
 subtitle-generator 5176, screen-recorder 5177, image-compressor 5178, background-remover 5179,
 audio-cleaner 5180, social-reframe 5181, video-tools 5182, image-editor 5183, text-to-speech 5184,
-zip 5185, vocal-remover 5186, image-upscaler 5187, object-remover 5188, audio-editor 5189.
+zip 5185, vocal-remover 5186, image-upscaler 5187, object-remover 5188, audio-editor 5189, pdf 5190.
 
 ```bash
 pnpm build                       # build all apps, then assemble them into dist/
@@ -187,7 +189,8 @@ Run any script of one app with `pnpm --filter @framelumo/<app> <script>`, for ex
 in a real browser, against the assembled site (`dist/`, served under `/framelumo/` like GitHub
 Pages): open a file, run the tool's main job, download the result and check it. Results are
 checked outside the page: videos with Mediabunny in Node (container, codecs, size, length),
-pictures by their pixels, ZIPs by their contents.
+pictures by their pixels, ZIPs by their contents, PDFs with pdf.js in Node (pages, text, pictures,
+passwords, form values).
 
 | Spec | Covers |
 | --- | --- |
@@ -203,6 +206,7 @@ pictures by their pixels, ZIPs by their contents.
 | `subtitle-generator` | Import SRT, edit, export SRT/VTT; burn captions into the video |
 | `social-reframe` | Landscape to 9:16 MP4 |
 | `image-compressor` | JPG → smaller WebP; batch under 20 kB each as a ZIP |
+| `pdf` | Open files on the hub, merge them, compress the result via "Continue with"; split into a ZIP; turn and delete pages; compress photos; pictures → PDF → JPGs; add text; sign; fill in a form; password on and off; page numbers; watermark; redact emails; save the text; change title and author |
 | `my-files` | Save to My files, find it on the home page, open it in another tool; "Open in…" hand-off |
 | `gpu` | A software WebGPU adapter isn't taken for a graphics card; the no-GPU notice and the Linux flags hint |
 | `ai` (opt-in) | Background removal, text to speech, speech to subtitles with Whisper |
@@ -241,7 +245,7 @@ E2E_AI=1 E2E_GPU=1 pnpm --filter @framelumo/e2e e2e tests/ai.spec.ts   # the sam
 - Headless Chrome draws WebGL in software, so the music visualizer test renders only half a second.
 - Fixtures are small committed files in `e2e/fixtures/` (regenerate them with
   `pnpm --filter @framelumo/e2e fixtures`, needs ffmpeg); audio clips are synthesized in
-  `e2e/support/media.ts`.
+  `e2e/support/media.ts`, PDFs with pdf-lib in `e2e/support/pdf.ts`.
 - On failure, the trace and a screenshot are in `e2e/test-results/`;
   `pnpm --filter @framelumo/e2e e2e:report` opens the HTML report.
 

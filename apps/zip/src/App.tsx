@@ -75,7 +75,7 @@ export function App() {
 
   const dragging = useItemDrop(route);
   useIncomingFiles((r) => route(r.files.map((file) => ({ path: file.name, file }))));
-  const library: LibraryImport = { accept: ['video', 'audio', 'image'], multiple: true, onFiles: (files) => route(files.map((file) => ({ path: file.name, file }))) };
+  const library: LibraryImport = { accept: ['video', 'audio', 'image', 'pdf'], multiple: true, onFiles: (files) => route(files.map((file) => ({ path: file.name, file }))) };
 
   useWebMcpTools(loadAgentTools, (m) =>
     m.zipTools({

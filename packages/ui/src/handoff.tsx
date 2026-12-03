@@ -7,13 +7,26 @@ import {
   Check,
   ChevronDown,
   Combine,
+  Crop,
   Eraser,
   FileArchive,
+  FileCog,
+  FileDown,
+  FileImage,
+  FileMinus,
+  FileOutput,
+  FilePen,
+  FilePlus2,
+  FileText,
   FolderPlus,
   Gauge,
+  Hash,
   ImageDown,
   Images,
   Info,
+  LayoutGrid,
+  Lock,
+  LockOpen,
   Maximize2,
   MessageCircle,
   MicVocal,
@@ -22,7 +35,10 @@ import {
   Palette,
   RotateCw,
   Scissors,
+  Signature,
   Smartphone,
+  SquareCheck,
+  Stamp,
   VolumeX,
   WandSparkles,
   type LucideIcon,
@@ -57,6 +73,26 @@ const ICONS: Record<string, LucideIcon> = {
   'video-tools/merge-videos': Combine,
   'video-tools/extract-frames': Images,
   'video-tools/media-info': Info,
+  'pdf/image-to-pdf': FilePlus2,
+  'pdf/edit-pdf': FilePen,
+  'pdf/sign-pdf': Signature,
+  'pdf/fill-pdf-form': SquareCheck,
+  'pdf/compress-pdf': FileDown,
+  'pdf/merge-pdf': Combine,
+  'pdf/split-pdf': Scissors,
+  'pdf/organize-pdf': LayoutGrid,
+  'pdf/pdf-to-image': FileImage,
+  'pdf/protect-pdf': Lock,
+  'pdf/rotate-pdf': RotateCw,
+  'pdf/add-page-numbers': Hash,
+  'pdf/watermark-pdf': Stamp,
+  'pdf/extract-pdf-pages': FileOutput,
+  'pdf/delete-pdf-pages': FileMinus,
+  'pdf/crop-pdf': Crop,
+  'pdf/redact-pdf': Eraser,
+  'pdf/unlock-pdf': LockOpen,
+  'pdf/pdf-to-text': FileText,
+  'pdf/pdf-metadata': FileCog,
 };
 
 export function ToolIcon({ id, size }: { id: string; size?: number }) {
@@ -97,6 +133,8 @@ export interface OpenInProps {
   group?: ToolAction['group'];
   /** Offer "Save to My files" too (default true; off for files that are already there). */
   save?: boolean;
+  /** What the tool knows about the file for My files (e.g. a PDF's first page and page count). */
+  details?: () => Promise<{ thumb?: Blob; pages?: number }>;
 }
 
 async function send(action: ToolAction, { file, from, path }: OpenInProps) {
@@ -115,9 +153,10 @@ function useActions(props: OpenInProps): ToolAction[] {
 }
 
 /** Saves a (possibly lazily made) file to My files, with a message. */
-async function saveCopy({ file, from }: OpenInProps): Promise<boolean> {
+async function saveCopy({ file, from, details }: OpenInProps): Promise<boolean> {
   try {
-    await saveToLibrary(file instanceof File ? file : await file.load(), { from });
+    const extra = details ? await details().catch(() => ({})) : {};
+    await saveToLibrary(file instanceof File ? file : await file.load(), { from, ...extra });
     toast('Saved to My files. Every tool can open it now.', { tone: 'success' });
     return true;
   } catch (e) {

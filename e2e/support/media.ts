@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inflateRawSync } from 'node:zlib';
 import { ALL_FORMATS, BufferSource, Input } from 'mediabunny';
 import type { Page } from '@playwright/test';
 
@@ -299,6 +300,31 @@ export function zipEntries(data: Buffer): { name: string; size: number }[] {
     p += 46 + nameLen + extraLen + commentLen;
   }
   return out;
+}
+
+/** One file from a ZIP archive (stored or deflated), by its name. */
+export function zipFile(data: Buffer, name: string): Buffer {
+  // The central directory has the sizes even when the local header leaves them to a data descriptor.
+  const end = data.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  if (end < 0) throw new Error('Not a ZIP file');
+  let p = data.readUInt32LE(end + 16);
+  for (let i = data.readUInt16LE(end + 10); i > 0; i--) {
+    const method = data.readUInt16LE(p + 10);
+    const packed = data.readUInt32LE(p + 20);
+    const nameLen = data.readUInt16LE(p + 28);
+    const extraLen = data.readUInt16LE(p + 30);
+    const commentLen = data.readUInt16LE(p + 32);
+    const local = data.readUInt32LE(p + 42);
+    if (data.toString('utf8', p + 46, p + 46 + nameLen) === name) {
+      const start = local + 30 + data.readUInt16LE(local + 26) + data.readUInt16LE(local + 28);
+      const body = data.subarray(start, start + packed);
+      if (method === 0) return Buffer.from(body);
+      if (method === 8) return inflateRawSync(body);
+      throw new Error(`Unsupported ZIP compression method ${method}`);
+    }
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  throw new Error(`${name} is not in the ZIP`);
 }
 
 /** Reads a fixture into memory, for tests that compare sizes. */

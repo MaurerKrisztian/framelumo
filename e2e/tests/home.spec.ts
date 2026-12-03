@@ -9,6 +9,8 @@ interface ToolMeta {
   title: string;
   root?: boolean;
   pages?: { path: string; title: string }[];
+  /** Its pages are listed in a section of their own (#<slug>-tools) instead of among the quick tools. */
+  homeSection?: object;
 }
 
 // The tools as the site build sees them: every app with a `framelumo` field in its package.json.
@@ -18,11 +20,11 @@ const tools: ToolMeta[] = readdirSync(appsDir)
   .filter((p) => existsSync(p))
   .map((p) => JSON.parse(readFileSync(p, 'utf8')).framelumo as ToolMeta | undefined)
   .filter((m): m is ToolMeta => !!m && !m.root);
-const quickPages = tools.flatMap((t) => (t.pages ?? []).map((p) => ({ ...p, slug: t.slug })));
+const quickPages = tools.flatMap((t) => (t.pages ?? []).map((p) => ({ ...p, slug: t.slug, section: t.homeSection ? `${t.slug}-tools` : 'quick' })));
 
 test('the home page lists every tool and quick tool', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Edit video, audio and images');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Edit video, audio, images and PDFs');
 
   const cards = page.locator('#tools .card a');
   await expect(cards).toHaveCount(tools.length);
@@ -30,7 +32,11 @@ test('the home page lists every tool and quick tool', async ({ page }) => {
     await expect(page.locator(`#tools a[href="./${t.slug}/"]`), t.slug).toContainText(t.title);
   }
   for (const p of quickPages) {
-    await expect(page.locator(`#quick a[href="./${p.slug}/${p.path}/"]`), p.path).toContainText(p.title);
+    await expect(page.locator(`#${p.section} a[href="./${p.slug}/${p.path}/"]`), p.path).toContainText(p.title);
+  }
+  // A section of its own is in the menu.
+  for (const t of tools.filter((t) => t.homeSection)) {
+    await expect(page.locator(`header nav a[href="#${t.slug}-tools"]`), t.slug).toHaveCount(1);
   }
 
   // A card leads to its tool.
@@ -59,6 +65,7 @@ const PAGES: { path: string; ready: (page: Page) => Locator }[] = [
     ['image-upscaler/', 'Image Upscaler'],
     ['zip/', 'Zip & Unzip'],
     ['video-tools/', 'Quick Video Tools'],
+    ['pdf/', 'PDF Tools'],
     ...quickPages.map((p) => [`${p.slug}/${p.path}/`, p.title]),
   ].map(([path, title]) => ({ path, ready: (p: Page) => p.getByRole('heading', { level: 1, name: title, exact: true }) })),
 ];

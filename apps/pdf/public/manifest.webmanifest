@@ -1,0 +1,70 @@
+{
+  "name": "PDF Tools — Framelumo",
+  "short_name": "PDF Tools",
+  "description": "Merge, split, compress, edit, sign and convert PDFs on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0b10",
+  "theme_color": "#0a0b10",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Merge PDF",
+      "url": "./merge-pdf/",
+      "icons": [{ "src": "./icons/merge-pdf.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Compress PDF",
+      "url": "./compress-pdf/",
+      "icons": [{ "src": "./icons/compress-pdf.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Edit PDF",
+      "url": "./edit-pdf/",
+      "icons": [{ "src": "./icons/edit-pdf.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Sign PDF",
+      "url": "./sign-pdf/",
+      "icons": [{ "src": "./icons/sign-pdf.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/pdf": [
+          ".pdf"
+        ]
+      },
+      "launch_type": "single-client"
+    }
+  ],
+  "share_target": {
+    "action": "./share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "files": [
+        {
+          "name": "media",
+          "accept": [
+            "application/pdf",
+            ".pdf",
+            "image/*"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -90,8 +90,15 @@ export async function openTool(page: Page, path: string): Promise<void> {
   await page.goto(path);
 }
 
+/** A file made in memory, for chooseFiles(). */
+export interface FilePayload {
+  name: string;
+  mimeType: string;
+  buffer: Buffer;
+}
+
 /** Picks files through the file dialog that clicking `opener` shows, like a person would. */
-export async function chooseFiles(opener: Locator, files: string | string[] | { name: string; mimeType: string; buffer: Buffer }[]): Promise<void> {
+export async function chooseFiles(opener: Locator, files: string | string[] | FilePayload | FilePayload[]): Promise<void> {
   const [chooser] = await Promise.all([opener.page().waitForEvent('filechooser'), opener.click()]);
   await chooser.setFiles(files);
 }

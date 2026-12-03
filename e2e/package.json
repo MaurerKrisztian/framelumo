@@ -12,9 +12,11 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.11",
     "mediabunny": "1.66.0",
+    "pdfjs-dist": "6.5.438",
     "typescript": "5.9.3"
   }
 }

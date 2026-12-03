@@ -174,9 +174,9 @@ function homeCard() {
   return cardHtml({
     a1: '#8b7bff',
     a2: '#22d3ee',
-    title: 'Edit video, audio and images <span class="grad">in your browser</span>',
+    title: 'Edit video, audio, images and PDFs <span class="grad">in your browser</span>',
     text: `${tools.length} free tools that run on your own device. No upload, no sign-up, no watermark.`,
-    chips: ['Video', 'Audio', 'Images', 'AI on your device'],
+    chips: ['Video', 'Audio', 'Images', 'PDF', 'AI on your device'],
     art: `<div class="icons">${icons}</div>`,
     textWidth: 560,
   });

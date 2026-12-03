@@ -1,0 +1,365 @@
+[
+  {
+    "path": "merge-pdf",
+    "title": "Merge PDF",
+    "short": "Merge",
+    "category": "organize",
+    "description": "Combine PDFs and pictures into one document in the order you want, and choose which pages to take from each file.",
+    "tags": [
+      "Drag to reorder",
+      "Pick pages",
+      "PDFs + images"
+    ],
+    "keywords": "combine join append unite bind put together several many files",
+    "accepts": [
+      "pdf",
+      "image"
+    ],
+    "seoTitle": "Merge PDF — Combine PDF files free, right in your browser · Framelumo",
+    "seoDescription": "Merge PDF files free without uploading them: combine PDFs and images into one document, in the order you want, with the pages you pick. No sign-up, no watermark."
+  },
+  {
+    "path": "split-pdf",
+    "title": "Split PDF",
+    "short": "Split",
+    "category": "organize",
+    "description": "Cut a PDF into separate files: one per page, every few pages, or the page ranges you choose. Download them as a ZIP.",
+    "tags": [
+      "By ranges",
+      "Every N pages",
+      "ZIP"
+    ],
+    "keywords": "separate divide cut break apart burst chapters ranges",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Split PDF — Separate pages into files free, no upload · Framelumo",
+    "seoDescription": "Split a PDF into several files right in your browser: by page ranges, every few pages or one file per page. Free and private: nothing is uploaded, no watermark."
+  },
+  {
+    "path": "organize-pdf",
+    "title": "Organize PDF",
+    "short": "Organize",
+    "category": "organize",
+    "description": "Rearrange pages with drag and drop, rotate, delete or duplicate them, and add blank pages or pages from other files.",
+    "tags": [
+      "Drag & drop",
+      "Rotate & delete",
+      "Insert pages"
+    ],
+    "keywords": "reorder rearrange sort move pages order shuffle duplicate insert blank page",
+    "accepts": [
+      "pdf",
+      "image"
+    ],
+    "seoTitle": "Organize PDF — Reorder, rotate and delete pages, no upload · Framelumo",
+    "seoDescription": "Reorder PDF pages with drag and drop, rotate, delete or duplicate them, and insert blank pages or pages from other PDFs. Free, in your browser, nothing uploaded."
+  },
+  {
+    "path": "rotate-pdf",
+    "title": "Rotate PDF",
+    "short": "Rotate",
+    "category": "organize",
+    "description": "Turn sideways or upside-down pages upright, all at once or only the pages you pick. Nothing is re-rendered, so the quality stays the same.",
+    "tags": [
+      "90° · 180°",
+      "Single pages",
+      "Lossless"
+    ],
+    "keywords": "turn flip landscape portrait upside down sideways orientation",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Rotate PDF — Rotate pages permanently, free and lossless · Framelumo",
+    "seoDescription": "Rotate PDF pages online for free: turn every page or just the ones you pick by 90 or 180 degrees and save the PDF. Lossless, private, no upload, no sign-up."
+  },
+  {
+    "path": "delete-pdf-pages",
+    "title": "Delete PDF Pages",
+    "short": "Delete pages",
+    "category": "organize",
+    "description": "Remove the pages you don’t need: click them or type their numbers, then save the PDF without them.",
+    "tags": [
+      "Click to pick",
+      "Page ranges",
+      "Instant"
+    ],
+    "keywords": "remove pages erase drop discard blank pages",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Delete PDF Pages — Remove pages from a PDF free, no upload · Framelumo",
+    "seoDescription": "Delete pages from a PDF online for free: click the pages or type page numbers and save a copy without them. Runs in your browser, nothing is uploaded."
+  },
+  {
+    "path": "extract-pdf-pages",
+    "title": "Extract PDF Pages",
+    "short": "Extract pages",
+    "category": "organize",
+    "description": "Copy the pages you need into a new PDF, together in one file or each page as its own PDF.",
+    "tags": [
+      "Click to pick",
+      "One or many files",
+      "Lossless"
+    ],
+    "keywords": "select pages save pages take out copy pages new pdf from pages",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Extract PDF Pages — Save selected pages as a new PDF, free · Framelumo",
+    "seoDescription": "Extract pages from a PDF online for free: pick pages by clicking or by number and save them as a new PDF, or each page as its own file. Private, in your browser."
+  },
+  {
+    "path": "edit-pdf",
+    "title": "PDF Editor",
+    "short": "Edit",
+    "category": "edit",
+    "description": "Add and change text, insert images, shapes, highlights and drawings, white out mistakes and fill in forms, right on the page.",
+    "tags": [
+      "Edit text",
+      "Images & shapes",
+      "Draw & highlight",
+      "Forms"
+    ],
+    "keywords": "edit change text write type annotate add text image shape draw highlight whiteout comment",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "PDF Editor — Edit PDF files free online, no upload · Framelumo",
+    "seoDescription": "Free PDF editor that runs in your browser: change existing text, add text, images, shapes, highlights and drawings, white out content and fill in forms. No upload."
+  },
+  {
+    "path": "sign-pdf",
+    "title": "Sign PDF",
+    "short": "Sign",
+    "category": "edit",
+    "description": "Draw, type or upload your signature and place it on the document, with your initials and the date. Kept on your device for next time.",
+    "tags": [
+      "Draw or type",
+      "Initials & date",
+      "Saved signatures"
+    ],
+    "keywords": "signature esign e-sign autograph initials electronic signature sign document",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Sign PDF — Add your signature to a PDF free, no upload · Framelumo",
+    "seoDescription": "Sign PDF documents online for free: draw, type or upload a signature, add initials and the date, and save. Your signature and files stay on your device."
+  },
+  {
+    "path": "fill-pdf-form",
+    "title": "Fill PDF Form",
+    "short": "Fill form",
+    "category": "edit",
+    "description": "Type into form fields, tick checkboxes and choose options, then save the filled-in form, still editable or flattened.",
+    "tags": [
+      "Text fields",
+      "Checkboxes",
+      "Flatten"
+    ],
+    "keywords": "form fields fillable application questionnaire checkbox tick fill out",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Fill PDF Form — Fill out PDF forms free online, no upload · Framelumo",
+    "seoDescription": "Fill in PDF forms online for free: type into fields, tick checkboxes, pick options and save the completed form, editable or flattened. Private, nothing is uploaded."
+  },
+  {
+    "path": "watermark-pdf",
+    "title": "Add Watermark",
+    "short": "Watermark",
+    "category": "edit",
+    "description": "Stamp text or a logo on your pages: choose its size, angle, transparency, position and which pages get it.",
+    "tags": [
+      "Text or image",
+      "Tiled or single",
+      "Transparency"
+    ],
+    "keywords": "watermark stamp confidential draft logo overlay brand",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Add Watermark to PDF — Text or logo, free, no upload · Framelumo",
+    "seoDescription": "Add a text or image watermark to a PDF for free: set the size, angle, opacity and position, tile it across the page and choose the pages. Runs in your browser."
+  },
+  {
+    "path": "add-page-numbers",
+    "title": "Add Page Numbers",
+    "short": "Page numbers",
+    "category": "edit",
+    "description": "Number your pages: pick the corner, the style (1, Page 1 of 9, i, ii…), the first number and which pages are numbered.",
+    "tags": [
+      "6 positions",
+      "Page X of Y",
+      "Roman numerals"
+    ],
+    "keywords": "page numbers numbering paginate header footer bates count",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Add Page Numbers to PDF — Free, any position and style · Framelumo",
+    "seoDescription": "Add page numbers to a PDF online for free: choose the position, style (1, Page 1 of 9, roman numerals), font size, first number and page range. Nothing is uploaded."
+  },
+  {
+    "path": "crop-pdf",
+    "title": "Crop PDF",
+    "short": "Crop",
+    "category": "edit",
+    "description": "Trim the margins off your pages: drag the crop box or cut away white borders automatically, on every page or only some.",
+    "tags": [
+      "Drag to crop",
+      "Auto trim",
+      "All or some pages"
+    ],
+    "keywords": "crop trim margins cut borders whitespace resize page area",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Crop PDF — Trim margins and white space free, no upload · Framelumo",
+    "seoDescription": "Crop PDF pages online for free: drag a crop box or trim white margins automatically, on all pages or a few. Private, in your browser, no watermark."
+  },
+  {
+    "path": "redact-pdf",
+    "title": "Redact PDF",
+    "short": "Redact",
+    "category": "edit",
+    "description": "Black out names, numbers and other private details: search for words or draw boxes. What you hide is removed from the file, not just covered.",
+    "tags": [
+      "Search & redact",
+      "Draw boxes",
+      "Really removed"
+    ],
+    "keywords": "redact black out censor hide anonymize remove sensitive information blackout privacy",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Redact PDF — Black out text permanently, free, no upload · Framelumo",
+    "seoDescription": "Redact PDF files online for free: search for words or draw boxes to black out private details. The hidden text and images are removed for good, on your own device."
+  },
+  {
+    "path": "image-to-pdf",
+    "title": "Image to PDF",
+    "short": "Image to PDF",
+    "category": "convert",
+    "description": "Turn JPG, PNG, WebP and other pictures into a PDF: one page per picture, any page size and margin, in the order you choose.",
+    "tags": [
+      "JPG · PNG · WebP",
+      "A4 · Letter · Fit",
+      "Drag to reorder"
+    ],
+    "keywords": "jpg to pdf png to pdf photos pictures scans images convert to pdf",
+    "accepts": [
+      "image"
+    ],
+    "seoTitle": "JPG to PDF — Convert images to PDF free, no upload · Framelumo",
+    "seoDescription": "Convert JPG, PNG, WebP and other images to PDF online for free. Choose page size, orientation and margins, reorder pictures and get one PDF. Nothing is uploaded."
+  },
+  {
+    "path": "pdf-to-image",
+    "title": "PDF to Image",
+    "short": "PDF to image",
+    "category": "convert",
+    "description": "Save pages as JPG, PNG or WebP pictures at the resolution you need, or pull out the photos inside the PDF.",
+    "tags": [
+      "JPG · PNG · WebP",
+      "Up to 600 DPI",
+      "Extract images"
+    ],
+    "keywords": "pdf to jpg pdf to png convert pages to pictures export images extract images",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "PDF to JPG — Convert PDF pages to images free, no upload · Framelumo",
+    "seoDescription": "Convert PDF pages to JPG, PNG or WebP images online for free, up to 600 DPI, or extract the pictures inside a PDF. Download as a ZIP. Runs in your browser."
+  },
+  {
+    "path": "pdf-to-text",
+    "title": "PDF to Text",
+    "short": "PDF to text",
+    "category": "convert",
+    "description": "Get the text out of a PDF: read it page by page, copy it, or save it as a .txt file.",
+    "tags": [
+      "Copy",
+      ".txt",
+      "Page by page"
+    ],
+    "keywords": "extract text copy text txt read words content",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "PDF to Text — Extract text from PDF free, no upload · Framelumo",
+    "seoDescription": "Extract the text from a PDF online for free: read it page by page, copy it or download a .txt file. Private, nothing is uploaded."
+  },
+  {
+    "path": "compress-pdf",
+    "title": "Compress PDF",
+    "short": "Compress",
+    "category": "optimize",
+    "description": "Make PDFs smaller to email or upload: the pictures inside are shrunk and leftovers removed, while the text stays sharp.",
+    "tags": [
+      "Smaller images",
+      "Text stays sharp",
+      "Many files at once"
+    ],
+    "keywords": "reduce size shrink smaller optimize email upload limit mb",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Compress PDF — Reduce PDF file size free, no upload · Framelumo",
+    "seoDescription": "Compress PDF files free and keep the text sharp: shrink the images inside and remove leftovers to email or upload them. Several files at once, nothing uploaded."
+  },
+  {
+    "path": "protect-pdf",
+    "title": "Protect PDF",
+    "short": "Protect",
+    "category": "optimize",
+    "description": "Lock a PDF with a password (AES-256) and choose whether it may be printed, copied or changed.",
+    "tags": [
+      "AES-256",
+      "Permissions",
+      "Many files at once"
+    ],
+    "keywords": "password encrypt lock secure protect restrict permissions",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Protect PDF — Add a password to a PDF free, AES-256 · Framelumo",
+    "seoDescription": "Password-protect PDF files online for free with AES-256 encryption, and choose whether they can be printed, copied or edited. Your files never leave your device."
+  },
+  {
+    "path": "unlock-pdf",
+    "title": "Unlock PDF",
+    "short": "Unlock",
+    "category": "optimize",
+    "description": "Remove the password from a PDF you can open, and the limits on printing and copying, to get an ordinary copy.",
+    "tags": [
+      "Remove password",
+      "Remove restrictions",
+      "Many files at once"
+    ],
+    "keywords": "remove password decrypt unlock unprotect restrictions open",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Unlock PDF — Remove a PDF password free, no upload · Framelumo",
+    "seoDescription": "Remove the password and printing or copying restrictions from PDFs you are allowed to open, for free, in your browser. Nothing is uploaded."
+  },
+  {
+    "path": "pdf-metadata",
+    "title": "Edit PDF Metadata",
+    "short": "Metadata",
+    "category": "optimize",
+    "description": "See and change a PDF’s title, author, subject and keywords, or wipe the hidden details before you share it.",
+    "tags": [
+      "Title & author",
+      "Keywords",
+      "Remove metadata"
+    ],
+    "keywords": "properties title author subject keywords creator producer info remove metadata privacy",
+    "accepts": [
+      "pdf"
+    ],
+    "seoTitle": "Edit PDF Metadata — Change title and author, no upload · Framelumo",
+    "seoDescription": "View and edit PDF metadata for free: title, author, subject, keywords and dates, or remove all of it before sharing. Runs in your browser, nothing is uploaded."
+  }
+]

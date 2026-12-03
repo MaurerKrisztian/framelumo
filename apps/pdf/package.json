@@ -1,0 +1,291 @@
+{
+  "name": "@framelumo/pdf",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Every PDF tool in one place, running in the browser: merge, split, organize, compress, edit, sign, convert to and from images, add page numbers and watermarks, protect and unlock. Nothing is uploaded.",
+  "type": "module",
+  "framelumo": {
+    "slug": "pdf",
+    "title": "PDF Tools",
+    "order": 62,
+    "category": "UtilitiesApplication",
+    "icon": "favicon.svg",
+    "description": "Every PDF tool in one place: merge, split, compress, edit, sign and fill in forms, convert to and from images, add page numbers and watermarks, protect and unlock. Files never leave your device.",
+    "preview": "preview.svg",
+    "accent": [
+      "#f87171",
+      "#fb923c"
+    ],
+    "tags": [
+      "Merge & split",
+      "Edit & sign",
+      "Compress",
+      "JPG ↔ PDF",
+      "Passwords"
+    ],
+    "homeSection": {
+      "eyebrow": "PDF tools",
+      "title": "Every PDF tool, in one place",
+      "lead": "Merge, split, compress, edit, sign and convert PDFs right in your browser. Your files never leave your device."
+    },
+    "pages": [
+      {
+        "path": "merge-pdf",
+        "title": "Merge PDF",
+        "description": "Combine PDFs and pictures into one document in the order you want, and choose which pages to take from each file.",
+        "icon": "icons/merge-pdf.svg",
+        "tags": [
+          "Drag to reorder",
+          "Pick pages",
+          "PDFs + images"
+        ]
+      },
+      {
+        "path": "split-pdf",
+        "title": "Split PDF",
+        "description": "Cut a PDF into separate files: one per page, every few pages, or the page ranges you choose. Download them as a ZIP.",
+        "icon": "icons/split-pdf.svg",
+        "tags": [
+          "By ranges",
+          "Every N pages",
+          "ZIP"
+        ]
+      },
+      {
+        "path": "organize-pdf",
+        "title": "Organize PDF",
+        "description": "Rearrange pages with drag and drop, rotate, delete or duplicate them, and add blank pages or pages from other files.",
+        "icon": "icons/organize-pdf.svg",
+        "tags": [
+          "Drag & drop",
+          "Rotate & delete",
+          "Insert pages"
+        ]
+      },
+      {
+        "path": "rotate-pdf",
+        "title": "Rotate PDF",
+        "description": "Turn sideways or upside-down pages upright, all at once or only the pages you pick. Nothing is re-rendered, so the quality stays the same.",
+        "icon": "icons/rotate-pdf.svg",
+        "tags": [
+          "90° · 180°",
+          "Single pages",
+          "Lossless"
+        ]
+      },
+      {
+        "path": "delete-pdf-pages",
+        "title": "Delete PDF Pages",
+        "description": "Remove the pages you don’t need: click them or type their numbers, then save the PDF without them.",
+        "icon": "icons/delete-pdf-pages.svg",
+        "tags": [
+          "Click to pick",
+          "Page ranges",
+          "Instant"
+        ]
+      },
+      {
+        "path": "extract-pdf-pages",
+        "title": "Extract PDF Pages",
+        "description": "Copy the pages you need into a new PDF, together in one file or each page as its own PDF.",
+        "icon": "icons/extract-pdf-pages.svg",
+        "tags": [
+          "Click to pick",
+          "One or many files",
+          "Lossless"
+        ]
+      },
+      {
+        "path": "edit-pdf",
+        "title": "PDF Editor",
+        "description": "Add and change text, insert images, shapes, highlights and drawings, white out mistakes and fill in forms, right on the page.",
+        "icon": "icons/edit-pdf.svg",
+        "tags": [
+          "Edit text",
+          "Images & shapes",
+          "Draw & highlight",
+          "Forms"
+        ]
+      },
+      {
+        "path": "sign-pdf",
+        "title": "Sign PDF",
+        "description": "Draw, type or upload your signature and place it on the document, with your initials and the date. Kept on your device for next time.",
+        "icon": "icons/sign-pdf.svg",
+        "tags": [
+          "Draw or type",
+          "Initials & date",
+          "Saved signatures"
+        ]
+      },
+      {
+        "path": "fill-pdf-form",
+        "title": "Fill PDF Form",
+        "description": "Type into form fields, tick checkboxes and choose options, then save the filled-in form, still editable or flattened.",
+        "icon": "icons/fill-pdf-form.svg",
+        "tags": [
+          "Text fields",
+          "Checkboxes",
+          "Flatten"
+        ]
+      },
+      {
+        "path": "watermark-pdf",
+        "title": "Add Watermark",
+        "description": "Stamp text or a logo on your pages: choose its size, angle, transparency, position and which pages get it.",
+        "icon": "icons/watermark-pdf.svg",
+        "tags": [
+          "Text or image",
+          "Tiled or single",
+          "Transparency"
+        ]
+      },
+      {
+        "path": "add-page-numbers",
+        "title": "Add Page Numbers",
+        "description": "Number your pages: pick the corner, the style (1, Page 1 of 9, i, ii…), the first number and which pages are numbered.",
+        "icon": "icons/add-page-numbers.svg",
+        "tags": [
+          "6 positions",
+          "Page X of Y",
+          "Roman numerals"
+        ]
+      },
+      {
+        "path": "crop-pdf",
+        "title": "Crop PDF",
+        "description": "Trim the margins off your pages: drag the crop box or cut away white borders automatically, on every page or only some.",
+        "icon": "icons/crop-pdf.svg",
+        "tags": [
+          "Drag to crop",
+          "Auto trim",
+          "All or some pages"
+        ]
+      },
+      {
+        "path": "redact-pdf",
+        "title": "Redact PDF",
+        "description": "Black out names, numbers and other private details: search for words or draw boxes. What you hide is removed from the file, not just covered.",
+        "icon": "icons/redact-pdf.svg",
+        "tags": [
+          "Search & redact",
+          "Draw boxes",
+          "Really removed"
+        ]
+      },
+      {
+        "path": "image-to-pdf",
+        "title": "Image to PDF",
+        "description": "Turn JPG, PNG, WebP and other pictures into a PDF: one page per picture, any page size and margin, in the order you choose.",
+        "icon": "icons/image-to-pdf.svg",
+        "tags": [
+          "JPG · PNG · WebP",
+          "A4 · Letter · Fit",
+          "Drag to reorder"
+        ]
+      },
+      {
+        "path": "pdf-to-image",
+        "title": "PDF to Image",
+        "description": "Save pages as JPG, PNG or WebP pictures at the resolution you need, or pull out the photos inside the PDF.",
+        "icon": "icons/pdf-to-image.svg",
+        "tags": [
+          "JPG · PNG · WebP",
+          "Up to 600 DPI",
+          "Extract images"
+        ]
+      },
+      {
+        "path": "pdf-to-text",
+        "title": "PDF to Text",
+        "description": "Get the text out of a PDF: read it page by page, copy it, or save it as a .txt file.",
+        "icon": "icons/pdf-to-text.svg",
+        "tags": [
+          "Copy",
+          ".txt",
+          "Page by page"
+        ]
+      },
+      {
+        "path": "compress-pdf",
+        "title": "Compress PDF",
+        "description": "Make PDFs smaller to email or upload: the pictures inside are shrunk and leftovers removed, while the text stays sharp.",
+        "icon": "icons/compress-pdf.svg",
+        "tags": [
+          "Smaller images",
+          "Text stays sharp",
+          "Many files at once"
+        ]
+      },
+      {
+        "path": "protect-pdf",
+        "title": "Protect PDF",
+        "description": "Lock a PDF with a password (AES-256) and choose whether it may be printed, copied or changed.",
+        "icon": "icons/protect-pdf.svg",
+        "tags": [
+          "AES-256",
+          "Permissions",
+          "Many files at once"
+        ]
+      },
+      {
+        "path": "unlock-pdf",
+        "title": "Unlock PDF",
+        "description": "Remove the password from a PDF you can open, and the limits on printing and copying, to get an ordinary copy.",
+        "icon": "icons/unlock-pdf.svg",
+        "tags": [
+          "Remove password",
+          "Remove restrictions",
+          "Many files at once"
+        ]
+      },
+      {
+        "path": "pdf-metadata",
+        "title": "Edit PDF Metadata",
+        "description": "See and change a PDF’s title, author, subject and keywords, or wipe the hidden details before you share it.",
+        "icon": "icons/pdf-metadata.svg",
+        "tags": [
+          "Title & author",
+          "Keywords",
+          "Remove metadata"
+        ]
+      }
+    ],
+    "budget": {
+      "initialKb": 125,
+      "totalMb": 14
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "pages": "node scripts/pages.mjs"
+  },
+  "dependencies": {
+    "@cantoo/fontkit": "2.0.12",
+    "@cantoo/pdf-lib": "2.11.1",
+    "@expo-google-fonts/caveat": "0.4.2",
+    "@expo-google-fonts/cousine": "0.4.3",
+    "@expo-google-fonts/dancing-script": "0.4.2",
+    "@expo-google-fonts/great-vibes": "0.4.1",
+    "@expo-google-fonts/tinos": "0.4.2",
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "@framelumo/webmcp": "workspace:*",
+    "lucide-react": "1.73.0",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

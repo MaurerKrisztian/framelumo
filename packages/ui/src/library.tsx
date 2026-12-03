@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Download, FileAudio, Film, FolderOpen, FolderPlus, Image as ImageIcon, Pencil, Search, Trash2, X } from 'lucide-react';
+import { Check, Download, FileAudio, FileText, Film, FolderOpen, FolderPlus, Image as ImageIcon, Pencil, Search, Trash2, X } from 'lucide-react';
 import { downloadFile } from '@framelumo/media/download';
 import { formatBytes, formatDuration } from '@framelumo/media/format';
 import { handoffSupported } from '@framelumo/media/handoff';
@@ -57,7 +57,7 @@ function ago(ms: number): string {
   return d === 1 ? 'yesterday' : `${d} days ago`;
 }
 
-const KIND_ICON = { video: Film, audio: FileAudio, image: ImageIcon };
+const KIND_ICON = { video: Film, audio: FileAudio, image: ImageIcon, pdf: FileText };
 
 export function LibraryThumb({ item }: { item: LibraryItem }) {
   const [url, setUrl] = useState<string | null>(null);
@@ -92,7 +92,7 @@ function ItemRow({ item, from, importTo, selected, onToggle, onUse }: { item: Li
   const [confirm, setConfirm] = useState(false);
   const usable = !!importTo && !!item.kind && importTo.accept.includes(item.kind);
   const lazy: LazyFile = { name: item.name, type: item.type, load: () => libraryFile(item) };
-  const meta = [formatBytes(item.size), item.width && item.height ? `${item.width}×${item.height}` : null, toolTitle(item.from) ? `from ${toolTitle(item.from)}` : null, ago(item.createdAt)].filter(Boolean).join(' · ');
+  const meta = [formatBytes(item.size), item.width && item.height ? `${item.width}×${item.height}` : null, item.pages ? `${item.pages} page${item.pages === 1 ? '' : 's'}` : null, toolTitle(item.from) ? `from ${toolTitle(item.from)}` : null, ago(item.createdAt)].filter(Boolean).join(' · ');
 
   const commitRename = async () => {
     setRenaming(false);
@@ -236,6 +236,7 @@ export function LibraryDialog({ open, onClose, from, importTo }: { open: boolean
             { value: 'video', label: 'Videos' },
             { value: 'audio', label: 'Audio' },
             { value: 'image', label: 'Images' },
+            { value: 'pdf', label: 'PDFs' },
           ]}
         />
         <div className="fl-input-group fl-lib-search">
@@ -315,8 +316,25 @@ export function LibraryImportLink({ importTo, onOpen }: { importTo: LibraryImpor
   );
 }
 
-/** Keeps a copy of a result in My files, where every tool can open it. */
-export function SaveToLibraryButton({ file, from, size = 'sm', variant = 'secondary', block }: { file: File | LazyFile; from: ToolSlug; size?: 'sm' | 'md' | 'lg'; variant?: 'secondary' | 'ghost' | 'default'; block?: boolean }) {
+/**
+ * Keeps a copy of a result in My files, where every tool can open it. `details` adds what the tool
+ * knows about the file (e.g. a PDF's first page as the thumbnail, and its page count).
+ */
+export function SaveToLibraryButton({
+  file,
+  from,
+  size = 'sm',
+  variant = 'secondary',
+  block,
+  details,
+}: {
+  file: File | LazyFile;
+  from: ToolSlug;
+  size?: 'sm' | 'md' | 'lg';
+  variant?: 'secondary' | 'ghost' | 'default';
+  block?: boolean;
+  details?: () => Promise<{ thumb?: Blob; pages?: number }>;
+}) {
   const [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [supported, setSupported] = useState(false);
   useEffect(() => void handoffSupported().then(setSupported), []);
@@ -325,7 +343,8 @@ export function SaveToLibraryButton({ file, from, size = 'sm', variant = 'second
   const save = async () => {
     setState('saving');
     try {
-      await saveToLibrary(file instanceof File ? file : await file.load(), { from });
+      const extra = details ? await details().catch(() => ({})) : {};
+      await saveToLibrary(file instanceof File ? file : await file.load(), { from, ...extra });
       setState('saved');
       toast('Saved to My files. Every tool can open it now.', { tone: 'success' });
     } catch (e) {

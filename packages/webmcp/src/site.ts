@@ -39,6 +39,7 @@ export function describeItem(item: LibraryItem) {
     ...(item.from ? { made_with: toolTitle(item.from) ?? item.from } : {}),
     ...(item.duration ? { duration_seconds: Math.round(item.duration * 100) / 100 } : {}),
     ...(item.width && item.height ? { width: item.width, height: item.height } : {}),
+    ...(item.pages ? { pages: item.pages } : {}),
     ...(item.temporary ? { temporary: true } : {}),
   };
 }
@@ -84,7 +85,7 @@ export async function fetchFile(url: string, signal?: AbortSignal): Promise<File
 
 /**
  * The file a tool should open, from `{ file }` (a My files key) or `{ url }`. Checks that it is
- * one of `kinds` (video, audio, image).
+ * one of `kinds` (video, audio, image, pdf).
  */
 export async function resolveFileInput(input: { file?: unknown; url?: unknown }, kinds: MediaKind[], signal?: AbortSignal): Promise<File> {
   let file: File;
@@ -114,7 +115,7 @@ export const OUTPUT_PROPERTIES: Record<string, JsonSchema> = {
 // The shared tools
 // ---------------------------------------------------------------------------
 
-const KINDS = ['video', 'audio', 'image'];
+const KINDS = ['video', 'audio', 'image', 'pdf'];
 
 function sharedTools(current: string): AnyTool[] {
   const slugs = DIRECTORY.map((d) => d.slug);
@@ -123,7 +124,7 @@ function sharedTools(current: string): AnyTool[] {
       name: 'list_framelumo_tools',
       title: 'List Framelumo tools',
       description:
-        'Lists the tools of Framelumo, a site of free media tools that run in the browser (nothing is uploaded): what each does, which files it opens, and the WebMCP tools its page offers. Use open_framelumo_tool to go to one. All tools share My files.',
+        'Lists the tools of Framelumo, a site of free media and PDF tools that run in the browser (nothing is uploaded): what each does, which files it opens, and the WebMCP tools its page offers. Use open_framelumo_tool to go to one. All tools share My files.',
       inputSchema: { type: 'object', properties: {} },
       annotations: { readOnlyHint: true },
       execute: () =>
@@ -183,7 +184,7 @@ function sharedTools(current: string): AnyTool[] {
     defineTool<{ url: string; name?: string }>({
       name: 'save_url_to_my_files',
       title: 'Save a URL to My files',
-      description: 'Downloads a video, audio or image from a URL (https: or data:) into My files, so any tool can open it. The site must allow downloads from other pages (CORS).',
+      description: 'Downloads a video, audio, image or PDF from a URL (https: or data:) into My files, so any tool can open it. The site must allow downloads from other pages (CORS).',
       inputSchema: {
         type: 'object',
         properties: {
@@ -194,7 +195,7 @@ function sharedTools(current: string): AnyTool[] {
       },
       execute: async ({ url, name }, { signal }) => {
         const file = await fetchFile(url, signal);
-        if (!fileKind(file)) throw new ToolError(`That URL returned "${file.type || 'unknown data'}", not a video, audio or image.`);
+        if (!fileKind(file)) throw new ToolError(`That URL returned "${file.type || 'unknown data'}", not a video, audio, image or PDF.`);
         const item = await saveToLibrary(file, { name: name?.trim() || file.name });
         return jsonResult({ saved: describeItem(item) }, `Saved "${item.name}" to My files.`);
       },
