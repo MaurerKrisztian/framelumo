@@ -2,12 +2,29 @@
  * Exporting the mix: the engine worker renders it block by block (the same renderer that plays
  * it), and each block is encoded here with Mediabunny (WebCodecs, or WebAssembly MP3/AAC encoders
  * where the browser has none) straight into a file on disk, so an hour or more never sits in memory.
+ * MP3 is encoded on several cores at once (mp3lanes.ts).
  */
-import { AudioSampleSource, canEncodeAudio, FlacOutputFormat, Mp3OutputFormat, Mp4OutputFormat, OggOutputFormat, Output, Quality, StreamTarget, WavOutputFormat, type AudioCodec, type OutputFormat, type StreamTargetChunk } from 'mediabunny';
+import {
+  AudioSampleSource,
+  canEncodeAudio,
+  EncodedAudioPacketSource,
+  FlacOutputFormat,
+  Mp3OutputFormat,
+  Mp4OutputFormat,
+  OggOutputFormat,
+  Output,
+  Quality,
+  StreamTarget,
+  WavOutputFormat,
+  type AudioCodec,
+  type OutputFormat,
+  type StreamTargetChunk,
+} from 'mediabunny';
 import { createSink, ensureAudioEncoder, planesToSample, safeFilename, type OutputSink } from '@framelumo/media';
 import type { MixEngine } from './engine';
 import { abortError } from './engine';
 import { EXPORT_FORMATS, type ExportFormat, type WavDepth } from './formats';
+import { JoinFailed, encodeMp3OnLanes, laneCount } from './mp3lanes';
 import type { Plan } from './types';
 
 export interface ExportSettings {
@@ -100,7 +117,7 @@ export interface ExportProgress {
  * Writes straight into a file the person chose (File System Access API): nothing is kept in the
  * browser's storage, so no quota applies and no copy is made, whatever the length.
  */
-async function fileSink(handle: FileSystemFileHandle): Promise<OutputSink> {
+async function fileSink(handle: FileSystemFileHandle): Promise<OutputSink & { abandon(): Promise<void> }> {
   // The save dialog makes an empty file for a new name. If the export fails, that file is no use.
   const fresh = (await handle.getFile()).size === 0;
   // Writes go to a scratch copy that replaces the file when the stream is closed, and are dropped
@@ -125,6 +142,8 @@ async function fileSink(handle: FileSystemFileHandle): Promise<OutputSink> {
       await file.abort().catch(() => {});
       if (fresh) await (handle as FileSystemFileHandle & { remove?(): Promise<void> }).remove?.().catch(() => {});
     },
+    // Drops what was written but leaves the file there, for another attempt.
+    abandon: () => file.abort().catch(() => {}),
     release: async () => {},
   };
 }
@@ -150,20 +169,74 @@ export async function exportMix(engine: MixEngine, job: ExportJob, opts: ExportO
   const frames = Math.max(0, to - from);
   if (!frames) throw new Error('There is nothing to export yet.');
   const filename = `${safeFilename(job.name, 'mix')}.${info.ext}`;
-  const sink = opts.handle ? await fileSink(opts.handle) : await createSink(filename);
-  const wavBytes = frames * 2 * (job.wavDepth / 8);
-  const output = new Output({ format: outputFormat(job.format, wavBytes), target: sink.target });
-  const source = new AudioSampleSource({ codec, quality: codec.startsWith('pcm') ? undefined : new Quality({ bitrate }) });
-  output.addAudioTrack(source, { maximumPacketCount: packetsFor(frames) });
-  if (job.tags && info.tags) {
+
+  /** Opens the file, runs `encode` into it and closes it (or throws it away on failure). */
+  const write = async (encode: (output: Output, progress: (encoded: number) => void) => Promise<void>): Promise<File> => {
+    const picked = opts.handle ? await fileSink(opts.handle) : null;
+    const sink = picked ?? (await createSink(filename));
+    const output = new Output({ format: outputFormat(job.format, frames * 2 * (job.wavDepth / 8)), target: sink.target });
+    const started = performance.now();
+    let shown = 0;
+    const progress = (encoded: number) => {
+      const now = performance.now();
+      // A few updates a second are plenty (the dialog re-renders for each).
+      if (now - shown < 100 && encoded < frames) return;
+      shown = now;
+      const secs = encoded / rate;
+      opts.onProgress?.({ fraction: encoded / frames, seconds: secs, speed: secs / Math.max(0.001, (now - started) / 1000), bytes: sink.bytes() });
+    };
+    try {
+      await encode(output, progress);
+      await output.finalize();
+      return await sink.finish(filename, info.mime);
+    } catch (e) {
+      await output.cancel().catch(() => {});
+      // The file the person picked stays for the second try on one core.
+      if (e instanceof JoinFailed && picked) await picked.abandon();
+      else await sink.discard();
+      throw opts.signal?.aborted ? abortError() : e;
+    }
+  };
+  const tag = (output: Output) => {
+    if (!job.tags || !info.tags) return;
     try {
       output.setMetadataTags(job.tags);
     } catch {
       /* the format keeps no tags */
     }
+  };
+
+  const lanes = codec === 'mp3' ? laneCount(frames, rate) : 1;
+  if (lanes > 1) {
+    try {
+      return await write(async (output, progress) => {
+        const out = new EncodedAudioPacketSource('mp3');
+        output.addAudioTrack(out);
+        tag(output);
+        await output.start();
+        await encodeMp3OnLanes({
+          sampleRate: rate,
+          frames,
+          bitrate,
+          lanes,
+          out,
+          render: (onBlock, signal) => engine.render(plan, job.limiter, from, to, onBlock, signal),
+          onProgress: progress,
+          signal: opts.signal,
+        });
+        out.close();
+      });
+    } catch (e) {
+      if (!(e instanceof JoinFailed)) throw e;
+      // Never seen in practice; the file is made again on one core.
+      console.warn('[mixer] the MP3 stretches could not be joined; encoding on one core', e);
+    }
   }
-  const started = performance.now();
-  try {
+
+  return write(async (output, progress) => {
+    const source = new AudioSampleSource({ codec, quality: codec.startsWith('pcm') ? undefined : new Quality({ bitrate }) });
+    output.addAudioTrack(source, { maximumPacketCount: packetsFor(frames) });
+    tag(output);
     await output.start();
     let written = 0;
     await engine.render(
@@ -179,17 +252,10 @@ export async function exportMix(engine: MixEngine, job: ExportJob, opts: ExportO
         } finally {
           sample.close();
         }
-        const secs = written / rate;
-        opts.onProgress?.({ fraction: written / frames, seconds: secs, speed: secs / Math.max(0.001, (performance.now() - started) / 1000), bytes: sink.bytes() });
+        progress(written);
       },
       opts.signal,
     );
     source.close();
-    await output.finalize();
-    return await sink.finish(filename, info.mime);
-  } catch (e) {
-    await output.cancel().catch(() => {});
-    await sink.discard();
-    throw opts.signal?.aborted ? abortError() : e;
-  }
+  });
 }

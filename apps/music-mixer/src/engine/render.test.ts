@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Planes } from './dsp';
+import { INTERP_MARGIN, resampleRun, sincTable, type Planes } from './dsp';
 import { buildPlan } from './plan';
-import { Renderer, type Source } from './render';
+import { Renderer, Resampled, type Source } from './render';
 import { fakeAnalysis, groove, project, sine, track, zeroCrossingFreq } from './testing';
 import type { Analysis, MixSettings, MixTrack, Plan } from './types';
 
@@ -152,6 +152,35 @@ describe('Renderer', () => {
     let srcJump = 0;
     for (let i = 1; i < g1.planes[0].length; i++) srcJump = Math.max(srcJump, Math.abs(g1.planes[0][i] - g1.planes[0][i - 1]));
     expect(jump).toBeLessThan(srcJump * 1.5);
+  });
+
+  it('resamples a file once for the stretcher, reading back and ahead as it likes', () => {
+    const src = arraySource(g1.planes);
+    const r = new Resampled(src, 48000);
+    const ratio = SR / 48000;
+    const direct = (start: number, n: number) => {
+      const lo = Math.floor(start * ratio) - INTERP_MARGIN;
+      const hi = Math.ceil((start + n) * ratio) + INTERP_MARGIN;
+      const data = src.read(lo, hi - lo);
+      const out = data.map(() => new Float32Array(n));
+      resampleRun(data, lo, start * ratio, ratio, n, sincTable(ratio), out, 0);
+      return out;
+    };
+    // The stretcher's pattern: a window, then a search a little behind it, moving on by a hop.
+    let max = 0;
+    for (let pos = -3000, k = 0; pos < 400_000; pos += 1104, k++) {
+      for (const [s, n] of [
+        [pos - 480, 2064],
+        [pos - 1104, 1104],
+        [pos + (k % 7) * 50 - 150, 2208],
+        [pos + 90_000 * (k % 97 === 96 ? 1 : 0), 512],
+      ] as const) {
+        const a = r.read(s, n);
+        const b = direct(s, n);
+        for (let c = 0; c < 2; c++) for (let i = 0; i < n; i++) max = Math.max(max, Math.abs(a[c][i] - b[c][i]));
+      }
+    }
+    expect(max).toBeLessThan(1e-6);
   });
 
   it('resamples songs recorded at another sample rate', () => {

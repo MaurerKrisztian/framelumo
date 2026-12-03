@@ -2,11 +2,12 @@
 /**
  * The mixer's engine, off the main thread: opens the songs, renders the mix a moment ahead of the
  * speakers and hands it to the audio worklet, and renders exports block by block for the page to
- * encode. Decoding, mixing and the limiter all run here, so the page stays smooth.
+ * encode. Mixing and the limiter run here, so the page stays smooth; the songs are decoded in two
+ * decoder workers of their own, so decoding goes on while this one renders.
  */
 import type { Block, EngineMessage, EngineRequest, Played } from './protocol';
 import { Renderer } from './render';
-import { CHUNK, FileSource, ensureRanges, rangesReady } from './source';
+import { CHUNK, DecoderLink, FileSource, LocalDecoder, RemoteDecoder, ensureRanges, rangesReady, type ChunkDecoder } from './source';
 import type { Plan } from './types';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -21,8 +22,41 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const sources = new Map<string, FileSource>();
 const lookup = (id: string) => sources.get(id) ?? null;
 
+/** Decoder workers: two, so the two songs of a transition decode side by side. */
+const DECODERS = 2;
+const links: DecoderLink[] = [];
+let nextLink = 0;
+
+function decoderLink(): DecoderLink | null {
+  const working = links.filter((l) => !l.broken);
+  if (working.length < DECODERS && typeof Worker !== 'undefined') {
+    try {
+      const link = new DecoderLink(new Worker(new URL('./decoder.worker.ts', import.meta.url), { type: 'module', name: 'mixer-decoder' }));
+      links.push(link);
+      working.push(link);
+    } catch {
+      /* no workers here: decode in this one */
+    }
+  }
+  return working.length ? working[nextLink++ % working.length] : null;
+}
+
+async function openDecoder(file: Blob): Promise<ChunkDecoder> {
+  const link = decoderLink();
+  if (link) {
+    try {
+      return await RemoteDecoder.open(link, file);
+    } catch (e) {
+      // A file the browser can't read fails here as well, with the same message; a decoder worker
+      // that didn't start is left out from now on.
+      if (!link.broken) throw e;
+    }
+  }
+  return LocalDecoder.open(file);
+}
+
 async function open(id: string, file: Blob) {
-  const src = await FileSource.open(file);
+  const src = new FileSource(await openDecoder(file));
   const old = sources.get(id);
   sources.set(id, src);
   src.onError = (e) => post({ ev: 'file-error', id, error: message(e) });
@@ -163,6 +197,8 @@ const jobs = new Map<number, Job>();
 const EXPORT_BLOCK = 1 << 15;
 /** Blocks handed to the page and not yet encoded. */
 const IN_FLIGHT = 4;
+/** Blocks decoded ahead of the one being rendered (the decoders work meanwhile). */
+const DECODE_AHEAD = 16;
 
 async function runExport(id: number, p: Plan, withLimiter: boolean, from: number, to: number) {
   const job: Job = { inflight: 0, canceled: false, wake: null };
@@ -178,8 +214,8 @@ async function runExport(id: number, p: Plan, withLimiter: boolean, from: number
       post({ ev: 'chunk', job: id, frame: f, planes }, planes.map((x) => x.buffer));
       f += n;
       job.inflight++;
-      // Decode the next block while this one is encoded.
-      void ensureRanges(r.needs(EXPORT_BLOCK), lookup).catch(() => {});
+      // Decode the next blocks while this one is encoded and the next one rendered.
+      void ensureRanges(r.needs(EXPORT_BLOCK * DECODE_AHEAD), lookup).catch(() => {});
       while (job.inflight >= IN_FLIGHT && !job.canceled) await new Promise<void>((resolve) => (job.wake = resolve));
     }
     if (!job.canceled) post({ ev: 'done', job: id });

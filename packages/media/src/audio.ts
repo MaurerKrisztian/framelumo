@@ -446,15 +446,22 @@ export class Limiter {
   private delay: Float32Array[];
   private size: number;
   private pos = 0;
-  /** Sliding minimum candidates (indices into an ever-increasing sample counter). */
-  private dequeIdx: number[] = [];
-  private dequeVal: number[] = [];
+  /**
+   * Sliding minimum of the required gain: candidates (sample counter, gain) in a ring buffer, gains
+   * rising from the front, which holds the minimum.
+   */
+  private dqIdx: Float64Array;
+  private dqVal: Float64Array;
+  private dqHead = 0;
+  private dqLen = 0;
   /** Box filter over the smoothed minimum. */
   private box: Float32Array;
   private boxSum = 0;
   private boxPos = 0;
   private released = 1;
   private count = 0;
+  /** Steps in a row that changed nothing but the clock (see `run`). */
+  private still = 0;
   /** Lowest gain applied, for reporting. */
   minGain = 1;
 
@@ -472,6 +479,9 @@ export class Limiter {
     this.delay = Array.from({ length: channels }, () => new Float32Array(this.size));
     this.box = new Float32Array(this.look).fill(1);
     this.boxSum = this.look;
+    // The window holds look + 1 samples, plus the one being added.
+    this.dqIdx = new Float64Array(this.look + 2);
+    this.dqVal = new Float64Array(this.look + 2);
   }
 
   get latency(): number {
@@ -482,17 +492,7 @@ export class Limiter {
   process(input: Float32Array[]): Float32Array[] {
     const n = input[0]?.length ?? 0;
     const out = Array.from({ length: this.channels }, () => new Float32Array(n));
-    for (let i = 0; i < n; i++) {
-      let peak = 0;
-      for (let c = 0; c < this.channels; c++) {
-        const v = (input[c] ?? input[0])[i];
-        this.delay[c][this.pos] = v;
-        const a = Math.abs(v);
-        if (a > peak) peak = a;
-      }
-      const g = peak > this.ceiling ? this.ceiling / peak : 1;
-      this.step(g, out, i);
-    }
+    if (n) this.run(Array.from({ length: this.channels }, (_, c) => input[c] ?? input[0]), n, out);
     return out;
   }
 
@@ -500,39 +500,111 @@ export class Limiter {
   flush(): Float32Array[] {
     const n = this.latency;
     const out = Array.from({ length: this.channels }, () => new Float32Array(n));
-    for (let i = 0; i < n; i++) {
-      for (let c = 0; c < this.channels; c++) this.delay[c][this.pos] = 0;
-      this.step(1, out, i);
-    }
+    this.run(null, n, out);
     return out;
   }
 
-  private step(g: number, out: Float32Array[], i: number) {
-    const idx = this.count++;
-    // Sliding minimum of the required gain over the look-ahead window [idx - look, idx].
-    while (this.dequeVal.length && this.dequeVal[this.dequeVal.length - 1] >= g) {
-      this.dequeVal.pop();
-      this.dequeIdx.pop();
+  /** Limits `n` samples of `input` (null: silence) into `out`. */
+  private run(input: Float32Array[] | null, n: number, out: Float32Array[]) {
+    const { channels, look, size, ceiling, releaseCoef, delay, box, dqIdx, dqVal } = this;
+    const cap = dqIdx.length;
+    let { pos, boxPos, boxSum, released, count, minGain, still } = this;
+    let head = this.dqHead;
+    let len = this.dqLen;
+    // The gain belongs to the sample `look` steps back: the window below ends there.
+    let readPos = pos - look;
+    if (readPos < 0) readPos += size;
+    let i = 0;
+    while (i < n) {
+      if (still >= look) {
+        // Nothing has been limited for a while and the gain has settled (every step of the last
+        // `look` left it, the release and the box exactly as they were): until a peak comes, the
+        // output is the delayed input times that gain, as the steps below would give it.
+        const gain = Math.min(1, boxSum / look);
+        const from = i;
+        for (; i < n; i++) {
+          let peak = 0;
+          if (input) {
+            for (let c = 0; c < channels; c++) {
+              const v = input[c][i];
+              delay[c][pos] = v;
+              const a = Math.abs(v);
+              if (a > peak) peak = a;
+            }
+            if (peak > ceiling) break;
+          } else for (let c = 0; c < channels; c++) delay[c][pos] = 0;
+          for (let c = 0; c < channels; c++) out[c][i] = delay[c][readPos] * gain;
+          if (++pos === size) pos = 0;
+          if (++readPos === size) readPos = 0;
+        }
+        const k = i - from;
+        if (k) {
+          count += k;
+          boxPos = (boxPos + k) % look;
+          head = 0;
+          len = 1;
+          dqIdx[0] = count - 1;
+          dqVal[0] = 1;
+        }
+        if (i === n) break;
+      }
+
+      let g = 1;
+      if (input) {
+        let peak = 0;
+        for (let c = 0; c < channels; c++) {
+          const v = input[c][i];
+          delay[c][pos] = v;
+          const a = Math.abs(v);
+          if (a > peak) peak = a;
+        }
+        if (peak > ceiling) g = ceiling / peak;
+      } else for (let c = 0; c < channels; c++) delay[c][pos] = 0;
+
+      const idx = count++;
+      // Sliding minimum of the required gain over the look-ahead window [idx - look, idx].
+      while (len) {
+        let back = head + len - 1;
+        if (back >= cap) back -= cap;
+        if (dqVal[back] < g) break;
+        len--;
+      }
+      let tail = head + len;
+      if (tail >= cap) tail -= cap;
+      dqVal[tail] = g;
+      dqIdx[tail] = idx;
+      len++;
+      while (dqIdx[head] < idx - look) {
+        if (++head === cap) head = 0;
+        len--;
+      }
+      const min = dqVal[head];
+      // Instant attack, smooth release (never above the minimum, so peaks are always caught).
+      const before = released;
+      released = min < released ? min : released + (min - released) * releaseCoef;
+      // Box filter over `look` samples turns steps into ramps that still reach the minimum in time.
+      const old = box[boxPos];
+      const sum = boxSum + (released - old);
+      box[boxPos] = released;
+      still = min === 1 && released === before && box[boxPos] === old && sum === boxSum ? still + 1 : 0;
+      boxSum = sum;
+      if (++boxPos === look) boxPos = 0;
+      const gain = Math.min(1, boxSum / look);
+      if (gain < minGain) minGain = gain;
+      for (let c = 0; c < channels; c++) out[c][i] = delay[c][readPos] * gain;
+      if (++pos === size) pos = 0;
+      if (++readPos === size) readPos = 0;
+      i++;
     }
-    this.dequeVal.push(g);
-    this.dequeIdx.push(idx);
-    while (this.dequeIdx[0] < idx - this.look) {
-      this.dequeIdx.shift();
-      this.dequeVal.shift();
-    }
-    const min = this.dequeVal[0];
-    // Instant attack, smooth release (never above the minimum, so peaks are always caught).
-    this.released = min < this.released ? min : this.released + (min - this.released) * this.releaseCoef;
-    // Box filter over `look` samples turns steps into ramps that still reach the minimum in time.
-    this.boxSum += this.released - this.box[this.boxPos];
-    this.box[this.boxPos] = this.released;
-    this.boxPos = (this.boxPos + 1) % this.look;
-    const gain = Math.min(1, this.boxSum / this.look);
-    if (gain < this.minGain) this.minGain = gain;
-    // The gain belongs to the sample `look` steps back: the window above ended there.
-    const readPos = (this.pos - this.latency + this.size * 2) % this.size;
-    for (let c = 0; c < this.channels; c++) out[c][i] = this.delay[c][readPos] * gain;
-    this.pos = (this.pos + 1) % this.size;
+    this.pos = pos;
+    this.boxPos = boxPos;
+    this.boxSum = boxSum;
+    this.released = released;
+    this.count = count;
+    this.minGain = minGain;
+    this.still = still;
+    this.dqHead = head;
+    this.dqLen = len;
   }
 }
 

@@ -153,96 +153,87 @@ function evict() {
 export const cacheBytes = () => cached;
 
 // ---------------------------------------------------------------------------
-// FileSource
+// Decoding
 // ---------------------------------------------------------------------------
+
+/**
+ * Decodes a file's chunks: in this thread (`LocalDecoder`), or in a decoder worker of its own
+ * (`RemoteDecoder`), so decoding goes on while the renderer works.
+ */
+export interface ChunkDecoder {
+  readonly info: AudioFileInfo;
+  /** Called once when the file stops decoding part way (a damaged file). */
+  onError: ((e: unknown) => void) | null;
+  /**
+   * Decodes `chunks` (in ascending order), handing each chunk it finishes to `store`; on the way to
+   * one it may finish the ones before it too.
+   */
+  decode(chunks: number[], store: (chunk: number, planes: Planes) => void): Promise<void>;
+  close(): Promise<void>;
+}
 
 interface Session {
   iter: AsyncGenerator<AudioSample, void, unknown>;
   placer: Placer;
+  /** Chunk it started at. */
+  first: number;
   /** Chunk being filled and how much of it is filled. */
   chunk: number;
   planes: Planes;
   filled: number;
 }
 
-let sourceCounter = 0;
-
-/** A file the renderer reads from: `ensure` decodes what it will need, `read` hands it over at once. */
-export class FileSource implements Source {
-  readonly sampleRate: number;
-  readonly channels: number;
-  readonly frames: number;
-  readonly duration: number;
-  private readonly key = `s${++sourceCounter}`;
+/** Decodes with Mediabunny here, carrying on with the running decode when the next chunk asked for is close ahead. */
+export class LocalDecoder implements ChunkDecoder {
+  readonly info: AudioFileInfo;
   private readonly sink: AudioSampleSink;
+  private readonly channels: number;
+  private readonly sampleRate: number;
   private session: Session | null = null;
-  private lock: Promise<unknown> = Promise.resolve();
+  private busy: Promise<unknown> = Promise.resolve();
   private failures = 0;
   private closed = false;
-  /** Called once when the file stops decoding part way (a damaged file). */
   onError: ((e: unknown) => void) | null = null;
 
   constructor(private readonly audio: OpenedAudio) {
-    this.sampleRate = audio.sampleRate;
-    this.channels = audio.channels;
-    this.frames = audio.frames;
-    this.duration = audio.duration;
+    const { sampleRate, channels, duration, frames, codec } = audio;
+    this.info = { sampleRate, channels, duration, frames, codec };
+    this.sampleRate = sampleRate;
+    this.channels = channels;
     this.sink = new AudioSampleSink(audio.track);
   }
 
-  static async open(file: Blob): Promise<FileSource> {
-    return new FileSource(await openAudio(file));
-  }
-
-  get info(): AudioFileInfo {
-    return { sampleRate: this.sampleRate, channels: this.channels, duration: this.duration, frames: this.frames, codec: this.audio.codec };
-  }
-
-  private chunkKey(c: number) {
-    return `${this.key}:${c}`;
+  static async open(file: Blob): Promise<LocalDecoder> {
+    return new LocalDecoder(await openAudio(file));
   }
 
   private chunkCount() {
-    return Math.ceil(this.frames / CHUNK);
+    return Math.ceil(this.info.frames / CHUNK);
   }
 
-  /** Decodes frames [start, end) unless they are cached already. */
-  ensure(start: number, end: number): Promise<void> {
-    const first = Math.max(0, Math.floor(start / CHUNK));
-    const last = Math.min(this.chunkCount() - 1, Math.floor((end - 1) / CHUNK));
-    if (last < first) return Promise.resolve();
-    const use = useCounter;
-    let missing = false;
-    for (let c = first; c <= last; c++) {
-      const hit = cache.get(this.chunkKey(c));
-      if (hit) hit.use = use;
-      else missing = true;
-    }
-    if (!missing) return Promise.resolve();
-    const run = this.lock.then(async () => {
-      for (let c = first; c <= last; c++) {
+  decode(chunks: number[], store: (chunk: number, planes: Planes) => void): Promise<void> {
+    const run = this.busy.then(async () => {
+      for (const c of chunks) {
         if (this.closed) return;
-        const key = this.chunkKey(c);
-        const hit = cache.get(key);
-        if (hit) {
-          hit.use = useCounter;
-          continue;
-        }
-        await this.decode(c);
+        if (c < 0 || c >= this.chunkCount()) continue;
+        // Handed over just now, on the way to an earlier request.
+        const s = this.session;
+        if (s && c >= s.first && c < s.chunk && c >= s.chunk - CARRY_ON - 1) continue;
+        await this.decodeTo(c, store);
       }
     });
-    this.lock = run.catch(() => {});
+    this.busy = run.catch(() => {});
     return run;
   }
 
   /** Decodes up to and including chunk c, carrying on with the running decode when it is close behind. */
-  private async decode(c: number): Promise<void> {
+  private async decodeTo(c: number, store: (chunk: number, planes: Planes) => void): Promise<void> {
     let s = this.session;
     if (!s || s.chunk > c || c - s.chunk > CARRY_ON) {
       await this.endSession();
       const from = c * CHUNK;
       const iter = this.sink.samples(this.audio.first + from / this.sampleRate);
-      s = this.session = { iter, placer: new Placer(this.sampleRate, this.audio.first, from), chunk: c, planes: this.newChunk(), filled: 0 };
+      s = this.session = { iter, placer: new Placer(this.sampleRate, this.audio.first, from), first: c, chunk: c, planes: this.newChunk(), filled: 0 };
     }
     while (s.chunk <= c) {
       let r: IteratorResult<AudioSample, void>;
@@ -252,24 +243,24 @@ export class FileSource implements Source {
         // A damaged stretch: leave this chunk quiet and start afresh at the next one.
         this.failures++;
         if (this.failures === 1) this.onError?.(e);
-        this.finishChunk(s, true);
+        this.finishChunk(s, true, store);
         await this.endSession();
         if (s.chunk > c) return;
         if (this.failures > 20) {
-          for (let k = s.chunk; k <= c; k++) this.store(k, this.newChunk());
+          for (let k = s.chunk; k <= c; k++) store(k, this.newChunk());
           return;
         }
-        return this.decode(c);
+        return this.decodeTo(c, store);
       }
       if (r.done) {
         // The end of the file: the rest is silence.
-        while (s.chunk <= c) this.finishChunk(s, true);
+        while (s.chunk <= c) this.finishChunk(s, true, store);
         await this.endSession();
         return;
       }
       const sample = r.value;
       try {
-        for (const { at, planes } of s.placer.place(sample, this.channels)) this.put(s, at, planes);
+        for (const { at, planes } of s.placer.place(sample, this.channels)) this.put(s, at, planes, store);
       } finally {
         sample.close();
       }
@@ -280,14 +271,14 @@ export class FileSource implements Source {
     return Array.from({ length: this.channels }, () => new Float32Array(CHUNK));
   }
 
-  /** Copies decoded sound into the session's chunks, storing each one as it fills up. */
-  private put(s: Session, at: number, planes: Planes) {
+  /** Copies decoded sound into the session's chunks, handing each one over as it fills up. */
+  private put(s: Session, at: number, planes: Planes, store: (chunk: number, planes: Planes) => void) {
     const n = planes[0].length;
     let i = 0;
     // A jump ahead (a broken stretch of the file) leaves silence up to the sound.
     while (s.chunk * CHUNK + s.filled < at) {
       s.filled += Math.min(at - (s.chunk * CHUNK + s.filled), CHUNK - s.filled);
-      if (s.filled === CHUNK) this.finishChunk(s, false);
+      if (s.filled === CHUNK) this.finishChunk(s, false, store);
     }
     // Sound from before the chunk being filled (an overlap) is dropped.
     const base = s.chunk * CHUNK + s.filled;
@@ -297,19 +288,250 @@ export class FileSource implements Source {
       for (let ch = 0; ch < this.channels; ch++) s.planes[ch].set(planes[ch].subarray(i, i + m), s.filled);
       s.filled += m;
       i += m;
-      if (s.filled === CHUNK) this.finishChunk(s, false);
+      if (s.filled === CHUNK) this.finishChunk(s, false, store);
     }
   }
 
-  /** Stores the chunk being filled (the rest silent when `pad`) and moves on to the next. */
-  private finishChunk(s: Session, pad: boolean) {
-    if (pad || s.filled === CHUNK) this.store(s.chunk, s.planes);
+  /** Hands over the chunk being filled (the rest silent when `pad`) and moves on to a fresh one. */
+  private finishChunk(s: Session, pad: boolean, store: (chunk: number, planes: Planes) => void) {
+    if (pad || s.filled === CHUNK) store(s.chunk, s.planes);
     s.chunk++;
     s.planes = this.newChunk();
     s.filled = 0;
   }
 
+  private async endSession() {
+    const s = this.session;
+    this.session = null;
+    if (s) await s.iter.return(undefined).catch(() => {});
+  }
+
+  async close() {
+    this.closed = true;
+    await this.busy;
+    await this.endSession();
+    this.audio.input.dispose();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Decoder workers
+// ---------------------------------------------------------------------------
+
+/** What the engine asks a decoder worker. */
+export type DecoderRequest = { call: number } & ({ op: 'open'; id: number; file: Blob } | { op: 'decode'; id: number; chunks: number[] } | { op: 'close'; id: number });
+
+/** What a decoder worker answers (decoded chunks are transferred, not copied). */
+export type DecoderMessage =
+  | { re: number; ok: true; value?: AudioFileInfo }
+  | { re: number; ok: false; error: string }
+  | { chunk: number; c: number; planes: Planes }
+  | { damaged: number; error: string };
+
+interface DecoderCall {
+  resolve: (v: unknown) => void;
+  reject: (e: Error) => void;
+  store?: (chunk: number, planes: Planes) => void;
+}
+
+/** One decoder worker, shared by several files. */
+export class DecoderLink {
+  private readonly calls = new Map<number, DecoderCall>();
+  readonly files = new Map<number, RemoteDecoder>();
+  private nextCall = 1;
+  nextId = 1;
+  /** Set when the worker could not start or stopped (the files decode here instead). */
+  broken: Error | null = null;
+
+  constructor(private readonly worker: Worker) {
+    worker.onmessage = (e: MessageEvent<DecoderMessage>) => this.receive(e.data);
+    worker.onerror = (e) => {
+      e.preventDefault?.();
+      this.broken = new Error(e.message || 'The decoder stopped.');
+      for (const c of this.calls.values()) c.reject(this.broken);
+      this.calls.clear();
+    };
+  }
+
+  private receive(m: DecoderMessage) {
+    if ('chunk' in m) {
+      this.calls.get(m.chunk)?.store?.(m.c, m.planes);
+      return;
+    }
+    if ('damaged' in m) {
+      this.files.get(m.damaged)?.onError?.(new Error(m.error));
+      return;
+    }
+    const c = this.calls.get(m.re);
+    this.calls.delete(m.re);
+    if (!c) return;
+    if (m.ok) c.resolve(m.value);
+    else c.reject(new Error(m.error));
+  }
+
+  call<T>(req: DistributiveOmit<DecoderRequest, 'call'>, store?: (chunk: number, planes: Planes) => void): Promise<T> {
+    if (this.broken) return Promise.reject(this.broken);
+    const call = this.nextCall++;
+    return new Promise<T>((resolve, reject) => {
+      this.calls.set(call, { resolve: resolve as (v: unknown) => void, reject, store });
+      this.worker.postMessage({ ...req, call });
+    });
+  }
+
+  terminate() {
+    this.worker.terminate();
+  }
+}
+
+type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never;
+
+/** A file decoded in a decoder worker. */
+export class RemoteDecoder implements ChunkDecoder {
+  onError: ((e: unknown) => void) | null = null;
+
+  private constructor(
+    private readonly link: DecoderLink,
+    private readonly id: number,
+    readonly info: AudioFileInfo,
+  ) {}
+
+  static async open(link: DecoderLink, file: Blob): Promise<RemoteDecoder> {
+    const id = link.nextId++;
+    const info = await link.call<AudioFileInfo>({ op: 'open', id, file });
+    const d = new RemoteDecoder(link, id, info);
+    link.files.set(id, d);
+    return d;
+  }
+
+  decode(chunks: number[], store: (chunk: number, planes: Planes) => void): Promise<void> {
+    return this.link.call<void>({ op: 'decode', id: this.id, chunks }, store);
+  }
+
+  async close() {
+    this.link.files.delete(this.id);
+    await this.link.call<void>({ op: 'close', id: this.id }).catch(() => {});
+  }
+}
+
+// ---------------------------------------------------------------------------
+// FileSource
+// ---------------------------------------------------------------------------
+
+let sourceCounter = 0;
+
+interface Waiter {
+  /** Chunks it still waits for. */
+  remaining: Set<number>;
+  resolve: () => void;
+  reject: (e: unknown) => void;
+}
+
+/** A file the renderer reads from: `ensure` decodes what it will need, `read` hands it over at once. */
+export class FileSource implements Source {
+  readonly sampleRate: number;
+  readonly channels: number;
+  readonly frames: number;
+  readonly duration: number;
+  private readonly key = `s${++sourceCounter}`;
+  /** Chunks asked of the decoder and not here yet. */
+  private readonly asked = new Set<number>();
+  /** `ensure` calls waiting for chunks to come. */
+  private waiting: Waiter[] = [];
+  /** Requests on their way (closing waits for them). */
+  private requests = new Set<Promise<void>>();
+  private closed = false;
+
+  constructor(private readonly decoder: ChunkDecoder) {
+    this.sampleRate = decoder.info.sampleRate;
+    this.channels = decoder.info.channels;
+    this.frames = decoder.info.frames;
+    this.duration = decoder.info.duration;
+  }
+
+  /** Opens a file decoded in this thread. */
+  static async open(file: Blob): Promise<FileSource> {
+    return new FileSource(await LocalDecoder.open(file));
+  }
+
+  get info(): AudioFileInfo {
+    return this.decoder.info;
+  }
+
+  /** Called once when the file stops decoding part way (a damaged file). */
+  set onError(fn: ((e: unknown) => void) | null) {
+    this.decoder.onError = fn;
+  }
+
+  private readonly keys: string[] = [];
+
+  private chunkKey(c: number) {
+    return (this.keys[c] ??= `${this.key}:${c}`);
+  }
+
+  private chunkCount() {
+    return Math.ceil(this.frames / CHUNK);
+  }
+
+  /**
+   * Decodes frames [start, end) unless they are cached already. Requests go to the decoder at once,
+   * one after the other, so it can keep decoding ahead while the renderer works; the promise
+   * settles when these chunks are here.
+   */
+  ensure(start: number, end: number): Promise<void> {
+    const first = Math.max(0, Math.floor(start / CHUNK));
+    const last = Math.min(this.chunkCount() - 1, Math.floor((end - 1) / CHUNK));
+    if (last < first || this.closed) return Promise.resolve();
+    const use = useCounter;
+    const remaining = new Set<number>();
+    const ask: number[] = [];
+    for (let c = first; c <= last; c++) {
+      const hit = cache.get(this.chunkKey(c));
+      if (hit) hit.use = use;
+      else {
+        remaining.add(c);
+        if (!this.asked.has(c)) ask.push(c);
+      }
+    }
+    if (!remaining.size) return Promise.resolve();
+    if (ask.length) {
+      for (const c of ask) this.asked.add(c);
+      const req = this.decoder
+        .decode(ask, (c, planes) => this.store(c, planes))
+        .then(
+          // Whatever did not come (the file closed meanwhile) is silence.
+          () => this.settle(ask, null),
+          (e: unknown) => this.settle(ask, e),
+        );
+      this.requests.add(req);
+      void req.then(() => this.requests.delete(req));
+    }
+    return new Promise<void>((resolve, reject) => this.waiting.push({ remaining, resolve, reject }));
+  }
+
+  /** A request is over: its chunks are no longer on their way, and whoever waits for them stops waiting. */
+  private settle(chunks: number[], error: unknown) {
+    for (const c of chunks) this.asked.delete(c);
+    this.waiting = this.waiting.filter((w) => {
+      if (!chunks.some((c) => w.remaining.has(c))) return true;
+      if (error) w.reject(error);
+      else {
+        for (const c of chunks) w.remaining.delete(c);
+        if (w.remaining.size) return true;
+        w.resolve();
+      }
+      return false;
+    });
+  }
+
   private store(c: number, planes: Planes) {
+    if (this.closed) return;
+    this.asked.delete(c);
+    if (this.waiting.length)
+      this.waiting = this.waiting.filter((w) => {
+        if (!w.remaining.delete(c) || w.remaining.size) return true;
+        w.resolve();
+        return false;
+      });
     const key = this.chunkKey(c);
     const old = cache.get(key);
     if (old) {
@@ -322,12 +544,6 @@ export class FileSource implements Source {
     evict();
   }
 
-  private async endSession() {
-    const s = this.session;
-    this.session = null;
-    if (s) await s.iter.return(undefined).catch(() => {});
-  }
-
   /** Frames [start, start + n); silence outside the file and where nothing is decoded. Always fresh arrays. */
   read(start: number, n: number): Planes {
     const out = Array.from({ length: this.channels }, () => new Float32Array(n));
@@ -337,17 +553,24 @@ export class FileSource implements Source {
       const c = Math.floor(f / CHUNK);
       const off = f - c * CHUNK;
       const m = Math.min(end - f, CHUNK - off);
-      const hit = cache.get(this.chunkKey(c));
+      const key = this.chunkKey(c);
+      const hit = cache.get(key);
       if (hit) {
-        // Recently used: to the back of the queue.
-        cache.delete(this.chunkKey(c));
-        cache.set(this.chunkKey(c), hit);
+        // Recently used: to the back of the queue (the renderer reads the same chunk many times in a row).
+        if (hit !== this.last) {
+          cache.delete(key);
+          cache.set(key, hit);
+          this.last = hit;
+        }
         for (let ch = 0; ch < this.channels; ch++) out[ch].set(hit.planes[ch].subarray(off, off + m), f - start);
       }
       f += m;
     }
     return out;
   }
+
+  /** The chunk read last (already at the back of the queue). */
+  private last: Chunk | null = null;
 
   /** True when frames [start, end) are all decoded. */
   has(start: number, end: number): boolean {
@@ -359,8 +582,10 @@ export class FileSource implements Source {
 
   async close() {
     this.closed = true;
-    await this.lock;
-    await this.endSession();
+    await this.decoder.close();
+    await Promise.all(this.requests);
+    for (const w of this.waiting) w.resolve();
+    this.waiting = [];
     for (let c = 0; c < this.chunkCount(); c++) {
       const key = this.chunkKey(c);
       const hit = cache.get(key);
@@ -369,7 +594,6 @@ export class FileSource implements Source {
         cached -= hit.bytes;
       }
     }
-    this.audio.input.dispose();
   }
 }
 

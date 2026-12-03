@@ -9,7 +9,7 @@
  * (the worker decodes what `needs()` asks for before calling `render()`).
  */
 import { Limiter } from '@framelumo/media/audio';
-import { DjEq, DjFilter, Echo, INTERP_MARGIN, Stretcher, dbToGain, resampleRun, sincTable, type Planes } from './dsp';
+import { DjEq, DjFilter, Echo, INTERP_MARGIN, Stretcher, dbToGain, resampleRun, sincTable, type Planes, type SincTable } from './dsp';
 import { EnvCursor, rateAt, sourceAt } from './timeline';
 import { EQ_KILL, type Env, type Placement, type Plan } from './types';
 
@@ -63,6 +63,91 @@ function activeSpans(envs: Env[]): [number, number][] {
   return out;
 }
 
+const stereo = (planes: Planes, n: number): Planes => {
+  if (planes.length >= 2) return planes.length === 2 ? planes : planes.slice(0, 2);
+  const one = planes[0] ?? new Float32Array(n);
+  return [one, one.slice()];
+};
+
+/** Frames a `Resampled` keeps before the latest read (the stretcher looks back a few thousand). */
+const KEEP = 1 << 14;
+
+/**
+ * A file's sound as if it were recorded at the mix's sample rate, for the time-stretcher. Its
+ * windows overlap and its search reads the same stretch again, so each frame is resampled once
+ * and kept for a moment instead of on every read (several times the work otherwise).
+ */
+export class Resampled {
+  private readonly ratio: number;
+  private readonly table: SincTable;
+  private readonly channels: number;
+  private planes: Planes;
+  /** Mix frame of planes[c][0], and frames held. */
+  private start = 0;
+  private held = 0;
+
+  constructor(
+    private readonly src: Source,
+    mixRate: number,
+  ) {
+    this.ratio = src.sampleRate / mixRate;
+    this.table = sincTable(this.ratio);
+    this.channels = Math.min(2, Math.max(1, src.channels));
+    this.planes = Array.from({ length: this.channels }, () => new Float32Array(KEEP * 2));
+  }
+
+  /** Frames [start, start + n) at the mix rate (fresh arrays, stereo). */
+  read(start: number, n: number): Planes {
+    // Before what is kept (the stretcher never goes back this far): worked out on its own.
+    if (start < this.start) return stereo(this.resample(start, n), n);
+    if (start > this.start + this.held) {
+      // A jump ahead: start afresh there.
+      this.start = start;
+      this.held = 0;
+    }
+    if (start + n > this.start + this.held) this.extend(start, start + n);
+    const at = start - this.start;
+    return stereo(
+      this.planes.map((p) => p.slice(at, at + n)),
+      n,
+    );
+  }
+
+  /** Resamples up to frame `end`, first dropping what is older than KEEP frames before `from`. */
+  private extend(from: number, end: number) {
+    const drop = Math.max(0, Math.min(this.held, from - KEEP - this.start));
+    if (drop > 0) {
+      for (const p of this.planes) p.copyWithin(0, drop, this.held);
+      this.start += drop;
+      this.held -= drop;
+    }
+    const have = this.start + this.held;
+    const need = end - this.start;
+    if (need > this.planes[0].length) {
+      const size = Math.max(need, this.planes[0].length * 2);
+      this.planes = this.planes.map((p) => {
+        const q = new Float32Array(size);
+        q.set(p.subarray(0, this.held));
+        return q;
+      });
+    }
+    const add = end - have;
+    const lo = Math.floor(have * this.ratio) - INTERP_MARGIN;
+    const hi = Math.ceil(end * this.ratio) + INTERP_MARGIN;
+    resampleRun(this.src.read(lo, hi - lo).slice(0, this.channels), lo, have * this.ratio, this.ratio, add, this.table, this.planes, this.held);
+    this.held += add;
+  }
+
+  private resample(start: number, n: number): Planes {
+    const lo = Math.floor(start * this.ratio) - INTERP_MARGIN;
+    const hi = Math.ceil((start + n) * this.ratio) + INTERP_MARGIN;
+    const data = this.src.read(lo, hi - lo).slice(0, this.channels);
+    const out = data.map(() => new Float32Array(n));
+    resampleRun(data, lo, start * this.ratio, this.ratio, n, this.table, out, 0);
+    return out;
+  }
+}
+
 class Deck {
   readonly id: string;
   private readonly mixRate: number;
@@ -78,6 +163,8 @@ class Deck {
   private send: EnvCursor | null = null;
   private eqGains: [number, number, number] | null = null;
   private eqSpans: [number, number][] = [];
+  /** The file at the mix rate, for the stretcher (only when the file's rate differs). */
+  private resampled: Resampled | null = null;
   private dryCopy: Planes = [new Float32Array(0), new Float32Array(0)];
   private wet: Planes = [new Float32Array(0), new Float32Array(0)];
   /** Next mix frame this deck renders. */
@@ -133,22 +220,9 @@ class Deck {
 
   /** Frames of the file as if it were recorded at the mix's sample rate. */
   private readAtMixRate(start: number, n: number): Planes {
-    const R = this.mixRate;
-    const sr = this.src.sampleRate;
-    if (sr === R) return this.stereo(this.src.read(start, n), n);
-    const ratio = sr / R;
-    const lo = Math.floor(start * ratio) - INTERP_MARGIN;
-    const hi = Math.ceil((start + n) * ratio) + INTERP_MARGIN;
-    const data = this.src.read(lo, hi - lo);
-    const out = data.map(() => new Float32Array(n));
-    resampleRun(data, lo, start * ratio, ratio, n, sincTable(ratio), out, 0);
-    return this.stereo(out, n);
-  }
-
-  private stereo(planes: Planes, n: number): Planes {
-    if (planes.length >= 2) return planes.length === 2 ? planes : planes.slice(0, 2);
-    const one = planes[0] ?? new Float32Array(n);
-    return [one, one.slice()];
+    if (this.src.sampleRate === this.mixRate) return stereo(this.src.read(start, n), n);
+    this.resampled ??= new Resampled(this.src, this.mixRate);
+    return this.resampled.read(start, n);
   }
 
   /** The dry sound of frames [pos, pos + n) (before EQ and volume). */
@@ -163,7 +237,7 @@ class Deck {
     // Playing at its own speed, lined up with the mix's frames: a straight copy.
     if (sr === R && rateAt(segs, t0) === 1 && rateAt(segs, t1) === 1) {
       const r0 = Math.round(p0);
-      if (Math.abs(p0 - r0) < 1e-6) return this.stereo(this.src.read(r0, n), n);
+      if (Math.abs(p0 - r0) < 1e-6) return stereo(this.src.read(r0, n), n);
     }
     // Exact positions every SUB frames, straight lines in between (the rate changes slowly).
     const pos = new Float64Array(Math.ceil(n / SUB) + 1);
@@ -178,7 +252,7 @@ class Deck {
       const m = Math.min(SUB, n - s);
       resampleRun(data, lo, pos[j], (pos[j + 1] - pos[j]) / m, m, table, out, s);
     }
-    return this.stereo(out, n);
+    return stereo(out, n);
   }
 
   private eqAt(t: number): [number, number, number] {
