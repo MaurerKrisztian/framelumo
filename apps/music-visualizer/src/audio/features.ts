@@ -102,13 +102,17 @@ export class FeatureExtractor {
     private readonly analyzer: SpectrumAnalyzer;
     private rawSpectrum = new Float32Array(DEFAULT_REACT.spectrum.bars);
     private peakAge = new Float32Array(DEFAULT_REACT.spectrum.bars);
-    private readonly f: Features;
+    private f: Features;
     private lastT = -1;
     private env: Envelopes | null = null;
     private interp: Interpretation | null = null;
 
-    constructor(private readonly audio: AudioSource) {
-        this.analyzer = new SpectrumAnalyzer(audio.sampleRate);
+    /** `analyzer` is only passed by clone(): it keeps no state between calls, so copies can share it. */
+    constructor(
+        private readonly audio: AudioSource,
+        analyzer?: SpectrumAnalyzer,
+    ) {
+        this.analyzer = analyzer ?? new SpectrumAnalyzer(audio.sampleRate);
         this.f = {
             time: 0,
             dt: 0,
@@ -169,6 +173,23 @@ export class FeatureExtractor {
 
     reset(): void {
         this.lastT = -1;
+    }
+
+    /**
+     * An extractor in exactly this one's state (smoothing, peak caps, last time), so it goes on
+     * as this one would. It shares the audio and the analysis.
+     */
+    clone(): FeatureExtractor {
+        const c = new FeatureExtractor(this.audio, this.analyzer);
+        c.env = this.env;
+        c.interp = this.interp;
+        c.energyPrefix = this.energyPrefix;
+        c.kickPrefix = this.kickPrefix;
+        c.rawSpectrum = new Float32Array(this.rawSpectrum.length);
+        c.peakAge = this.peakAge.slice();
+        c.f = structuredClone(this.f);
+        c.lastT = this.lastT;
+        return c;
     }
 
     compute(t: number, dt: number, o: ReactOptions = DEFAULT_REACT): Features {

@@ -9,6 +9,7 @@ import {
     canEncodeAudio,
     canEncodeVideo,
     CanvasSource,
+    EncodedVideoPacketSource,
     Mp4OutputFormat,
     Output,
     Quality,
@@ -20,6 +21,7 @@ import {
 import { FeatureExtractor } from '../audio/features';
 import { Engine } from '../engine/engine';
 import type { Project } from '../project/types';
+import { encodeOnLanes, STRETCH_SECONDS } from './lanes';
 import { supportsWebCodecs, targetBitrate, type ExportDeps, type ExportProgress, type ExportResult, type ExportSettings } from './settings';
 
 export type { ExportDeps, ExportProgress, ExportResult, ExportSettings } from './settings';
@@ -131,6 +133,52 @@ async function requestWakeLock(): Promise<WakeLockLike | null> {
     }
 }
 
+/** Seconds between key frames. */
+const KEY_FRAME_INTERVAL = 2;
+
+/** WebGL drawn on the processor (no usable graphics card): rendering, not encoding, sets the pace. */
+function softwareWebGl(): boolean {
+    try {
+        const gl = document.createElement('canvas').getContext('webgl2');
+        if (!gl) return true;
+        const info = gl.getExtension('WEBGL_debug_renderer_info');
+        const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
+    } catch {
+        return true;
+    }
+}
+
+/**
+ * How many encoders make the video side by side (lanes.ts). A software encoder leaves most of the
+ * processor idle, so two share the work (three or more add little and keep several cores busy
+ * waiting on each other). A hardware encoder is fast on its own (and some allow only a session or
+ * two), a short video is not worth it, and without a graphics card rendering is what takes the time.
+ */
+async function laneCount(s: ExportSettings, codec: VideoCodec, bitrate: number, seconds: number): Promise<number> {
+    if (seconds < 4 * STRETCH_SECONDS) return 1;
+    if ((navigator.hardwareConcurrency || 1) < 4) return 1;
+    const hardware = await canEncodeVideo(codec, { width: s.width, height: s.height, bitrate, hardwareAcceleration: 'prefer-hardware' }).catch(() => true);
+    if (hardware || softwareWebGl()) return 1;
+    return 2;
+}
+
+interface Job {
+    project: Project;
+    s: ExportSettings;
+    deps: ExportDeps;
+    onProgress: (p: ExportProgress) => void;
+    signal: AbortSignal;
+    t0: number;
+    fps: number;
+    start: number;
+    end: number;
+    totalFrames: number;
+    bitrate: number;
+    codecs: { video: VideoCodec; audio: AudioCodec };
+}
+
 export async function exportVideo(
     project: Project,
     s: ExportSettings,
@@ -148,9 +196,40 @@ export async function exportVideo(
 
     const bitrate = targetBitrate(s);
     const codecs = await pickCodecs(s, bitrate);
+    const lanes = await laneCount(s, codecs.video, bitrate, end - start);
     const wakeLock = await requestWakeLock();
     const baseTitle = document.title;
+    const job: Job = { project, s, deps, onProgress, signal, t0, fps, start, end, totalFrames, bitrate, codecs };
+    try {
+        if (lanes > 1) {
+            try {
+                return await render(job, lanes);
+            } catch (err) {
+                if (err instanceof ExportCancelled || signal.aborted) throw err;
+                // Not seen in practice: the video is made again on one encoder.
+                console.warn('[visualizer] exporting on several encoders failed; exporting on one', err);
+                if (s.writable) {
+                    try {
+                        await s.writable.truncate(0);
+                    } catch {
+                        throw err;
+                    }
+                }
+            }
+        }
+        return await render(job, 1);
+    } catch (err) {
+        if (s.writable) await s.writable.abort().catch(() => undefined);
+        throw err;
+    } finally {
+        document.title = baseTitle;
+        void wakeLock?.release().catch(() => undefined);
+    }
+}
 
+/** Renders, encodes and writes the video, with one encoder or on `lanes` side by side. */
+async function render(job: Job, lanes: number): Promise<ExportResult> {
+    const { project, s, deps, onProgress, signal, fps, start, end, totalFrames, bitrate, codecs } = job;
     const canvas = document.createElement('canvas');
     canvas.width = s.width;
     canvas.height = s.height;
@@ -174,11 +253,14 @@ export async function exportVideo(
     const format = s.format === 'mp4' ? new Mp4OutputFormat({ fastStart: toDisk ? false : 'in-memory' }) : new WebMOutputFormat();
     const output = new Output({ format, target });
 
-    const videoSource = new CanvasSource(canvas, {
-        codec: codecs.video,
-        quality: new Quality({ bitrate }),
-        keyFrameInterval: 2,
-    });
+    const videoSource =
+        lanes > 1
+            ? new EncodedVideoPacketSource(codecs.video)
+            : new CanvasSource(canvas, {
+                  codec: codecs.video,
+                  quality: new Quality({ bitrate }),
+                  keyFrameInterval: KEY_FRAME_INTERVAL,
+              });
     output.addVideoTrack(videoSource, { frameRate: fps });
     const audioSource = new AudioBufferSource({
         codec: codecs.audio,
@@ -190,11 +272,19 @@ export async function exportVideo(
         artist: project.meta.artist || undefined,
         comment: 'Made with Framelumo Music Visualizer',
     });
-    await output.start();
 
     const audio = sliceAudio(deps.buffer, start, end, s.audioFadeOut);
     let audioDone = 0;
     const AUDIO_STEP = 1;
+    /** Adds the audio up to `seconds` (kept about a second ahead of the video in the file). */
+    const addAudio = async (seconds: number) => {
+        const need = Math.min(end - start, seconds);
+        while (audioDone < need - 1e-6) {
+            const next = Math.min(end - start, audioDone + AUDIO_STEP);
+            await audioSource.add(audioChunk(audio, audioDone, next));
+            audioDone = next;
+        }
+    };
     const fe = new FeatureExtractor({
         channels: Array.from({ length: deps.buffer.numberOfChannels }, (_, i) => deps.buffer.getChannelData(i)),
         sampleRate: deps.buffer.sampleRate,
@@ -205,54 +295,87 @@ export async function exportVideo(
     const images = deps.images;
     const pv = deps.previewCanvas?.getContext('2d') ?? null;
 
+    const preview = () => {
+        if (pv && deps.previewCanvas) pv.drawImage(canvas, 0, 0, deps.previewCanvas.width, deps.previewCanvas.height);
+    };
+    let renderStart = 0;
+    let lastReport = 0;
+    /** Progress a few times a second; `frames` are done. */
+    const report = async (frames: number) => {
+        const now = performance.now();
+        if (now - lastReport <= 250 && frames < totalFrames) return;
+        lastReport = now;
+        const elapsed = (now - renderStart) / 1000;
+        const renderFps = frames / Math.max(1e-3, elapsed);
+        // With lanes the canvas may show another part of the video now: they preview on their own.
+        if (lanes === 1) preview();
+        document.title = `${Math.floor((frames / totalFrames) * 100)}% · rendering · Music Visualizer`;
+        onProgress({
+            stage: 'rendering',
+            frame: frames,
+            totalFrames,
+            renderFps,
+            etaSeconds: (totalFrames - frames) / Math.max(0.01, renderFps),
+            bytes,
+        });
+        await yieldToUi();
+    };
+
     try {
+        await output.start();
         // pre-roll so particles, trails and smoothing are warmed up at frame 0
         const pre = Math.min(start, 3);
         let frame = 0;
         for (let t = start - pre; t < start - dt / 2; t += dt) {
             const f = fe.compute(t, dt, deps.react);
-            engine.render(project, f, { time: t, dt, rangeStart: start, rangeEnd: end, frame: frame++ }, images);
+            const info = { time: t, dt, rangeStart: start, rangeEnd: end, frame: frame++ };
+            // On lanes only the state matters here: it is where they start from.
+            if (lanes > 1) engine.advance(project, f, info, engine.state);
+            else engine.render(project, f, info, images);
         }
 
-        let lastReport = performance.now();
-        const renderStart = performance.now();
-        for (let i = 0; i < totalFrames; i++) {
-            if (signal.aborted) throw new ExportCancelled();
-            const t = start + i * dt;
-            const f = fe.compute(t, dt, deps.react);
-            engine.render(project, f, { time: t, dt, rangeStart: start, rangeEnd: end, frame: frame++ }, images);
-            await videoSource.add(i * dt, dt);
-
-            const needAudio = Math.min(end - start, (i + 1) * dt + AUDIO_STEP);
-            while (audioDone < needAudio - 1e-6) {
-                const next = Math.min(end - start, audioDone + AUDIO_STEP);
-                await audioSource.add(audioChunk(audio, audioDone, next));
-                audioDone = next;
+        renderStart = performance.now();
+        lastReport = renderStart;
+        if (videoSource instanceof CanvasSource) {
+            for (let i = 0; i < totalFrames; i++) {
+                if (signal.aborted) throw new ExportCancelled();
+                const t = start + i * dt;
+                const f = fe.compute(t, dt, deps.react);
+                engine.render(project, f, { time: t, dt, rangeStart: start, rangeEnd: end, frame: frame++ }, images);
+                await videoSource.add(i * dt, dt);
+                await addAudio((i + 1) * dt + AUDIO_STEP);
+                await report(i + 1);
             }
-
-            const now = performance.now();
-            if (now - lastReport > 250 || i === totalFrames - 1) {
-                lastReport = now;
-                const elapsed = (now - renderStart) / 1000;
-                const renderFps = (i + 1) / Math.max(1e-3, elapsed);
-                if (pv && deps.previewCanvas) pv.drawImage(canvas, 0, 0, deps.previewCanvas.width, deps.previewCanvas.height);
-                document.title = `${Math.floor(((i + 1) / totalFrames) * 100)}% · rendering · Music Visualizer`;
-                onProgress({
-                    stage: 'rendering',
-                    frame: i + 1,
-                    totalFrames,
-                    renderFps,
-                    etaSeconds: (totalFrames - i - 1) / Math.max(0.01, renderFps),
-                    bytes,
-                });
-                await yieldToUi();
-            }
+        } else {
+            await encodeOnLanes({
+                engine,
+                canvas,
+                project,
+                images,
+                react: deps.react,
+                extractor: fe,
+                start,
+                end,
+                fps,
+                totalFrames,
+                firstFrame: frame,
+                keyFrameInterval: KEY_FRAME_INTERVAL,
+                lanes,
+                codec: codecs.video,
+                bitrate,
+                format: s.format,
+                out: videoSource,
+                onWritten: async (frames) => {
+                    await addAudio(frames * dt + AUDIO_STEP);
+                    await report(frames);
+                },
+                onPreview: preview,
+                checkCancelled: () => {
+                    if (signal.aborted) throw new ExportCancelled();
+                },
+            });
         }
-        while (audioDone < end - start - 1e-6) {
-            const next = Math.min(end - start, audioDone + AUDIO_STEP);
-            await audioSource.add(audioChunk(audio, audioDone, next));
-            audioDone = next;
-        }
+        await addAudio(end - start);
 
         onProgress({ stage: 'finalizing', frame: totalFrames, totalFrames, renderFps: 0, etaSeconds: 0, bytes });
         await output.finalize();
@@ -270,16 +393,12 @@ export async function exportVideo(
             videoCodec: codecs.video,
             audioCodec: codecs.audio,
             bytes,
-            seconds: (performance.now() - t0) / 1000,
+            seconds: (performance.now() - job.t0) / 1000,
         };
     } catch (err) {
         await output.cancel().catch(() => undefined);
-        if (toDisk) await s.writable!.abort().catch(() => undefined);
         throw err;
     } finally {
         engine.dispose();
-        document.title = baseTitle;
-        void wakeLock?.release().catch(() => undefined);
     }
 }
-

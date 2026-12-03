@@ -46,6 +46,7 @@ A browser music visualizer for **any genre and for podcasts**: hard dance (hards
   - sizes: 720p to 4K, 30 or 60 fps, plus 9:16 Shorts/TikTok, square and 4:5
   - one-click drop clip, or drag the range on the timeline
   - optional streaming straight to disk
+  - when the browser encodes the video in software (as Chrome does on Linux), two encoders share the work: about 1.4 times faster, with every frame the same to the pixel
   - full-resolution PNG snapshot for thumbnails
   - falls back to real-time recording when WebCodecs is missing
 - Fullscreen watch mode (F), autosave, undo/redo, and `.visualizer` project files (older `.canvasbeats` files still open) with embedded images and fonts. Drag and drop for audio, images, fonts and projects.
@@ -57,11 +58,12 @@ Part of the framelumo monorepo (see the root README). From the repository root:
 ```bash
 pnpm install
 pnpm dev:music-visualizer                           # http://localhost:5174
-pnpm --filter @framelumo/music-visualizer test      # analysis unit tests (synthetic hardstyle / uptempo / terror / 4-4 tracks)
+pnpm --filter @framelumo/music-visualizer test      # analysis (synthetic hardstyle / uptempo / terror / 4-4 tracks), state copies for the export, export stretches
 pnpm --filter @framelumo/music-visualizer build
 ```
 
 `/dev/engine.html` renders frames of the demo track for screenshot checks.
+`/dev/export-bench.html` times a video export of the demo track and checks it: packets, key frames, a hash of every frame handed to the encoders, and the picture quality (PSNR) against the frames as rendered.
 `scripts/make-demo.py` regenerates the bundled hardstyle demo (numpy + ffmpeg). `scripts/fetch-cc-samples.py` downloads the Creative Commons tracks from incompetech.com and cuts the excerpts (ffmpeg).
 
 Every push to `main` is linted, tested, built and deployed to `/music-visualizer/` of the framelumo site by the root `.github/workflows/deploy.yml`.

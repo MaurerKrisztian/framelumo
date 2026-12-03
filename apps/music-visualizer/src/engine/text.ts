@@ -75,10 +75,19 @@ class TextTexture {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
 
+    static keyOf(lines: Line[], style: Style, minDim: number, oversample: number, extraKey: string): string {
+        return JSON.stringify([lines, style, Math.round(minDim * oversample), extraKey]);
+    }
+
+    /** What the texture holds now. */
+    get drawnKey(): string {
+        return this.size ? this.key : '';
+    }
+
     /** Returns half extents in centred units. */
     render(lines: Line[], style: Style, minDim: number, oversample: number, extraKey: string): { halfW: number; halfH: number } {
         const res = minDim * oversample;
-        const key = JSON.stringify([lines, style, Math.round(res), extraKey]);
+        const key = TextTexture.keyOf(lines, style, minDim, oversample, extraKey);
         if (key !== this.key || !this.size) {
             this.key = key;
             this.draw(lines, style, res);
@@ -197,11 +206,28 @@ class TextTexture {
 
 export class TextRenderer {
     private readonly title: TextTexture;
-    private readonly lyric: TextTexture;
+    /**
+     * The last few lyric lines drawn, so frames from different parts of the song (an export renders
+     * two stretches side by side) don't draw each other's line again on every frame.
+     */
+    private readonly lyrics: TextTexture[];
+    private readonly lyricUsed: number[];
+    private lyricClock = 0;
 
     constructor(gl: GL) {
         this.title = new TextTexture(gl);
-        this.lyric = new TextTexture(gl);
+        this.lyrics = [new TextTexture(gl), new TextTexture(gl), new TextTexture(gl)];
+        this.lyricUsed = this.lyrics.map(() => 0);
+    }
+
+    private lyricTexture(key: string): TextTexture {
+        let pick = this.lyrics.findIndex((l) => l.drawnKey === key);
+        if (pick < 0) {
+            pick = 0;
+            for (let i = 1; i < this.lyrics.length; i++) if (this.lyricUsed[i] < this.lyricUsed[pick]) pick = i;
+        }
+        this.lyricUsed[pick] = ++this.lyricClock;
+        return this.lyrics[pick];
     }
 
     update(t: Project['text'], meta: Project['meta'], minDim: number, fontWeight: string, fontsVersion: number, oversample = 1): TextBlock | null {
@@ -225,18 +251,14 @@ export class TextRenderer {
     /** Lyric / subtitle line(s) using the title font. */
     updateLyric(text: string, ly: Project['lyrics'], t: Project['text'], minDim: number, fontWeight: string, fontsVersion: number): TextBlock {
         const lines: Line[] = (ly.uppercase ? text.toUpperCase() : text).split('\n').map((l) => ({ text: l.trim(), size: ly.size, color: ly.color }));
-        const { halfW, halfH } = this.lyric.render(
-            lines,
-            { font: t.font, weight: fontWeight, spacing: Math.min(t.spacing, 0.12), glow: ly.glow, stroke: 0.25, strokeColor: '#000000', align: 'center' },
-            minDim,
-            1,
-            String(fontsVersion),
-        );
-        return { texture: this.lyric.texture, halfW, halfH, cx: 0, cy: ly.y, shift: 0, glyphs: this.lyric.glyphs };
+        const style: Style = { font: t.font, weight: fontWeight, spacing: Math.min(t.spacing, 0.12), glow: ly.glow, stroke: 0.25, strokeColor: '#000000', align: 'center' };
+        const lyric = this.lyricTexture(TextTexture.keyOf(lines, style, minDim, 1, String(fontsVersion)));
+        const { halfW, halfH } = lyric.render(lines, style, minDim, 1, String(fontsVersion));
+        return { texture: lyric.texture, halfW, halfH, cx: 0, cy: ly.y, shift: 0, glyphs: lyric.glyphs };
     }
 
     dispose(): void {
         this.title.dispose();
-        this.lyric.dispose();
+        for (const l of this.lyrics) l.dispose();
     }
 }

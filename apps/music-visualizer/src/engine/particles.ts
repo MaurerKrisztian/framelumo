@@ -7,7 +7,7 @@
 // 4 = heart, 5 = petal, 6 = music note).
 
 import type { Features } from '../audio/features';
-import { mulberry32 } from '../audio/dsp';
+import { Mulberry32 } from '../audio/dsp';
 import type { Project } from '../project/types';
 
 export const MAX_PARTICLES = 4000;
@@ -34,7 +34,8 @@ export class ParticleSystem {
     /** per-mode extra value (depth for snow / rain / bubbles, blink rate for fireflies) */
     private readonly aux = new Float32Array(MAX_PARTICLES);
     private alive = 0;
-    private rng = mulberry32(1);
+    private readonly random = new Mulberry32(1);
+    private readonly rng = this.random.next;
     private mode = 'none';
     private spawnAcc = 0;
     private time = 0;
@@ -43,13 +44,39 @@ export class ParticleSystem {
     private prefilled = false;
 
     reset(seed = 1): void {
-        this.rng = mulberry32(seed);
+        this.random.state = seed >>> 0;
         this.alive = 0;
         this.spawnAcc = 0;
         this.time = 0;
         this.sphereRot = 0;
         this.prefilled = false;
         this.count = 0;
+    }
+
+    /** Makes this system an exact copy of another one, so the copy goes on exactly as the original would. */
+    copyFrom(o: ParticleSystem): void {
+        this.data.set(o.data);
+        this.count = o.count;
+        this.x.set(o.x);
+        this.y.set(o.y);
+        this.vx.set(o.vx);
+        this.vy.set(o.vy);
+        this.life.set(o.life);
+        this.maxLife.set(o.maxLife);
+        this.size.set(o.size);
+        this.seed.set(o.seed);
+        this.colT.set(o.colT);
+        this.rot.set(o.rot);
+        this.spinV.set(o.spinV);
+        this.kind.set(o.kind);
+        this.aux.set(o.aux);
+        this.alive = o.alive;
+        this.random.state = o.random.state;
+        this.mode = o.mode;
+        this.spawnAcc = o.spawnAcc;
+        this.time = o.time;
+        this.sphereRot = o.sphereRot;
+        this.prefilled = o.prefilled;
     }
 
     private spawn(kind = KIND_MODE): number {

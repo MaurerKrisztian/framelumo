@@ -6,7 +6,7 @@ import type { Features } from '../audio/features';
 import { WAVE_POINTS } from '../audio/features';
 import { BACKGROUND_MODES, type BackgroundMode, type Project } from '../project/types';
 import { hash1, hexToRgb, noise1, rotateHue, type RGB } from './color';
-import { createDataTexture, createFullscreenVao, FULLSCREEN_VS, pickHdrFormat, Program, RenderTarget, type GL } from './gl';
+import { createDataTexture, createFullscreenVao, FULLSCREEN_VS, pickHdrFormat, Program, RenderTarget, type GL, type TargetFormat } from './gl';
 import { MAX_PARTICLES, ParticleSystem, PARTICLE_STRIDE } from './particles';
 import { CENTER_SHADER, CROWD_SHADER, IMAGE_SHADER, PARTICLE_FS, PARTICLE_VS, PROGRESS_SHADER, SPECTRUM_SHADER, TEXT_SHADER } from './shaders/layers';
 import { COPY_SHADER, DOWN_SHADER, FEEDBACK_SHADER, FINAL_SHADER, STREAK_SHADER, UP_SHADER } from './shaders/post';
@@ -84,14 +84,63 @@ interface CachedImage {
     h: number;
 }
 
+/**
+ * What one frame hands on to the next: the trails layer, the spectrum history and the particles.
+ * The preview has one. A video export keeps a few, so it can render stretches of the video side by
+ * side, each one starting from an exact copy of the state at its start (see advance and copyState).
+ */
+export class RenderState {
+    /** The trails layer as the last frame left it. */
+    fx: RenderTarget;
+    fbValid = false;
+    specTex: WebGLTexture;
+    specBars = 64;
+    specRow = 0;
+    specAcc = 0;
+    /** What specTex holds, so the history can be copied without reading the GPU back. */
+    specRows = new Float32Array(64 * SPEC_HIST);
+    /** loudness per spectrum history row (for the scrolling waveform) */
+    readonly levelData = new Float32Array(SPEC_HIST);
+    readonly particles = new ParticleSystem();
+
+    constructor(gl: GL, fmt: TargetFormat, w: number, h: number) {
+        this.fx = new RenderTarget(gl, fmt, w, h);
+        this.specTex = createDataTexture(gl, 64, SPEC_HIST, gl.NEAREST);
+    }
+}
+
+/** Per-frame values derived from the project, the features and the time (shared by render and advance). */
+interface Derived {
+    W: number;
+    H: number;
+    minDim: number;
+    hsx: number;
+    hsy: number;
+    t: number;
+    dt: number;
+    palette: RGB[];
+    dyn: number;
+    build: number;
+    move: number;
+    spin: number;
+    kick: number;
+    k15: number;
+    ctrX: number;
+    ctrY: number;
+}
+
 export class Engine {
     readonly gl: GL;
     width = 0;
     height = 0;
+    /** The state render() uses unless it is given another one. */
+    readonly state: RenderState;
+    private readonly states = new Set<RenderState>();
+    private readonly fmt: TargetFormat;
     private readonly vao: WebGLVertexArrayObject;
     private readonly scene: RenderTarget;
-    private fxA: RenderTarget;
-    private fxB: RenderTarget;
+    /** Where a frame draws its trails layer; it then becomes the state's layer, and the old one takes its place. */
+    private fxScratch: RenderTarget;
     private readonly bg2: RenderTarget;
     private readonly flareA: RenderTarget;
     private readonly flareB: RenderTarget;
@@ -99,23 +148,17 @@ export class Engine {
     private readonly bloom: RenderTarget[] = [];
     private readonly bgPrograms = new Map<BackgroundMode, Program>();
     private readonly progs: Record<string, Program> = {};
-    private specTex: WebGLTexture;
     private peakTex: WebGLTexture;
-    private specBars = 0;
-    private specRow = 0;
-    private specAcc = 0;
+    private peakBars = 64;
     private readonly waveTex: WebGLTexture;
     private readonly waveData = new Float32Array(WAVE_POINTS * 2);
     /** loudness per spectrum history row (for the scrolling waveform) */
     private readonly levelTex: WebGLTexture;
-    private readonly levelData = new Float32Array(SPEC_HIST);
-    private readonly particles = new ParticleSystem();
     private readonly particleVao: WebGLVertexArrayObject;
     private readonly particleBuf: WebGLBuffer;
     private readonly text: TextRenderer;
     private readonly images = new Map<string, CachedImage>();
     private readonly blackTex: WebGLTexture;
-    private fbValid = false;
     private flareOut: RenderTarget | null = null;
     private boltFlash = 0;
     private lost = false;
@@ -141,10 +184,10 @@ export class Engine {
         gl.getExtension('EXT_color_buffer_float');
         gl.getExtension('OES_texture_float_linear');
         const fmt = pickHdrFormat(gl);
+        this.fmt = fmt;
         this.vao = createFullscreenVao(gl);
         this.scene = new RenderTarget(gl, fmt, 4, 4);
-        this.fxA = new RenderTarget(gl, fmt, 4, 4);
-        this.fxB = new RenderTarget(gl, fmt, 4, 4);
+        this.fxScratch = new RenderTarget(gl, fmt, 4, 4);
         this.bg2 = new RenderTarget(gl, fmt, 4, 4);
         this.flareA = new RenderTarget(gl, fmt, 4, 4);
         this.flareB = new RenderTarget(gl, fmt, 4, 4);
@@ -167,9 +210,8 @@ export class Engine {
         mk('streak', STREAK_SHADER);
         mk('particles', PARTICLE_FS, PARTICLE_VS);
 
-        this.specTex = createDataTexture(gl, 64, SPEC_HIST, gl.NEAREST);
+        this.state = this.createState();
         this.peakTex = createDataTexture(gl, 64, 1, gl.NEAREST);
-        this.specBars = 64;
         this.waveTex = createDataTexture(gl, WAVE_POINTS, 2, gl.LINEAR);
         this.levelTex = createDataTexture(gl, SPEC_HIST, 1, gl.NEAREST);
 
@@ -212,8 +254,11 @@ export class Engine {
         this.canvas.width = w;
         this.canvas.height = h;
         this.scene.resize(w, h);
-        this.fxA.resize(w, h);
-        this.fxB.resize(w, h);
+        this.fxScratch.resize(w, h);
+        for (const s of this.states) {
+            s.fx.resize(w, h);
+            s.fbValid = false;
+        }
         this.bg2.resize(w, h);
         this.flareA.resize(Math.max(1, Math.floor(w / 4)), Math.max(1, Math.floor(h / 2)));
         this.flareB.resize(Math.max(1, Math.floor(w / 4)), Math.max(1, Math.floor(h / 2)));
@@ -225,15 +270,52 @@ export class Engine {
             bh = Math.max(1, Math.floor(bh / 2));
             b.resize(bw, bh);
         }
-        this.fbValid = false;
     }
 
     /** Clears simulation state (particles, trails). Call before an export. */
     reset(seed = 1): void {
-        this.particles.reset(seed);
-        this.fbValid = false;
-        this.specAcc = 0;
-        this.levelData.fill(0);
+        const s = this.state;
+        s.particles.reset(seed);
+        s.fbValid = false;
+        s.specAcc = 0;
+        s.levelData.fill(0);
+    }
+
+    /** A fresh state for this engine (sized with it, freed with it). */
+    createState(): RenderState {
+        const s = new RenderState(this.gl, this.fmt, Math.max(4, this.width), Math.max(4, this.height));
+        this.states.add(s);
+        return s;
+    }
+
+    /**
+     * Makes `to` an exact copy of `from`, so rendering goes on from there exactly as it would have
+     * from `from`. The trails layer is copied only when `trails` is on (otherwise nothing reads it).
+     */
+    copyState(from: RenderState, to: RenderState, trails: boolean): void {
+        const gl = this.gl;
+        to.fbValid = from.fbValid;
+        if (trails && from.fbValid) {
+            gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from.fx.fbo);
+            gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to.fx.fbo);
+            gl.blitFramebuffer(0, 0, from.fx.width, from.fx.height, 0, 0, to.fx.width, to.fx.height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+            gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+            gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+        }
+        if (to.specBars !== from.specBars) {
+            gl.deleteTexture(to.specTex);
+            to.specTex = createDataTexture(gl, from.specBars, SPEC_HIST, gl.NEAREST);
+            to.specBars = from.specBars;
+            to.specRows = new Float32Array(from.specRows.length);
+        }
+        to.specRows.set(from.specRows);
+        gl.bindTexture(gl.TEXTURE_2D, to.specTex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, to.specBars, SPEC_HIST, gl.RED, gl.FLOAT, to.specRows);
+        to.specRow = from.specRow;
+        to.specAcc = from.specAcc;
+        to.levelData.set(from.levelData);
+        to.particles.copyFrom(from.particles);
     }
 
     private bgProgram(mode: BackgroundMode): Program {
@@ -275,42 +357,48 @@ export class Engine {
         return c;
     }
 
-    private uploadSpectrum(f: Features, dt: number): void {
+    private uploadSpectrum(f: Features, dt: number, st: RenderState): void {
         const gl = this.gl;
         const bars = f.spectrum.length;
-        if (bars !== this.specBars) {
-            gl.deleteTexture(this.specTex);
+        if (bars !== st.specBars) {
+            gl.deleteTexture(st.specTex);
+            st.specTex = createDataTexture(gl, bars, SPEC_HIST, gl.NEAREST);
+            st.specRows = new Float32Array(bars * SPEC_HIST);
+            st.specBars = bars;
+            st.specRow = 0;
+        }
+        if (bars !== this.peakBars) {
             gl.deleteTexture(this.peakTex);
-            this.specTex = createDataTexture(gl, bars, SPEC_HIST, gl.NEAREST);
             this.peakTex = createDataTexture(gl, bars, 1, gl.NEAREST);
-            this.specBars = bars;
-            this.specRow = 0;
+            this.peakBars = bars;
         }
         gl.bindTexture(gl.TEXTURE_2D, this.peakTex);
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, bars, 1, gl.RED, gl.FLOAT, f.peaks);
-        gl.bindTexture(gl.TEXTURE_2D, this.specTex);
+        gl.bindTexture(gl.TEXTURE_2D, st.specTex);
         // loudness: the detected energy blended with the mean spectrum level (reacts faster, follows voices)
         let mean = 0;
         for (let i = 0; i < bars; i++) mean += f.spectrum[i];
         mean /= Math.max(1, bars);
         const level = Math.min(1, 0.45 * f.energy + 0.55 * Math.min(1, mean * 1.7));
         if (dt > 0) {
-            this.specAcc += dt * SPEC_RATE;
+            st.specAcc += dt * SPEC_RATE;
             let n = 0;
-            while (this.specAcc >= 1 && n < SPEC_HIST) {
-                this.specAcc -= 1;
-                this.specRow = (this.specRow + 1) % SPEC_HIST;
-                gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, this.specRow, bars, 1, gl.RED, gl.FLOAT, f.spectrum);
-                this.levelData[this.specRow] = level;
+            while (st.specAcc >= 1 && n < SPEC_HIST) {
+                st.specAcc -= 1;
+                st.specRow = (st.specRow + 1) % SPEC_HIST;
+                gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, st.specRow, bars, 1, gl.RED, gl.FLOAT, f.spectrum);
+                st.specRows.set(f.spectrum, st.specRow * bars);
+                st.levelData[st.specRow] = level;
                 n++;
             }
-            this.specAcc = Math.min(this.specAcc, 0.999);
+            st.specAcc = Math.min(st.specAcc, 0.999);
         }
         // the newest row is always live
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, this.specRow, bars, 1, gl.RED, gl.FLOAT, f.spectrum);
-        this.levelData[this.specRow] = level;
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, st.specRow, bars, 1, gl.RED, gl.FLOAT, f.spectrum);
+        st.specRows.set(f.spectrum, st.specRow * bars);
+        st.levelData[st.specRow] = level;
         gl.bindTexture(gl.TEXTURE_2D, this.levelTex);
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, SPEC_HIST, 1, gl.RED, gl.FLOAT, this.levelData);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, SPEC_HIST, 1, gl.RED, gl.FLOAT, st.levelData);
         this.waveData.set(f.wave, 0);
         this.waveData.set(f.waveR, WAVE_POINTS);
         gl.bindTexture(gl.TEXTURE_2D, this.waveTex);
@@ -398,9 +486,8 @@ export class Engine {
         this.draw();
     }
 
-    render(project: Project, f: Features, info: FrameInfo, images: EngineImages): void {
-        if (this.isLost) return;
-        const gl = this.gl;
+    /** Derived, deterministic per-frame values. */
+    private derive(P: Project, f: Features, info: FrameInfo): Derived {
         const W = this.width;
         const H = this.height;
         const minDim = Math.min(W, H);
@@ -408,10 +495,7 @@ export class Engine {
         const hsy = (0.5 * H) / minDim;
         const t = info.time;
         const dt = Math.max(0, Math.min(info.dt, 0.1));
-        const P = project;
         const fx = P.fx;
-
-        // ---- derived, deterministic per-frame values --------------------------------
         const hue = P.palette.hueSpeed * t + P.palette.dropHueShift * f.dropCount;
         const pl = P.palette;
         const hot = pl.dropColors ? Math.min(1, Math.max(0, (f.intensity - 0.42) / 0.33)) : 0;
@@ -429,8 +513,122 @@ export class Engine {
         const spin = (0.05 + bg.speed * 0.25) * t + bg.react * 0.35 * f.kickTravel;
         const kick = f.kick;
         const k15 = Math.pow(kick, 1.5);
+        const ctrX = P.center.x * hsx;
+        const ctrY = P.center.y * hsy;
+        return { W, H, minDim, hsx, hsy, t, dt, palette, dyn, build, move, spin, kick, k15, ctrX, ctrY };
+    }
 
-        this.uploadSpectrum(f, dt);
+    /**
+     * Moves a state on by one frame exactly as render() would, without drawing the picture: the
+     * spectrum history, the particles and, when trails are on, the trails layer. Much cheaper than
+     * render(); an export uses it to reach the start of each stretch it renders side by side.
+     */
+    advance(project: Project, f: Features, info: FrameInfo, st: RenderState): void {
+        if (this.isLost) return;
+        const gl = this.gl;
+        const d = this.derive(project, f, info);
+        this.uploadSpectrum(f, d.dt, st);
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+        this.fxLayer(project, f, d, st, project.fx.trails > 0.001);
+        gl.bindVertexArray(null);
+    }
+
+    private drawSpectrum(P: Project, f: Features, d: Derived, st: RenderState): void {
+        const sp = P.spectrum;
+        const radialStyle = RADIAL_STYLES.has(sp.style);
+        const kickScale = 1 + sp.kickScale * d.k15 * 0.12;
+        const spg = this.progs.spectrum.use();
+        this.common(spg, f, d.palette, d.move, d.spin, d.W, d.H)
+            .tex('uSpec', st.specTex)
+            .tex('uPeaks', this.peakTex)
+            .f('uSpPeaks', sp.peaks ? 1 : 0)
+            .f('uSpecBars', st.specBars)
+            .f('uSpecRow', st.specRow)
+            .f('uSpecHist', SPEC_HIST)
+            .f('uSpecPhase', st.specAcc)
+            .f('uSpEcho', sp.echo ?? 0)
+            .f('uSpSmooth', sp.smooth ?? 0)
+            .tex('uWave', this.waveTex)
+            .tex('uLevel', this.levelTex)
+            .i('uStyle', STYLE_INDEX[sp.style] ?? 0)
+            .v2('uSpCenter', radialStyle ? d.ctrX : sp.x * d.hsx, radialStyle ? d.ctrY : sp.y * d.hsy)
+            .f('uSpRadius', sp.radius * kickScale)
+            .f('uSpHeight', sp.height * (1 + sp.kickScale * d.kick * 0.25))
+            .f('uSpWidth', sp.width)
+            .f('uSpThick', sp.thickness)
+            .f('uSpGap', sp.gap)
+            .f('uSpLayers', sp.layers)
+            .f('uSpMirror', sp.mirror ? 1 : 0)
+            .f('uSpRot', (sp.rotate * Math.PI) / 180 + (radialStyle ? P.center.spin * 0.15 * d.t : 0))
+            .f('uSpOpacity', sp.opacity)
+            .i('uSpColor', COLOR_INDEX[sp.colorMode] ?? 0);
+        this.draw();
+    }
+
+    /**
+     * The fx layer: last frame's trails (zoomed, turned and faded), the spectrum and the particles,
+     * drawn into fxScratch, which then becomes the state's layer. With draw off only the particles
+     * move on (what advance() needs when trails are off and the layer is never read back).
+     */
+    private fxLayer(P: Project, f: Features, d: Derived, st: RenderState, draw: boolean): void {
+        const gl = this.gl;
+        const fx = P.fx;
+        const sp = P.spectrum;
+        const { W, H, dt, palette, move, spin, kick } = d;
+        if (draw) {
+            this.fxScratch.bind();
+            gl.disable(gl.BLEND);
+            if (fx.trails > 0.001 && st.fbValid) {
+                const decay = Math.pow(0.5 + 0.38 * fx.trails, dt * 60);
+                const fp = this.progs.feedback.use();
+                this.common(fp, f, palette, move, spin, W, H)
+                    .tex('uPrev', st.fx.texture)
+                    .f('uDecay', decay)
+                    .f('uFbZoom', 1 + (fx.trailZoom * 0.025 * (1 + kick * 1.5)) * dt * 60)
+                    .f('uFbRot', fx.trailSpin * 0.02 * dt * 60);
+                this.draw();
+            } else {
+                gl.clearColor(0, 0, 0, 0);
+                gl.clear(gl.COLOR_BUFFER_BIT);
+            }
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.ONE, gl.ONE);
+            if (sp.style !== 'none' && !OPAQUE_STYLES.has(sp.style)) this.drawSpectrum(P, f, d, st);
+        }
+        const pc = P.particles;
+        const particles = st.particles;
+        particles.update(dt, pc, f, d.hsx, d.hsy, d.ctrX, d.ctrY, (P.center.enabled ? P.center.radius : sp.radius) * (1 + P.center.kickScale * d.k15 * 0.12), d.dyn);
+        if (draw) {
+            if (particles.count > 0) {
+                const pp = this.progs.particles.use();
+                pp.v2('uRes', W, H)
+                    .v3('uColA', palette[0])
+                    .v3('uColB', palette[1])
+                    .v3('uColC', palette[2])
+                    .i('uPColor', pc.colorMode === 'white' ? 1 : pc.colorMode === 'fire' ? 2 : 0);
+                gl.bindBuffer(gl.ARRAY_BUFFER, this.particleBuf);
+                gl.bufferSubData(gl.ARRAY_BUFFER, 0, particles.data, 0, particles.count * PARTICLE_STRIDE);
+                gl.bindVertexArray(this.particleVao);
+                gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, particles.count);
+            }
+            const prev = st.fx;
+            st.fx = this.fxScratch;
+            this.fxScratch = prev;
+        }
+        st.fbValid = true;
+    }
+
+    render(project: Project, f: Features, info: FrameInfo, images: EngineImages, state: RenderState = this.state): void {
+        if (this.isLost) return;
+        const gl = this.gl;
+        const P = project;
+        const fx = P.fx;
+        const d = this.derive(P, f, info);
+        const { W, H, minDim, hsx, hsy, t, dt, palette, dyn, build, move, spin, kick, k15, ctrX, ctrY } = d;
+        const bg = P.background;
+
+        this.uploadSpectrum(f, dt, state);
         gl.disable(gl.DEPTH_TEST);
         gl.disable(gl.CULL_FACE);
 
@@ -508,82 +706,14 @@ export class Engine {
         }
 
         // ---- 3. fx layer with trails: spectrum + particles ----------------------------------
-        this.fxB.bind();
-        gl.disable(gl.BLEND);
-        if (fx.trails > 0.001 && this.fbValid) {
-            const decay = Math.pow(0.5 + 0.38 * fx.trails, dt * 60);
-            const fp = this.progs.feedback.use();
-            this.common(fp, f, palette, move, spin, W, H)
-                .tex('uPrev', this.fxA.texture)
-                .f('uDecay', decay)
-                .f('uFbZoom', 1 + (fx.trailZoom * 0.025 * (1 + kick * 1.5)) * dt * 60)
-                .f('uFbRot', fx.trailSpin * 0.02 * dt * 60);
-            this.draw();
-        } else {
-            gl.clearColor(0, 0, 0, 0);
-            gl.clear(gl.COLOR_BUFFER_BIT);
-        }
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE);
         const sp = P.spectrum;
-        const ctrX = P.center.x * hsx;
-        const ctrY = P.center.y * hsy;
-        const radialStyle = RADIAL_STYLES.has(sp.style);
-        const drawSpectrum = () => {
-            const kickScale = 1 + sp.kickScale * k15 * 0.12;
-            const spg = this.progs.spectrum.use();
-            this.common(spg, f, palette, move, spin, W, H)
-                .tex('uSpec', this.specTex)
-                .tex('uPeaks', this.peakTex)
-                .f('uSpPeaks', sp.peaks ? 1 : 0)
-                .f('uSpecBars', this.specBars)
-                .f('uSpecRow', this.specRow)
-                .f('uSpecHist', SPEC_HIST)
-                .f('uSpecPhase', this.specAcc)
-                .f('uSpEcho', sp.echo ?? 0)
-                .f('uSpSmooth', sp.smooth ?? 0)
-                .tex('uWave', this.waveTex)
-                .tex('uLevel', this.levelTex)
-                .i('uStyle', STYLE_INDEX[sp.style] ?? 0)
-                .v2('uSpCenter', radialStyle ? ctrX : sp.x * hsx, radialStyle ? ctrY : sp.y * hsy)
-                .f('uSpRadius', sp.radius * kickScale)
-                .f('uSpHeight', sp.height * (1 + sp.kickScale * kick * 0.25))
-                .f('uSpWidth', sp.width)
-                .f('uSpThick', sp.thickness)
-                .f('uSpGap', sp.gap)
-                .f('uSpLayers', sp.layers)
-                .f('uSpMirror', sp.mirror ? 1 : 0)
-                .f('uSpRot', (sp.rotate * Math.PI) / 180 + (radialStyle ? P.center.spin * 0.15 * t : 0))
-                .f('uSpOpacity', sp.opacity)
-                .i('uSpColor', COLOR_INDEX[sp.colorMode] ?? 0);
-            this.draw();
-        };
-        const opaqueStyle = OPAQUE_STYLES.has(sp.style);
-        if (sp.style !== 'none' && !opaqueStyle) drawSpectrum();
-        const pc = P.particles;
-        this.particles.update(dt, pc, f, hsx, hsy, ctrX, ctrY, (P.center.enabled ? P.center.radius : sp.radius) * (1 + P.center.kickScale * k15 * 0.12), dyn);
-        if (this.particles.count > 0) {
-            const pp = this.progs.particles.use();
-            pp.v2('uRes', W, H)
-                .v3('uColA', palette[0])
-                .v3('uColB', palette[1])
-                .v3('uColC', palette[2])
-                .i('uPColor', pc.colorMode === 'white' ? 1 : pc.colorMode === 'fire' ? 2 : 0);
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.particleBuf);
-            gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.particles.data, 0, this.particles.count * PARTICLE_STRIDE);
-            gl.bindVertexArray(this.particleVao);
-            gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.particles.count);
-        }
-        this.fbValid = true;
+        this.fxLayer(P, f, d, state, true);
 
         // composite fx layer onto the scene
         this.scene.bind();
         gl.blendFunc(gl.ONE, gl.ONE);
-        this.progs.copy.use().tex('uTex', this.fxB.texture).f('uAmt', 1);
+        this.progs.copy.use().tex('uTex', state.fx.texture).f('uAmt', 1);
         this.draw();
-        const tmp = this.fxA;
-        this.fxA = this.fxB;
-        this.fxB = tmp;
 
         // dreamy soft focus in calm parts (behind the logo and text), sharpening into the drop
         const dofAmt = (fx.dreamy ?? 0) * (1 - f.hot) * (1 - f.build) * 0.85;
@@ -606,10 +736,10 @@ export class Engine {
         }
 
         // terrain and ridgelines are opaque: their dark fill hides what is behind them
-        if (opaqueStyle) {
+        if (OPAQUE_STYLES.has(sp.style)) {
             gl.enable(gl.BLEND);
             gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-            drawSpectrum();
+            this.drawSpectrum(P, f, d, state);
         }
 
         // ---- 4. center logo, text, progress (premultiplied over) ---------------------------
@@ -870,15 +1000,18 @@ export class Engine {
         for (const p of Object.values(this.progs)) p.dispose();
         for (const p of this.bgPrograms.values()) p.dispose();
         this.scene.dispose();
-        this.fxA.dispose();
-        this.fxB.dispose();
+        this.fxScratch.dispose();
+        for (const st of this.states) {
+            st.fx.dispose();
+            gl.deleteTexture(st.specTex);
+        }
+        this.states.clear();
         this.bg2.dispose();
         this.flareA.dispose();
         this.flareB.dispose();
         for (const d of this.dof) d.dispose();
         for (const b of this.bloom) b.dispose();
         for (const c of this.images.values()) gl.deleteTexture(c.tex);
-        gl.deleteTexture(this.specTex);
         gl.deleteTexture(this.peakTex);
         gl.deleteTexture(this.waveTex);
         gl.deleteTexture(this.levelTex);

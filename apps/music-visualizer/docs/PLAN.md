@@ -14,7 +14,7 @@ Every frame is a pure function of **(project settings, audio features at time t)
 | --- | --- |
 | `audio/` | `analysis.ts`: band envelopes (worker), kicks, BPM, beat grid, downbeats, sections, drops, build-ups, intensity. `features.ts`: per-frame features at time t. `spectrum.ts`: FFT bars and scope. `player.ts`, `decode.ts`, `synth.ts` (test tracks). |
 | `engine/` | WebGL2 pipeline: background, overlays, trails buffer (spectrum + particles), logo / text / progress bar, bloom, final pass (shake, zoom, shockwave, glitch, chromatic aberration, grade, grain). |
-| `export/` | `exporter.ts`: offline render with WebCodecs + mediabunny (MP4/WebM, WASM AAC fallback, stream to disk). `realtime.ts`: MediaRecorder fallback. |
+| `export/` | `exporter.ts`: offline render with WebCodecs + mediabunny (MP4/WebM, WASM AAC fallback, stream to disk). `lanes.ts`: two video encoders side by side for software encoders. `realtime.ts`: MediaRecorder fallback. |
 | `project/` | Project schema, defaults, presets, store (undo/redo), assets (IndexedDB), fonts, project files. |
 | `app/` | Session (load, analyse, play, autosave, restore) and the preview render loop. |
 | `ui/` | React components (panels, timeline, transport, export dialog). |
@@ -32,6 +32,7 @@ Every frame is a pure function of **(project settings, audio features at time t)
 - [x] Preset gallery with stills rendered by the engine at the first drop of your track.
 - [x] Intro title card, corner watermark (channel logo), separate drop palette, and full-resolution PNG snapshot for thumbnails.
 - [x] Draggable export range on the timeline; exports keep full speed in background tabs (wake lock, progress in the tab title).
+- [x] Faster export when the browser encodes the video in software (as Chrome does on Linux): two encoders take turns on 2-second stretches, each starting from an exact copy of the render state, so every frame is the same to the pixel (about 1.3 to 1.5 times faster).
 - [x] Lyrics and subtitles from .lrc/.srt files; beat-synced camera cuts (a new framing on every bar during drops).
 - [x] Festival crowd silhouettes, a "Surprise me" randomiser and a keyboard shortcut overlay.
 - [x] Manual drop editing (double-click the timeline); kick-roll build-ups no longer create false early drops.
