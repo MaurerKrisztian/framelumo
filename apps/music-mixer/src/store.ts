@@ -8,7 +8,7 @@ import { toast } from '@framelumo/ui';
 import { requestPersistentStorage } from '@framelumo/media/storage';
 import { ANALYSIS_VERSION } from './engine/analysis';
 import { MixEngine } from './engine/engine';
-import type { ExportProgress, ExportSettings } from './engine/export';
+import type { ExportOptions, ExportSettings } from './engine/export';
 import { buildPlan, mixSampleRate } from './engine/plan';
 import { sortTracks, type SortMode } from './engine/sort';
 import { cueSheet, tracklist, tracklistText } from './engine/tracklist';
@@ -653,7 +653,7 @@ export class Mixer {
   /** Renders the mix into a file, plus its tracklist (text) and CUE sheet. */
   async export(
     settings: ExportSettings & { name: string; artist?: string },
-    opts: { onProgress?: (p: ExportProgress) => void; signal?: AbortSignal } = {},
+    opts: ExportOptions = {},
   ): Promise<{ file: File; tracklist: string; cue: string }> {
     const p = this.state.project;
     if (!p) throw new Error('There is no mix to export.');

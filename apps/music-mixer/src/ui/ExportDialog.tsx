@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ClipboardCopy, Download, FileText, ListMusic, RotateCcw } from 'lucide-react';
-import { Button, Choices, Dialog, Field, Notice, OpenInMenu, ProgressBar, SaveToLibraryButton, Segmented, toast, usePersistentState } from '@framelumo/ui';
+import { Button, Choices, Dialog, Field, Notice, OpenInMenu, ProgressBar, SaveToLibraryButton, Segmented, Switch, toast, usePersistentState } from '@framelumo/ui';
 import { copyText, downloadFile } from '@framelumo/media/download';
 import { formatBytes, safeFilename } from '@framelumo/media/format';
 import type { ExportProgress } from '../engine/export';
 import { EXPORT_FORMATS, estimateBytes, isExportFormat, type ExportFormat, type WavDepth } from '../engine/formats';
 import { mixSampleRate } from '../engine/plan';
+import { canPickSaveFile, isQuotaError, pickSaveFile } from '../files';
 import { mixer, useMixer } from '../store';
 import { formatLength, formatTime } from './format';
 
@@ -16,9 +17,11 @@ interface Prefs {
   /** 0 = the songs' own. */
   sampleRate: number;
   artist: string;
+  /** Write into a file the person picks, instead of downloading. */
+  askWhere: boolean;
 }
 
-const DEFAULT_PREFS: Prefs = { format: 'mp3', bitrates: {}, wavDepth: 16, sampleRate: 0, artist: '' };
+const DEFAULT_PREFS: Prefs = { format: 'mp3', bitrates: {}, wavDepth: 16, sampleRate: 0, artist: '', askWhere: false };
 
 const isPrefs = (v: unknown): v is Prefs => !!v && typeof v === 'object' && isExportFormat((v as Prefs).format);
 
@@ -49,7 +52,8 @@ function useWakeLock(active: boolean) {
   }, [active]);
 }
 
-type Result = { file: File; tracklist: string; cue: string };
+type Result = { file: File; tracklist: string; cue: string; picked: boolean };
+type Failure = { message: string; quota: boolean };
 
 export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const project = useMixer((s) => s.project);
@@ -63,7 +67,7 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<ExportProgress | null>(null);
   const [result, setResult] = useState<Result | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Failure | null>(null);
   const abort = useRef<AbortController | null>(null);
   useWakeLock(running);
 
@@ -96,13 +100,26 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
   const duration = plan?.duration ?? 0;
   const estimate = estimateBytes(format, duration, outRate, 2, bitrate, prefs.wavDepth);
   const base = safeFilename(name.trim() || project?.name || 'Mix', 'mix');
+  const canPick = canPickSaveFile();
+  const ask = canPick && prefs.askWhere;
 
   const close = () => {
     abort.current?.abort();
     onClose();
   };
 
-  const run = async () => {
+  const run = async (pick = ask) => {
+    let handle: FileSystemFileHandle | undefined;
+    if (pick) {
+      // First of all: the save dialog only opens while the click still counts.
+      try {
+        handle = (await pickSaveFile(`${base}.${info.ext}`, { description: `${info.label} audio`, mime: info.mime, ext: info.ext })) ?? undefined;
+      } catch (e) {
+        setError({ message: (e as Error).message || 'The save dialog didn’t open.', quota: false });
+        return;
+      }
+      if (!handle) return;
+    }
     const ctrl = new AbortController();
     abort.current = ctrl;
     setRunning(true);
@@ -112,13 +129,13 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
     try {
       const r = await mixer.export(
         { format, bitrate, wavDepth: prefs.wavDepth, sampleRate: prefs.sampleRate, name: name.trim() || project?.name || 'Mix', artist: prefs.artist.trim() },
-        { signal: ctrl.signal, onProgress: setProgress },
+        { signal: ctrl.signal, onProgress: setProgress, handle },
       );
-      setResult(r);
-      downloadFile(r.file, r.file.name);
+      setResult({ ...r, picked: !!handle });
+      if (!handle) downloadFile(r.file, r.file.name);
     } catch (e) {
       if (ctrl.signal.aborted) toast('Export cancelled.');
-      else setError((e as Error).message || 'The export failed.');
+      else setError({ message: (e as Error).message || 'The export failed.', quota: isQuotaError(e) });
     } finally {
       if (abort.current === ctrl) abort.current = null;
       setRunning(false);
@@ -162,6 +179,7 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
             </Button>
             <Button variant="primary" icon={<Download />} disabled={!plan?.placements.length} onClick={() => void run()}>
               Export {info.label}
+              {ask ? '…' : ''}
             </Button>
           </>
         )
@@ -170,12 +188,14 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
       {result ? (
         <div className="mx-export-done">
           <Notice tone="success" title="Saved">
-            {result.file.name} · {formatBytes(result.file.size)} · {formatLength(duration)}. It is in your downloads.
+            {result.file.name} · {formatBytes(result.file.size)} · {formatLength(duration)}. {result.picked ? 'It is where you chose to save it.' : 'It is in your downloads.'}
           </Notice>
           <div className="fl-btn-row">
-            <Button variant="secondary" icon={<Download />} onClick={() => downloadFile(result.file, result.file.name)}>
-              Download again
-            </Button>
+            {!result.picked && (
+              <Button variant="secondary" icon={<Download />} onClick={() => downloadFile(result.file, result.file.name)}>
+                Download again
+              </Button>
+            )}
             <SaveToLibraryButton file={result.file} from="music-mixer" size="md" />
             <OpenInMenu file={result.file} from="music-mixer" save={false} />
           </div>
@@ -218,11 +238,35 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
         </div>
       ) : (
         <div className="mx-export">
-          {error && (
-            <Notice tone="error" title="The export stopped">
-              {error}
-            </Notice>
-          )}
+          {error &&
+            (error.quota ? (
+              <Notice
+                tone="error"
+                title="The browser ran out of room for the file"
+                action={
+                  canPick && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setPrefs({ ...prefs, askWhere: true });
+                        void run(true);
+                      }}
+                    >
+                      Choose where to save, and try again
+                    </Button>
+                  )
+                }
+              >
+                {canPick
+                  ? 'Private windows, or a nearly full disk, leave little room. Save it straight into a folder instead: then nothing is kept in the browser.'
+                  : 'Private windows, or a nearly full disk, leave little room. Try a normal window, or MP3 (a much smaller file).'}
+              </Notice>
+            ) : (
+              <Notice tone="error" title="The export stopped">
+                {error.message}
+              </Notice>
+            ))}
           {waiting.length > 0 && (
             <Notice tone="warn">
               {analysing.length === waiting.length
@@ -275,6 +319,14 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
               <input id="mx-export-artist" className="fl-input" value={prefs.artist} maxLength={120} placeholder="Your DJ name (optional)" onChange={(e) => setPrefs({ ...prefs, artist: e.target.value })} />
             </Field>
           </div>
+          {canPick && (
+            <Switch
+              checked={prefs.askWhere}
+              onChange={(v) => setPrefs({ ...prefs, askWhere: v })}
+              label="Choose where to save"
+              hint="The mix is written straight into the file you pick, with no copy in the browser’s storage."
+            />
+          )}
           <p className="fl-hint fl-num mx-estimate">
             {formatLength(duration)} · {tracks.length - waiting.length} {tracks.length - waiting.length === 1 ? 'song' : 'songs'} · about {formatBytes(estimate)} · {kHz(outRate)} stereo
             {project.settings.limiter ? ' · limiter on' : ''}

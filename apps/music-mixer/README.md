@@ -75,8 +75,10 @@ The engine worker (`engine.worker.ts`) renders about 0.3 s ahead into an AudioWo
 Export (`export.ts`) pipelines the work:
 
 - the worker renders 32k-frame blocks, a few ahead;
-- the page encodes them with WebCodecs (or the WebAssembly MP3/AAC encoders) straight into a file
-  in OPFS.
+- the page encodes them with WebCodecs (or the WebAssembly MP3/AAC encoders) straight into a file:
+  a scratch file in OPFS that is then downloaded, or, with "Choose where to save", the file you pick
+  (File System Access), so no copy is kept in the browser at all. Private windows have little OPFS
+  room; when it runs out, the dialog offers the second way.
 
 Nothing grows with the length of the mix:
 

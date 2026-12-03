@@ -110,3 +110,43 @@ test('edits a transition, undoes it, and keeps the mix after a reload', async ({
   await expect(page.locator('.mx-analysing')).toHaveCount(0);
   await expect(page.locator('.mx-song-bpm')).toHaveText(['122.0', '122.0']);
 });
+
+test('saves the mix straight into a file the person picks', async ({ page }) => {
+  // Playwright can't answer Chrome's save dialog, so this one hands back a file in the page's private storage.
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    w.showSaveFilePicker = async (o: { suggestedName: string }) => {
+      w.picked = o.suggestedName;
+      return (await navigator.storage.getDirectory()).getFileHandle(o.suggestedName, { create: true });
+    };
+  });
+  await openTool(page, 'music-mixer/');
+  await addSongs(page, [loop('one.wav', 124, 15), loop('two.wav', 124, 15)]);
+
+  await page.getByRole('button', { name: 'Export mix' }).click();
+  const d = dialog(page, 'Export the mix');
+  await d.getByRole('radio', { name: /^MP3/ }).click();
+  await d.locator('#mx-export-name').fill('Picked');
+  await d.getByText('Choose where to save', { exact: true }).click();
+  await expect(d.getByRole('switch', { name: /^Choose where to save/ })).toBeChecked();
+  const downloads: string[] = [];
+  page.on('download', (f) => downloads.push(f.suggestedFilename()));
+  await d.getByRole('button', { name: 'Export MP3…' }).click();
+
+  const done = dialog(page, 'Your mix is ready');
+  await expect(done).toContainText('It is where you chose to save it.');
+  const saved = await page.evaluate(async () => {
+    const name = (window as unknown as { picked: string }).picked;
+    const file = await (await (await navigator.storage.getDirectory()).getFileHandle(name)).getFile();
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return { name, base64: btoa(s) };
+  });
+  expect(saved.name).toBe('Picked.mp3');
+  const out = await probeMedia(Buffer.from(saved.base64, 'base64'));
+  expect(out.container).toBe('MP3');
+  expect(out.duration).toBeGreaterThan(20);
+  // Nothing was downloaded as well.
+  expect(downloads).toEqual([]);
+});

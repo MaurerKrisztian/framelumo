@@ -52,6 +52,7 @@ const PAGES: { path: string; ready: (page: Page) => Locator }[] = [
   ...[
     ['image-editor/', 'Image Editor'],
     ['audio-editor/', 'Audio Editor'],
+    ['music-mixer/', 'Music Mixer'],
     ['text-to-speech/', 'Text to Speech'],
     ['video-compressor/', 'Video Compressor & Converter'],
     ['social-reframe/', 'Social Reframe'],

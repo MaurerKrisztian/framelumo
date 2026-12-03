@@ -3,8 +3,8 @@
  * it), and each block is encoded here with Mediabunny (WebCodecs, or WebAssembly MP3/AAC encoders
  * where the browser has none) straight into a file on disk, so an hour or more never sits in memory.
  */
-import { AudioSampleSource, canEncodeAudio, FlacOutputFormat, Mp3OutputFormat, Mp4OutputFormat, OggOutputFormat, Output, Quality, WavOutputFormat, type AudioCodec, type OutputFormat } from 'mediabunny';
-import { createSink, ensureAudioEncoder, planesToSample, safeFilename } from '@framelumo/media';
+import { AudioSampleSource, canEncodeAudio, FlacOutputFormat, Mp3OutputFormat, Mp4OutputFormat, OggOutputFormat, Output, Quality, StreamTarget, WavOutputFormat, type AudioCodec, type OutputFormat, type StreamTargetChunk } from 'mediabunny';
+import { createSink, ensureAudioEncoder, planesToSample, safeFilename, type OutputSink } from '@framelumo/media';
 import type { MixEngine } from './engine';
 import { abortError } from './engine';
 import { EXPORT_FORMATS, type ExportFormat, type WavDepth } from './formats';
@@ -96,7 +96,47 @@ export interface ExportProgress {
   bytes: number;
 }
 
-export async function exportMix(engine: MixEngine, job: ExportJob, opts: { onProgress?: (p: ExportProgress) => void; signal?: AbortSignal } = {}): Promise<File> {
+/**
+ * Writes straight into a file the person chose (File System Access API): nothing is kept in the
+ * browser's storage, so no quota applies and no copy is made, whatever the length.
+ */
+async function fileSink(handle: FileSystemFileHandle): Promise<OutputSink> {
+  // The save dialog makes an empty file for a new name. If the export fails, that file is no use.
+  const fresh = (await handle.getFile()).size === 0;
+  // Writes go to a scratch copy that replaces the file when the stream is closed, and are dropped
+  // when it is aborted. Mediabunny closes its stream on cancel too, which would save half a mix
+  // over the file, so it gets a stand-in whose close does nothing: only finish() saves the file.
+  const file = (await handle.createWritable()).getWriter();
+  const stream = new WritableStream<StreamTargetChunk>({ write: (chunk) => file.write(chunk), abort: (reason) => file.abort(reason) });
+  let written = 0;
+  const target = new StreamTarget(stream, { chunked: true, chunkSize: 4 * 1024 * 1024 });
+  target.on('write', ({ end }) => {
+    if (end > written) written = end;
+  });
+  return {
+    kind: 'disk',
+    target,
+    bytes: () => written,
+    finish: async () => {
+      await file.close();
+      return handle.getFile();
+    },
+    discard: async () => {
+      await file.abort().catch(() => {});
+      if (fresh) await (handle as FileSystemFileHandle & { remove?(): Promise<void> }).remove?.().catch(() => {});
+    },
+    release: async () => {},
+  };
+}
+
+export interface ExportOptions {
+  onProgress?: (p: ExportProgress) => void;
+  signal?: AbortSignal;
+  /** Write into this file (from showSaveFilePicker) instead of a scratch file that is then downloaded. */
+  handle?: FileSystemFileHandle;
+}
+
+export async function exportMix(engine: MixEngine, job: ExportJob, opts: ExportOptions = {}): Promise<File> {
   const info = EXPORT_FORMATS[job.format];
   const codec = codecFor(job.format, job.wavDepth);
   const bitrate = Math.min(job.bitrate, info.maxBitrate ?? Infinity);
@@ -110,7 +150,7 @@ export async function exportMix(engine: MixEngine, job: ExportJob, opts: { onPro
   const frames = Math.max(0, to - from);
   if (!frames) throw new Error('There is nothing to export yet.');
   const filename = `${safeFilename(job.name, 'mix')}.${info.ext}`;
-  const sink = await createSink(filename);
+  const sink = opts.handle ? await fileSink(opts.handle) : await createSink(filename);
   const wavBytes = frames * 2 * (job.wavDepth / 8);
   const output = new Output({ format: outputFormat(job.format, wavBytes), target: sink.target });
   const source = new AudioSampleSource({ codec, quality: codec.startsWith('pcm') ? undefined : new Quality({ bitrate }) });
@@ -134,8 +174,11 @@ export async function exportMix(engine: MixEngine, job: ExportJob, opts: { onPro
       async (planes) => {
         const sample = planesToSample(planes, rate, written / rate);
         written += planes[0].length;
-        await source.add(sample);
-        sample.close();
+        try {
+          await source.add(sample);
+        } finally {
+          sample.close();
+        }
         const secs = written / rate;
         opts.onProgress?.({ fraction: written / frames, seconds: secs, speed: secs / Math.max(0.001, (performance.now() - started) / 1000), bytes: sink.bytes() });
       },

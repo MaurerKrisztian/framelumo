@@ -27,6 +27,7 @@ interface WithPermissions {
 interface Pickers {
   showOpenFilePicker?(o: unknown): Promise<FileSystemFileHandle[]>;
   showDirectoryPicker?(o: unknown): Promise<FileSystemDirectoryHandle>;
+  showSaveFilePicker?(o: unknown): Promise<FileSystemFileHandle>;
 }
 const pickers = () => window as unknown as Pickers;
 
@@ -35,6 +36,30 @@ export const canRemember = () => typeof window !== 'undefined' && typeof pickers
 export const canPickFolder = () => typeof window !== 'undefined' && (typeof pickers().showDirectoryPicker === 'function' || 'webkitdirectory' in HTMLInputElement.prototype);
 
 const isAbort = (e: unknown) => e instanceof DOMException && e.name === 'AbortError';
+
+/** The browser can write a file straight to a place the person picks. */
+export const canPickSaveFile = () => typeof window !== 'undefined' && typeof pickers().showSaveFilePicker === 'function';
+
+/**
+ * Asks where to save a file. Call it straight from a click: the dialog needs the click's user
+ * activation, so nothing may be awaited before it. Null when the person closes the dialog.
+ */
+export async function pickSaveFile(name: string, type: { description: string; mime: string; ext: string }): Promise<FileSystemFileHandle | null> {
+  try {
+    return await pickers().showSaveFilePicker!.call(window, {
+      suggestedName: name,
+      id: 'music-mixer-export',
+      startIn: 'music',
+      types: [{ description: type.description, accept: { [type.mime]: [`.${type.ext}`] } }],
+    });
+  } catch (e) {
+    if (isAbort(e)) return null;
+    throw e;
+  }
+}
+
+/** The browser ran out of storage for a file (private windows keep very little). */
+export const isQuotaError = (e: unknown): boolean => (e instanceof DOMException && e.name === 'QuotaExceededError') || /quota/i.test(String((e as Error)?.message ?? ''));
 const byPath = (a: Picked, b: Picked) => (a.path ?? [a.file.name]).join('/').localeCompare((b.path ?? [b.file.name]).join('/'), undefined, { numeric: true, sensitivity: 'base' });
 
 async function queryRead(h: FileSystemHandle): Promise<PermissionState> {

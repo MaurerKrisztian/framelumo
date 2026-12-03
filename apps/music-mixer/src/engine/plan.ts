@@ -245,7 +245,8 @@ function pairOf(A: Song, B: Song, s: MixSettings): Pair {
   if (t.auto) {
     if (synced) {
       const bar = 240 / A.bpm!;
-      const room = Math.min(A.a.outro, B.a.intro / k) / bar;
+      // Intros and outros are whole phrases (8, 16, 32 bars); allow a beat for where they were measured to start.
+      const room = Math.min(A.a.outro, B.a.intro / k) / bar + 0.25;
       bars = room >= 8 ? 2 ** Math.floor(Math.log2(Math.min(room, 32))) : 4;
       kind = bars >= 8 ? 'bass' : 'blend';
     } else if (A.bpm && B.bpm && s.tempo !== 'original') {

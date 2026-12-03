@@ -86,6 +86,15 @@ describe('buildPlan: match mode', () => {
 describe('buildPlan: other modes and transitions', () => {
   const songs = { a: fakeAnalysis({ bpm: 120 }), b: fakeAnalysis({ bpm: 128, anchor: 0.2 }), c: fakeAnalysis({ bpm: null, intro: 4, outro: 6 }) };
 
+  it('takes an intro measured a little short as the whole phrase it is', () => {
+    const bar = 240 / 120;
+    const a = fakeAnalysis({ bpm: 120, outro: 70 });
+    const tr = (intro: number) => plan([track('a'), track('b')], { a, b: { ...fakeAnalysis({ bpm: 120 }), intro } }).transitions[0];
+    expect(tr(8 * bar - 0.1)).toMatchObject({ kind: 'bass', bars: 8 });
+    expect(tr(16 * bar - 0.2)).toMatchObject({ kind: 'bass', bars: 16 });
+    expect(tr(7 * bar)).toMatchObject({ kind: 'blend', bars: 4 });
+  });
+
   it('plays everything at one tempo in fixed mode', () => {
     const p = plan([track('a'), track('b')], songs, { tempo: 'fixed', bpm: 125 });
     expect(p.bpm).toBe(125);

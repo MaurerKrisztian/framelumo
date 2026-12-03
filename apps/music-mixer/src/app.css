@@ -998,6 +998,21 @@
     display: none;
   }
 
+  .mx-list-actions {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .mx-sort {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mx-sort .fl-select {
+    width: 100%;
+    min-width: 0;
+  }
+
   .mx-song {
     grid-template-columns: 30px 26px minmax(0, 1fr) auto 44px 34px 26px;
   }
