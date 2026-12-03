@@ -64,6 +64,7 @@ const PAGES: { path: string; ready: (page: Page) => Locator }[] = [
     ['vocal-remover/', 'Vocal Remover'],
     ['object-remover/', 'Object Remover'],
     ['image-upscaler/', 'Image Upscaler'],
+    ['image-to-text/', 'Image to Text'],
     ['zip/', 'Zip & Unzip'],
     ['video-tools/', 'Quick Video Tools'],
     ['pdf/', 'PDF Tools'],

@@ -1,6 +1,6 @@
 /**
  * The tools that run AI models on the device. The models are downloaded from Hugging Face the
- * first time (about 450 MB for these tests, kept in a browser profile in e2e/.cache/ afterwards),
+ * first time (about 500 MB for these tests, kept in a browser profile in e2e/.cache/ afterwards),
  * so these tests only run when asked:
  *
  *   E2E_AI=1 pnpm --filter @framelumo/e2e e2e tests/ai.spec.ts
@@ -13,6 +13,7 @@
  */
 import { chooseFiles, download, dropZone, expect, openTool, test } from '../support/test';
 import { beatLoop, fixture, imageType, inspectImage, probeMedia, zipEntries } from '../support/media';
+import { readPdf } from '../support/pdf';
 import type { Page } from '@playwright/test';
 
 const gpu = !!process.env.E2E_GPU;
@@ -136,6 +137,53 @@ test('image upscaler makes a photo 2× bigger with Real-ESRGAN', async ({ page }
   // Still the orange ball on the grey wall (about 23 % of the picture, strongly coloured).
   expect(img.saturation).toBeGreaterThan(0.1);
   expect(img.transparent).toBe(0);
+});
+
+/** A white page with a heading and three lines of text, as a PNG. */
+async function notePicture(page: Page): Promise<Buffer> {
+  const b64 = await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(1000, 420);
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, 1000, 420);
+    ctx.fillStyle = '#16181f';
+    ctx.font = 'bold 46px Arial, sans-serif';
+    ctx.fillText('Weekly Report', 60, 100);
+    ctx.font = '32px Arial, sans-serif';
+    ctx.fillText('Sales grew by 14 percent in March.', 60, 190);
+    ctx.fillText('The meeting is on Friday at 10:30.', 60, 255);
+    ctx.fillText('Write to hello@example.com', 60, 320);
+    const bytes = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer());
+    return btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
+  });
+  return Buffer.from(b64, 'base64');
+}
+
+test('image to text reads a picture and makes it a searchable PDF', async ({ page }) => {
+  await openTool(page, 'image-to-text/');
+  await chooseFiles(dropZone(page), [{ name: 'note.png', mimeType: 'image/png', buffer: await notePicture(page) }]);
+
+  const text = page.getByRole('textbox', { name: 'Text found in the picture' });
+  await expect(text).toHaveValue(/Weekly Report/, { timeout: 8 * 60_000 });
+  const value = await text.inputValue();
+  for (const line of ['Sales grew by 14 percent in March.', 'The meeting is on Friday at 10:30.', 'Write to hello@example.com']) expect(value).toContain(line);
+  await expect(deviceHint(page)).toBeVisible();
+
+  // Clicking a line on the picture selects its text.
+  await page.locator('polygon.ocr-line').nth(2).click();
+  expect(await text.evaluate((t: HTMLTextAreaElement) => t.value.slice(t.selectionStart, t.selectionEnd))).toBe('The meeting is on Friday at 10:30.');
+
+  const txt = await download(page, () => page.getByRole('button', { name: '.txt', exact: true }).click());
+  expect(txt.name).toBe('note.txt');
+  expect(txt.data.toString('utf8')).toBe(value);
+
+  const pdf = await download(page, () => page.getByRole('button', { name: 'Searchable PDF', exact: true }).click());
+  expect(pdf.name).toBe('note.pdf');
+  const report = await readPdf(pdf.data);
+  expect(report.pages).toHaveLength(1);
+  expect(report.pages[0].images).toBe(1);
+  expect(report.pages[0].text).toContain('Sales grew by 14 percent in March.');
+  expect(report.pages[0].text).toContain('hello@example.com');
 });
 
 test('object remover paints over the ball and LaMa fills the wall back in', async ({ page }) => {

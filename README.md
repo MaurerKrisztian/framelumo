@@ -27,6 +27,7 @@ makes, the next one can open.
 | [Vocal Remover](https://framelumo.com/vocal-remover/) | Vocals and instrumental (karaoke) or four stems with HT-Demucs on your device; videos keep their picture |
 | [Object Remover](https://framelumo.com/object-remover/) | Paint over people, objects or blemishes and LaMa fills them in, at full resolution, with undo |
 | [Image Upscaler](https://framelumo.com/image-upscaler/) | 2× or 4× with Real-ESRGAN on your device, before/after compare, batch + ZIP |
+| [Image to Text (OCR)](https://framelumo.com/image-to-text/) | Copy the text out of screenshots, photos and scanned PDFs with PaddleOCR on your device, 60+ languages, in reading order; searchable PDFs |
 | [Zip & Unzip](https://framelumo.com/zip/) | Make ZIP, 7Z, TAR.GZ (AES-256 passwords, folders, huge files); open ZIP, RAR, 7Z, TAR, XZ, ZST, ISO… |
 | [Quick video tools](https://framelumo.com/video-tools/) | Rotate & flip, remove audio, change speed, merge, extract frames, media info |
 | [PDF Tools](https://framelumo.com/pdf/) | 20 PDF tools in one place: merge, split, organize, compress, edit (text, pictures, shapes, highlights), sign, fill in forms, redact, crop, page numbers, watermarks, protect/unlock, PDF ↔ JPG/PNG, PDF to text |
@@ -122,6 +123,7 @@ A monorepo of client-side web tools, built into **one static website** and deplo
 | `/vocal-remover/`        | `apps/vocal-remover`      | HT-Demucs stem separation (ONNX Runtime Web) with JS STFT/iSTFT       |
 | `/object-remover/`       | `apps/object-remover`     | LaMa inpainting (ONNX Runtime Web) on a painted mask                 |
 | `/image-upscaler/`       | `apps/image-upscaler`     | Real-ESRGAN in tiles (ONNX Runtime Web)                              |
+| `/image-to-text/`        | `apps/image-to-text`      | PaddleOCR (ONNX Runtime Web) in a worker, layout analysis, searchable PDFs |
 | `/zip/`                  | `apps/zip`                | zip.js, a TAR writer/reader, browser gzip, 7-Zip in WebAssembly      |
 | `/video-tools/…`         | `apps/video-tools`        | Quick tools, one page each (a multi-page Vite app)                   |
 | `/pdf/…`                 | `apps/pdf`                | PDF tools, one page each: pdf.js to view, pdf-lib in a worker to edit |
@@ -157,7 +159,7 @@ Dev ports: home 5170, video-editor 5173, music-visualizer 5174, video-compressor
 subtitle-generator 5176, screen-recorder 5177, image-compressor 5178, background-remover 5179,
 audio-cleaner 5180, social-reframe 5181, video-tools 5182, image-editor 5183, text-to-speech 5184,
 zip 5185, vocal-remover 5186, image-upscaler 5187, object-remover 5188, audio-editor 5189, pdf 5190,
-music-mixer 5191.
+music-mixer 5191, image-to-text 5192.
 
 ```bash
 pnpm build                       # build all apps, then assemble them into dist/
@@ -213,7 +215,7 @@ passwords, form values).
 | `pdf` | Open files on the hub, merge them, compress the result via "Continue with"; split into a ZIP; turn and delete pages; compress photos; pictures → PDF → JPGs; add text; sign; fill in a form; password on and off; page numbers; watermark; redact emails; save the text; change title and author |
 | `my-files` | Save to My files, find it on the home page, open it in another tool; "Open in…" hand-off |
 | `gpu` | A software WebGPU adapter isn't taken for a graphics card; the no-GPU notice and the Linux flags hint |
-| `ai` (opt-in) | Background removal, text to speech, speech to subtitles with Whisper |
+| `ai` (opt-in) | Background removal, text to speech, speech to subtitles with Whisper, reading the text in a picture (OCR) and making it a searchable PDF |
 
 ```bash
 pnpm test:e2e                                                # build the site, then run every test

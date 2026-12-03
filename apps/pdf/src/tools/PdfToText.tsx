@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Copy, Download, FileText } from 'lucide-react';
+import { Copy, Download, FileText, ScanText } from 'lucide-react';
 import { Button, Notice, ProgressBar, Switch, toast } from '@framelumo/ui';
 import { downloadFile } from '@framelumo/media/download';
+import { sendToTool } from '@framelumo/media/handoff';
 import { stripExtension } from '@framelumo/media/format';
 import { mapAtOnce } from '../engine/parallel';
 import { pagePlainText } from '../lib/pdfjs';
@@ -19,6 +20,11 @@ export default function PdfToText({ page }: { page: PageInfo }) {
       {(item) => <TextView key={item.id} item={item} />}
     </SinglePdf>
   );
+}
+
+/** Opens the PDF in Image to Text, which reads the words in pictures (OCR). */
+function readWithOcr(item: PdfItem) {
+  sendToTool('image-to-text', item.file, { from: 'pdf/pdf-to-text', newTab: true }).catch((e: Error) => toast(e.message, { tone: 'error' }));
 }
 
 async function copy(text: string) {
@@ -73,6 +79,7 @@ function TextView({ item }: { item: PdfItem }) {
   const all = pages.map((t, i) => (breaks ? `--- Page ${i + 1} ---\n\n${t}` : t)).join('\n\n');
   const words = done ? (all.match(/\S+/g)?.length ?? 0) : 0;
   const empty = done && pages.every((t) => !t.trim());
+  const scanned = done && !empty ? pages.filter((t) => !t.trim()).length : 0;
 
   return (
     <div className="pd-work">
@@ -80,11 +87,33 @@ function TextView({ item }: { item: PdfItem }) {
       {!done && !error && <ProgressBar value={pages.length / Math.max(1, item.pages)} label="Reading the text" />}
       {error && <Notice tone="error" title="The text couldn't be read">{error}</Notice>}
       {empty ? (
-        <Notice title="No text found" action={<a {...linkTo('pdf-to-image')}>Save the pages as pictures instead</a>}>
-          This PDF has no text to copy. It is probably a scan or a photo of pages, where the words are part of a picture.
+        <Notice
+          title="No text found"
+          action={
+            <div className="fl-btn-row">
+              <Button size="sm" variant="primary" icon={<ScanText />} onClick={() => readWithOcr(item)}>
+                Read it with OCR
+              </Button>
+              <a {...linkTo('pdf-to-image')}>Save the pages as pictures instead</a>
+            </div>
+          }
+        >
+          This PDF has no text to copy. It is probably a scan or a photo of pages, where the words are part of a picture. Image to Text can read them on your device.
         </Notice>
       ) : (
         <>
+          {scanned > 0 && (
+            <Notice
+              title={`${plural(scanned, 'page')} without text`}
+              action={
+                <Button size="sm" icon={<ScanText />} onClick={() => readWithOcr(item)}>
+                  Read them with OCR
+                </Button>
+              }
+            >
+              {scanned === 1 ? 'One page is' : 'Some pages are'} probably scanned: the words are part of a picture. Image to Text can read them on your device.
+            </Notice>
+          )}
           <div className="pd-toolbar">
             <span className="fl-dim fl-num">{done ? `${plural(item.pages, 'page')} · ${words.toLocaleString()} words` : `Page ${pages.length} of ${item.pages}…`}</span>
             <span className="pd-push" />

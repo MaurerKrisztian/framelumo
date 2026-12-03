@@ -1,0 +1,693 @@
+/* Image to Text. Shared look comes from @framelumo/ui; these are the app's layout styles. */
+
+.ocr-landing {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.ocr-landing-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 14px 0 6px;
+}
+
+.ocr-landing-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  font-size: 13.5px;
+  color: var(--text-dim);
+}
+
+.ocr-landing-lang > span {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ocr-landing-lang > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+.ocr-landing-lang .fl-select {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ---------- work area ---------- */
+
+.ocr-work {
+  --ocr-view-h: 72vh;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ocr-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.ocr-pane-page,
+.ocr-pane-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .ocr-work {
+    --ocr-view-h: 56vh;
+  }
+  .ocr-panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- model download ---------- */
+
+.ocr-model {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: 13px;
+}
+
+.ocr-model-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ocr-model-row > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+/* ---------- files ---------- */
+
+.ocr-files {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ocr-strip {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 320px;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.ocr-files-actions {
+  flex: none;
+}
+
+.ocr-file {
+  position: relative;
+  flex: none;
+}
+
+.ocr-file-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 270px;
+  height: 54px;
+  padding: 6px 28px 6px 6px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    background 0.12s;
+}
+
+.ocr-file-main:hover {
+  border-color: var(--border-strong);
+}
+
+.ocr-file.is-selected .ocr-file-main {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+
+.ocr-file-thumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--surface-3);
+  color: var(--text-dim);
+}
+
+.ocr-file-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ocr-file-thumb svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ocr-file.is-queued .ocr-file-thumb img {
+  opacity: 0.55;
+}
+
+.ocr-file-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ocr-file-name {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ocr-file-sub {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ocr-file-main .fl-spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.ocr-file-warn {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--warning);
+}
+
+.ocr-file.is-error .ocr-file-warn {
+  color: var(--danger);
+}
+
+.ocr-file-x {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.ocr-file-x:hover,
+.ocr-file-x:focus-visible {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.ocr-file-x svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---------- the page ---------- */
+
+.ocr-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ocr-viewport {
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+  max-height: var(--ocr-view-h);
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: repeating-conic-gradient(#1a1d26 0 25%, #20242f 0 50%) 0 0 / 20px 20px;
+  overflow: hidden;
+}
+
+.ocr-viewport.is-full {
+  display: block;
+  overflow: auto;
+}
+
+.ocr-page {
+  position: relative;
+  max-width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ocr-viewport.is-full .ocr-page {
+  max-width: none;
+}
+
+.ocr-page img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+
+.ocr-page-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.ocr-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ocr-overlay.is-ready {
+  pointer-events: auto;
+  cursor: crosshair;
+  /* Swipe up and down to scroll the page; tap a line, or drag sideways to draw a box. */
+  touch-action: pan-y pinch-zoom;
+}
+
+.ocr-line {
+  fill: color-mix(in srgb, var(--accent) 9%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 70%, transparent);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  animation: ocr-line-in 0.45s ease both;
+  transition:
+    fill 0.12s,
+    stroke 0.12s;
+}
+
+.ocr-line.is-unsure {
+  fill: color-mix(in srgb, var(--warning) 14%, transparent);
+  stroke: var(--warning);
+  stroke-dasharray: 4 3;
+}
+
+.ocr-line.is-hover {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.ocr-line.is-active {
+  fill: color-mix(in srgb, var(--accent-2) 32%, transparent);
+  stroke: var(--accent-2);
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+
+@keyframes ocr-line-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.ocr-box {
+  fill: color-mix(in srgb, var(--accent-2) 10%, transparent);
+  stroke: var(--accent-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.ocr-working {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: rgba(10, 11, 16, 0.18);
+  pointer-events: none;
+}
+
+.ocr-scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--accent) 30%, transparent) 70%, color-mix(in srgb, var(--accent) 85%, transparent) 72%, transparent 73%) 0 0 / 100% 36% no-repeat;
+  animation: ocr-scan 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes ocr-scan {
+  from {
+    background-position: 0 -70%;
+  }
+  to {
+    background-position: 0 170%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocr-scan,
+  .ocr-line {
+    animation: none;
+  }
+  .ocr-scan {
+    display: none;
+  }
+}
+
+.ocr-working-label {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(10, 11, 16, 0.86);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.ocr-working-label .fl-spinner {
+  width: 14px;
+  height: 14px;
+}
+
+.ocr-pick {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(10, 11, 16, 0.88);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+.ocr-pick.is-below {
+  transform: translate(-100%, 8px);
+}
+
+.ocr-pick.is-above {
+  transform: translate(-100%, calc(-100% - 8px));
+}
+
+.ocr-pick.is-inside {
+  transform: translate(calc(-100% - 8px), calc(-100% - 8px));
+}
+
+.ocr-viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ocr-viewer-hint {
+  min-width: 0;
+  font-size: 12.5px;
+}
+
+.ocr-viewer-bar .fl-seg {
+  flex: none;
+  width: auto;
+}
+
+.ocr-viewer-bar .fl-seg-btn {
+  flex: none;
+  padding-inline: 12px;
+}
+
+.ocr-zoom-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ocr-zoom-label svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ocr-pager {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ocr-pager-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.ocr-pager .ocr-pager-select {
+  width: auto;
+  height: 30px;
+}
+
+.ocr-pager-read {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the text ---------- */
+
+.ocr-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ocr-text-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-height: 32px;
+}
+
+.ocr-text-stats {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ocr-unsure-note {
+  color: var(--warning);
+}
+
+.ocr-textarea {
+  width: 100%;
+  height: clamp(300px, calc(var(--ocr-view-h) - 60px), 900px);
+  min-height: 200px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  font: 14.5px/1.6 var(--font, system-ui, sans-serif);
+  tab-size: 6;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.12s;
+}
+
+.ocr-textarea:focus {
+  border-color: var(--accent);
+}
+
+.ocr-textarea::selection {
+  background: color-mix(in srgb, var(--accent-2) 45%, transparent);
+}
+
+.ocr-textarea[readonly] {
+  color: var(--text-dim);
+}
+
+.ocr-edited {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 12.5px;
+}
+
+.ocr-own-text {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.ocr-own-text > span {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ocr-own-text svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.ocr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ocr-actions > .fl-btn-primary {
+  min-width: 140px;
+}
+
+.ocr-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+@media (max-width: 520px) {
+  .ocr-actions > .fl-btn-primary {
+    max-width: none;
+    flex-basis: 100%;
+  }
+}
+
+/* ---------- password ---------- */
+
+.ocr-password {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+  margin: 18px auto;
+  text-align: center;
+}
+
+.ocr-password > svg {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+
+.ocr-password h2 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+}
+
+.ocr-password-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* ---------- settings and batches ---------- */
+
+.ocr-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px 22px;
+  align-items: start;
+}
+
+.ocr-settings .fl-field + .fl-field {
+  margin-top: 0;
+}
+
+.ocr-gpu {
+  padding-top: 22px;
+}
+
+@media (max-width: 900px) {
+  .ocr-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ocr-gpu {
+    padding-top: 0;
+  }
+}
+
+.ocr-batch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ocr-batch-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}

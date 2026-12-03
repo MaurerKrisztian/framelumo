@@ -35,6 +35,7 @@ export const BRAND_TOOLS: BrandTool[] = [
   { slug: 'background-remover', title: 'Background Remover', icon: 'favicon.svg' },
   { slug: 'object-remover', title: 'Object Remover', icon: 'favicon.svg' },
   { slug: 'image-upscaler', title: 'Image Upscaler', icon: 'favicon.svg' },
+  { slug: 'image-to-text', title: 'Image to Text', icon: 'favicon.svg' },
   { slug: 'image-compressor', title: 'Image Compressor', icon: 'favicon.svg' },
   { slug: 'zip', title: 'Zip & Unzip', icon: 'favicon.svg' },
 ];

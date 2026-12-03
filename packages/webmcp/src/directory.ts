@@ -137,6 +137,13 @@ export const DIRECTORY: DirectoryEntry[] = [
     tools: ['upscaler_upscale', 'upscaler_get_state'],
   },
   {
+    slug: 'image-to-text',
+    title: 'Image to Text (OCR)',
+    does: 'Reads the text in pictures, screenshots, photos of documents and scanned PDFs with AI on the device (PaddleOCR, 60+ languages), in reading order with columns and tables kept apart, and makes searchable PDFs.',
+    accepts: ['image', 'pdf'],
+    tools: ['ocr_read_text', 'ocr_make_searchable_pdf', 'ocr_get_state'],
+  },
+  {
     slug: 'zip',
     title: 'Zip & Unzip',
     does: 'Makes ZIP, 7Z, TAR.GZ, TAR.XZ, TAR.BZ2, TAR and GZ archives (ZIP and 7Z with AES-256 passwords) and opens ZIP, RAR, 7Z, TAR, GZ, XZ, BZ2, ZST, ISO, CAB and more.',

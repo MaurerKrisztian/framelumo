@@ -1,0 +1,57 @@
+{
+  "name": "@framelumo/image-to-text",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Image to text (OCR) that runs in the browser: copy the text out of pictures, screenshots, photos of documents and scanned PDFs, or make scans searchable. Nothing is uploaded.",
+  "type": "module",
+  "framelumo": {
+    "slug": "image-to-text",
+    "title": "Image to Text (OCR)",
+    "order": 58,
+    "category": "UtilitiesApplication",
+    "icon": "favicon.svg",
+    "description": "Copy the text out of screenshots, photos and scanned PDFs with AI that reads 60+ languages on your device. Get plain text, or a searchable PDF.",
+    "preview": "preview.svg",
+    "accent": [
+      "#34d399",
+      "#38bdf8"
+    ],
+    "tags": [
+      "On-device AI",
+      "Screenshots & scans",
+      "Searchable PDF",
+      "60+ languages",
+      "Batch"
+    ],
+    "budget": {
+      "initialKb": 125,
+      "totalMb": 34
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
+    "@framelumo/media": "workspace:*",
+    "@framelumo/ui": "workspace:*",
+    "@framelumo/webmcp": "workspace:*",
+    "lucide-react": "1.73.0",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

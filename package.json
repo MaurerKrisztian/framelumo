@@ -26,6 +26,7 @@
     "dev:zip": "pnpm --filter @framelumo/zip dev",
     "dev:vocal-remover": "pnpm --filter @framelumo/vocal-remover dev",
     "dev:image-upscaler": "pnpm --filter @framelumo/image-upscaler dev",
+    "dev:image-to-text": "pnpm --filter @framelumo/image-to-text dev",
     "dev:object-remover": "pnpm --filter @framelumo/object-remover dev",
     "dev:pdf": "pnpm --filter @framelumo/pdf dev",
     "build": "turbo run build && node scripts/assemble-site.mjs",

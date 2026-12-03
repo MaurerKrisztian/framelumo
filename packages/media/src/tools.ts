@@ -22,6 +22,7 @@ export type ToolSlug =
   | 'social-reframe'
   | 'vocal-remover'
   | 'image-upscaler'
+  | 'image-to-text'
   | 'object-remover'
   | 'zip'
   | 'video-tools'
@@ -83,6 +84,7 @@ export const TOOL_ACTIONS: ToolAction[] = [
   { id: 'background-remover', slug: 'background-remover', label: 'Remove the background', hint: 'Transparent PNG with on-device AI', accepts: ['image'], group: 'main' },
   { id: 'object-remover', slug: 'object-remover', label: 'Remove objects', hint: 'Paint over things and AI erases them', accepts: ['image'], group: 'main' },
   { id: 'image-upscaler', slug: 'image-upscaler', label: 'Upscale with AI', hint: 'Make it 2× or 4× bigger and sharper', accepts: ['image'], group: 'main' },
+  { id: 'image-to-text', slug: 'image-to-text', label: 'Copy the text (OCR)', hint: 'Read the text in it with on-device AI', accepts: ['image'], group: 'main' },
   { id: 'image-compressor', slug: 'image-compressor', label: 'Compress or convert', hint: 'JPG, PNG, WebP or AVIF, any size', accepts: ['image'], group: 'main' },
   { id: 'pdf/image-to-pdf', slug: 'pdf/image-to-pdf', label: 'Make a PDF', hint: 'Put pictures into one PDF document', accepts: ['image'], group: 'main' },
   { id: 'pdf/edit-pdf', slug: 'pdf/edit-pdf', label: 'Edit PDF', hint: 'Add text, images, shapes and drawings', accepts: ['pdf'], group: 'main' },
@@ -110,6 +112,7 @@ export const TOOL_ACTIONS: ToolAction[] = [
   { id: 'pdf/redact-pdf', slug: 'pdf/redact-pdf', label: 'Redact', hint: 'Black out text for good', accepts: ['pdf'], group: 'quick' },
   { id: 'pdf/unlock-pdf', slug: 'pdf/unlock-pdf', label: 'Remove the password', hint: 'Save a copy without a password', accepts: ['pdf'], group: 'quick' },
   { id: 'pdf/pdf-to-text', slug: 'pdf/pdf-to-text', label: 'Get the text', hint: 'Copy or save the text as .txt', accepts: ['pdf'], group: 'quick' },
+  { id: 'image-to-text:pdf', slug: 'image-to-text', label: 'Read a scan (OCR)', hint: 'Copy its text, make it searchable', accepts: ['pdf'], group: 'quick' },
   { id: 'pdf/pdf-metadata', slug: 'pdf/pdf-metadata', label: 'Edit title and author', hint: 'Document properties', accepts: ['pdf'], group: 'quick' },
 ];
 
@@ -164,6 +167,7 @@ export const TOOL_TITLES: Record<string, string> = {
   'social-reframe': 'Social Reframe',
   'vocal-remover': 'Vocal Remover',
   'image-upscaler': 'Image Upscaler',
+  'image-to-text': 'Image to Text',
   'object-remover': 'Object Remover',
   zip: 'Zip & Unzip',
   'video-tools/rotate-video': 'Rotate & Flip',
