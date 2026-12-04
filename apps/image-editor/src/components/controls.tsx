@@ -14,6 +14,7 @@ export function Slider({
   format,
   hint,
   disabled,
+  accent,
 }: {
   label: ReactNode;
   value: number;
@@ -25,6 +26,8 @@ export function Slider({
   format?: (v: number) => string;
   hint?: string;
   disabled?: boolean;
+  /** Colour of the filled track (e.g. the colour range a mixer slider changes). */
+  accent?: string;
 }) {
   const id = useId();
   const bipolar = min < 0 && max > 0;
@@ -33,7 +36,7 @@ export function Slider({
   const to = bipolar ? Math.max(pct(0), pct(value)) : pct(value);
   const shown = format ? format(value) : `${value > 0 && bipolar ? '+' : ''}${Math.round(value * 100) / 100}`;
   return (
-    <div className={`ie-slider${disabled ? ' is-disabled' : ''}`} title={hint}>
+    <div className={`ie-slider${disabled ? ' is-disabled' : ''}`} title={hint} style={accent ? ({ '--accent': accent } as CSSProperties) : undefined}>
       <label htmlFor={id} className="ie-slider-label" onDoubleClick={onReset} title={onReset ? `${hint ? `${hint}. ` : ''}Double-click to reset` : hint}>
         <span>{label}</span>
         <span className={`ie-slider-value${value !== 0 && bipolar ? ' is-changed' : ''}`}>{shown}</span>

@@ -76,6 +76,24 @@ test('background remover cuts the subject out of a photo', async ({ page }) => {
   expect(img.transparent).toBeLessThan(0.9);
 });
 
+test('image editor finds the subject with AI and removes the background', async ({ page }) => {
+  await openTool(page, 'image-editor/');
+  await chooseFiles(dropZone(page), [{ name: 'ball.png', mimeType: 'image/png', buffer: await ballPhoto(page) }]);
+  await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Masks' }).click();
+  await page.getByRole('button', { name: /^Remove background/ }).click();
+  await expect(page.getByRole('button', { name: /^Put the background back/ })).toBeVisible({ timeout: 8 * 60_000 });
+
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  const exporter = page.getByRole('dialog', { name: 'Export' });
+  await exporter.getByRole('radiogroup', { name: 'Format' }).getByRole('radio', { name: 'PNG' }).click();
+  const file = await download(page, () => exporter.getByRole('button', { name: 'Download' }).click());
+  await test.info().attach('cutout.png', { body: file.data, contentType: 'image/png' });
+  const img = await inspectImage(page, file.data);
+  expect([img.width, img.height]).toEqual([640, 480]);
+  expect(img.transparent).toBeGreaterThan(0.5);
+  expect(img.transparent).toBeLessThan(0.9);
+});
+
 test('text to speech reads text aloud with an on-device voice', async ({ page }) => {
   const file = await speak(page, 'Hello from the Framelumo test suite. This sentence was spoken by an AI voice.');
   expect(file.name).toMatch(/\.mp3$/);

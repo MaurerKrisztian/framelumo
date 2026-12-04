@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { chooseFiles, dialog, download, dropZone, expect, openTool, test } from '../support/test';
 import { fixture, imageType, inspectImage } from '../support/media';
 import type { Page } from '@playwright/test';
@@ -63,4 +64,39 @@ test('makes a graphic on a blank canvas with text, undo and a resized JPG export
   // A white canvas with black lettering: mostly white, but clearly some dark pixels.
   expect(img.luma).toBeGreaterThan(0.8);
   expect(img.dark).toBeGreaterThan(0.005);
+});
+
+test('darkens around the middle of a photo with a mask, adds a tone curve and picks the edit up after a reload', async ({ page }) => {
+  await chooseFiles(dropZone(page), fixture('photo.png'));
+  await expect(page.locator('.ie-dims')).toHaveText('640 × 480');
+
+  // "Spotlight": a radial mask that darkens everything outside an oval in the middle.
+  await tool(page, 'Masks').click();
+  await page.getByRole('button', { name: /^Spotlight/ }).click();
+  await expect(page.getByRole('list', { name: 'Masks' }).getByRole('listitem')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  const exporter = dialog(page, 'Export');
+  await exporter.getByRole('radiogroup', { name: 'Format' }).getByRole('radio', { name: 'PNG' }).click();
+  const file = await download(page, () => exporter.getByRole('button', { name: 'Download' }).click());
+  await exporter.getByRole('button', { name: 'Close' }).click();
+  const before = await inspectImage(page, await readFile(fixture('photo.png')));
+  const after = await inspectImage(page, file.data);
+  expect([after.width, after.height]).toEqual([640, 480]);
+  // Darker around the middle only: clearly darker overall, but not black.
+  expect(after.luma).toBeLessThan(before.luma - 0.03);
+  expect(after.luma).toBeGreaterThan(before.luma * 0.5);
+
+  await tool(page, 'Adjust').click();
+  await page.getByRole('radiogroup', { name: 'Adjustments' }).getByRole('radio', { name: 'Curve' }).click();
+  await page.getByRole('button', { name: 'Strong contrast' }).click();
+
+  // Saved in the browser as you work: a reload offers to continue.
+  await expect(page.locator('.ie-save')).toHaveText('Saved');
+  await page.reload();
+  await page.getByRole('button', { name: /^Continue editing photo\.png/ }).click();
+  await expect(page.locator('.ie-dims')).toHaveText('640 × 480');
+  await expect(page.getByRole('radiogroup', { name: 'Adjustments' }).getByRole('radio', { name: 'Curve •' })).toBeVisible();
+  await tool(page, 'Masks').click();
+  await expect(page.getByRole('list', { name: 'Masks' }).getByRole('listitem')).toHaveCount(1);
 });

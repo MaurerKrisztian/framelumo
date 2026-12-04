@@ -2,14 +2,14 @@
   "name": "@framelumo/image-editor",
   "private": true,
   "version": "1.0.0",
-  "description": "A fast photo editor and design canvas that runs in the browser: crop, straighten, light and colour adjustments on the GPU, filters, text, shapes, drawing, stickers, blur and pixelate, layers, and export to PNG, JPG, WebP or AVIF.",
+  "description": "A fast photo editor and design canvas that runs in the browser: crop, straighten, light and colour adjustments, tone curve and colour mixer on the GPU, filters, masks for local edits (brush, gradients, AI subject and background), background blur and removal, text, shapes, drawing, stickers, blur and pixelate, layers, and export to PNG, JPG, WebP or AVIF.",
   "type": "module",
   "framelumo": {
     "slug": "image-editor",
     "title": "Image Editor",
     "order": 15,
     "icon": "favicon.svg",
-    "description": "Crop and straighten, fix light and colour, add filters, text, shapes, drawings and stickers, blur faces or plates, then export a PNG, JPG, WebP or AVIF. Fast on your GPU, nothing uploaded.",
+    "description": "Crop and straighten, fix light and colour with curves and a colour mixer, edit just the subject or the sky with masks, blur or remove the background, add text, drawings and stickers, then export a PNG, JPG, WebP or AVIF. Fast on your GPU, nothing uploaded.",
     "preview": "preview.svg",
     "accent": [
       "#f59e0b",
@@ -17,6 +17,8 @@
     ],
     "tags": [
       "GPU adjustments",
+      "Masks",
+      "Remove background",
       "Filters",
       "Text & stickers",
       "Draw",
@@ -25,7 +27,7 @@
     ],
     "budget": {
       "initialKb": 160,
-      "totalMb": 10
+      "totalMb": 38
     }
   },
   "scripts": {
@@ -51,9 +53,11 @@
     "@framelumo/media": "workspace:*",
     "@framelumo/ui": "workspace:*",
     "@framelumo/webmcp": "workspace:*",
+    "@huggingface/transformers": "4.3.2",
     "@jsquash/avif": "2.1.1",
     "@jsquash/webp": "1.5.0",
     "lucide-react": "1.73.0",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
     "perfect-freehand": "1.2.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

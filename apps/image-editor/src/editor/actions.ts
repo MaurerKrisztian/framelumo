@@ -52,7 +52,7 @@ export async function decodeImage(file: Blob & { name?: string }): Promise<{ bit
 /** Opens a picture for editing (replacing the current one). */
 export async function openImage(file: File): Promise<{ scaled: boolean }> {
   const { bitmap, scaled } = await decodeImage(file);
-  const id = addAsset(bitmap);
+  const id = addAsset(bitmap, file);
   loadDoc(newDoc(id, bitmap.width, bitmap.height), file.name || 'image');
   return { scaled };
 }
@@ -123,7 +123,7 @@ export async function addImageLayer(file: Blob & { name?: string }, opts: { at?:
   const w = opts.width ?? bitmap.width * fit;
   const h = (w / bitmap.width) * bitmap.height;
   const [x, y] = opts.at ?? center(doc);
-  const layer: ImageLayer = { id: newLayerId(), type: 'image', name: (file.name ?? 'Picture').replace(/\.[^.]+$/, '').slice(0, 40) || 'Picture', asset: addAsset(bitmap), x, y, w, h, rotation: 0, opacity: 1 };
+  const layer: ImageLayer = { id: newLayerId(), type: 'image', name: (file.name ?? 'Picture').replace(/\.[^.]+$/, '').slice(0, 40) || 'Picture', asset: addAsset(bitmap, file), x, y, w, h, rotation: 0, opacity: 1 };
   addLayer(layer);
   return layer;
 }

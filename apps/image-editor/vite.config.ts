@@ -7,8 +7,8 @@ export default defineConfig({
   base: './',
   plugins: [
     react(),
-    // Fonts and the AVIF/WebP encoders are cached when first used, not up front.
-    offlineServiceWorker({ cachePrefix: 'framelumo-image-editor', onDemand: /avif_enc|webp_enc|encode\.worker|\.woff2$/, extra: ['favicon.svg', 'manifest.webmanifest'], shareTarget: true }),
+    // Fonts, the AVIF/WebP encoders and the subject AI are cached when first used, not up front.
+    offlineServiceWorker({ cachePrefix: 'framelumo-image-editor', onDemand: /avif_enc|webp_enc|encode\.worker|segment\.worker|ort-wasm|\.woff2$/, extra: ['favicon.svg', 'manifest.webmanifest'], shareTarget: true }),
   ],
   resolve: { dedupe: ['react', 'react-dom'] },
   // The codecs locate their .wasm files relative to their own modules, which pre-bundling would break.

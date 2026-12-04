@@ -14,7 +14,7 @@ makes, the next one can open.
 | [Video Editor](https://framelumo.com/video-editor/) | Multi-track editor: cut, trim, text, transitions, keyframes, auto captions, export MP4/WebM/GIF |
 | [Audio Editor](https://framelumo.com/audio-editor/) | Cut, trim, fade and join audio, record a voice-over, waveform and spectrogram views, effects you hear while you tweak them (EQ, compressor, reverb, echo, AI noise reduction, speed, pitch); MP3/WAV/M4A/OGG/FLAC |
 | [Music Mixer](https://framelumo.com/music-mixer/) | Mix songs into one seamless track: tempo, beats and key detected, smooth song order, beat-matched transitions (blend, bass swap, filter, echo out), even loudness; mixes of any length to MP3/WAV/M4A/OGG/FLAC with a tracklist and CUE sheet |
-| [Image Editor](https://framelumo.com/image-editor/) | Crop, straighten, GPU light & colour adjustments, 24 filters, auto-enhance, text, shapes, drawing, stickers, blur/pixelate, layers; PNG/JPG/WebP/AVIF |
+| [Image Editor](https://framelumo.com/image-editor/) | Crop, straighten, GPU light & colour adjustments, tone curve, colour mixer, 24 filters, auto-enhance; masks (brush, radial, linear, AI subject/background) with background blur and removal; text, shapes, drawing, stickers, blur/pixelate, layers; saved as you work; PNG/JPG/WebP/AVIF |
 | [Text to Speech](https://framelumo.com/text-to-speech/) | Natural AI voices on your device (Kokoro, Supertonic): voice-overs, dialogues with a voice per speaker, subtitles to a timed voice-over |
 | [Screen Recorder](https://framelumo.com/screen-recorder/) | Screen, window, tab or an area, with a camera bubble and mic + system audio, no time limit |
 | [Video Compressor & Converter](https://framelumo.com/video-compressor/) | Hit any size limit (Discord's 20 MB…), convert between MP4, WebM, MOV, MKV, GIF, MP3 |
@@ -201,7 +201,7 @@ passwords, form values).
 | --- | --- |
 | `home` | Every tool and quick tool is listed; every page starts without errors or outside requests |
 | `video-editor` | Import a clip, trim it with the keyboard, export MP4 |
-| `image-editor` | Crop 1:1 + B&W filter → PNG; blank canvas + text + undo → resized JPG |
+| `image-editor` | Crop 1:1 + B&W filter → PNG; blank canvas + text + undo → resized JPG; radial mask darkens the export, tone curve, the edit reopening after a reload |
 | `audio-editor` | Cut/undo/redo/fade → MP3; shorter pauses → WAV; volume, echo, normalize, noise reduction, speed, pitch, tones checked in the saved audio; M4A/OGG; joining files; copy/paste; recording; a tone at the right row of the spectrogram |
 | `video-compressor` | Fit Discord's 20 MB (H.264/AAC MP4); convert to WebM (VP9/Opus) |
 | `video-tools` | Media info, remove audio, rotate, 2× speed, merge two clips, extract frames |
@@ -215,7 +215,7 @@ passwords, form values).
 | `pdf` | Open files on the hub, merge them, compress the result via "Continue with"; split into a ZIP; turn and delete pages; compress photos; pictures → PDF → JPGs; add text; sign; fill in a form; password on and off; page numbers; watermark; redact emails; save the text; change title and author |
 | `my-files` | Save to My files, find it on the home page, open it in another tool; "Open in…" hand-off |
 | `gpu` | A software WebGPU adapter isn't taken for a graphics card; the no-GPU notice and the Linux flags hint |
-| `ai` (opt-in) | Background removal, text to speech, speech to subtitles with Whisper, reading the text in a picture (OCR) and making it a searchable PDF |
+| `ai` (opt-in) | Background removal (and in the Image Editor), text to speech, speech to subtitles with Whisper, reading the text in a picture (OCR) and making it a searchable PDF |
 
 ```bash
 pnpm test:e2e                                                # build the site, then run every test

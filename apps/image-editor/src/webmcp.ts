@@ -7,13 +7,32 @@
  */
 import { defineTool, imageResult, jsonResult, ToolError, type AnyTool } from '@framelumo/webmcp';
 import { addImageLayer, addSticker, addText, autoEnhance, newCanvas } from './editor/actions';
+import { createMask, MASK_LOOKS, QUICK_FIXES, removeBackground, runQuickFix, toSource, type NewMaskKind } from './editor/mask-actions';
 import {
   ADJUST_DEFAULTS,
   ADJUST_KEYS,
   ADJUST_SPECS,
   addLayer,
   arrangeLayer,
+  cleanCurve,
+  CURVE_PRESETS,
   cropToAspect,
+  isIdentityCurve,
+  isNeutralMix,
+  LOCAL_DEFAULTS,
+  LOCAL_KEYS,
+  LOCAL_SPECS,
+  MIX_BANDS,
+  removeMask,
+  setCurves,
+  setCutout,
+  setMix,
+  updateMask,
+  type ColorMix,
+  type CurveChannel,
+  type CurvePoint,
+  type LocalAdjust,
+  type Mask,
   flip,
   getState,
   imageSize,
@@ -39,7 +58,7 @@ import {
 import { exportImage, editedName, FORMAT_INFO, type ExportFormat } from './editor/export';
 import { FILTER_MAP, FILTERS } from './editor/filters';
 import { FONTS, fontInfo, loadFontsFor } from './editor/fonts';
-import { constrainRect, largestRect, roundRect } from './editor/geometry';
+import { apply, constrainRect, DEG, imageToSource, largestRect, roundRect, sourceToImage } from './editor/geometry';
 import { layerBox } from './editor/layers';
 import { toolUnit } from './editor/options';
 import { previewBlob } from './editor/render';
@@ -77,6 +96,54 @@ function describeLayer(doc: Doc, l: Layer) {
   }
 }
 
+/** Mask rotation as seen ↔ stored in source space (mirroring reverses the direction). */
+function maskFrame(doc: Doc): { angle: number; mirrored: boolean } {
+  const m = imageToSource(doc.srcW, doc.srcH, doc.geometry);
+  return { angle: Math.atan2(m[1], m[0]) / DEG, mirrored: m[0] * m[3] - m[1] * m[2] < 0 };
+}
+
+const changedLocal = (a: LocalAdjust) => Object.fromEntries(LOCAL_KEYS.filter((k) => a[k]).map((k) => [k, a[k]]));
+
+function describeMask(doc: Doc, m: Mask) {
+  const toImg = sourceToImage(doc.srcW, doc.srcH, doc.geometry);
+  const c = doc.geometry.crop;
+  const pt = (x: number, y: number) => {
+    const [ix, iy] = apply(toImg, x, y);
+    return [r1(ix - c.x), r1(iy - c.y)];
+  };
+  const base = { id: m.id, name: m.name, adjustments: changedLocal(m.adjust), ...(m.hidden ? { hidden: true } : {}), ...(m.strokes.length ? { brush_strokes: m.strokes.length } : {}) };
+  switch (m.kind) {
+    case 'subject':
+      return { ...base, kind: m.invert ? 'background' : 'subject' };
+    case 'radial': {
+      const f = maskFrame(doc);
+      const [x, y] = pt(m.x, m.y);
+      return { ...base, kind: 'radial', x, y, width: r1(m.rx * 2), height: r1(m.ry * 2), rotation: r1((f.mirrored ? f.angle - m.rotation : m.rotation - f.angle) % 360), feather: m.feather, affects: m.invert ? 'outside' : 'inside' };
+    }
+    case 'linear': {
+      const [x0, y0] = pt(m.x0, m.y0);
+      const [x1, y1] = pt(m.x1, m.y1);
+      return { ...base, kind: 'linear', from: [x0, y0], to: [x1, y1], ...(m.invert ? { inverted: true } : {}) };
+    }
+    default:
+      return { ...base, kind: 'brush', ...(m.invert ? { inverted: true } : {}) };
+  }
+}
+
+const CURVE_CHANNELS: Record<string, CurveChannel> = { rgb: 'rgb', red: 'r', green: 'g', blue: 'b' };
+
+function describeColour(doc: Doc) {
+  const curves = Object.fromEntries(Object.entries(CURVE_CHANNELS).filter(([, ch]) => !isIdentityCurve(doc.curves[ch])).map(([name, ch]) => [name, doc.curves[ch]]));
+  const mix: Record<string, Record<string, number>> = {};
+  if (!isNeutralMix(doc.mix))
+    MIX_BANDS.forEach((b, i) => {
+      const v = { hue: doc.mix.hue[i], saturation: doc.mix.sat[i], luminance: doc.mix.lum[i] };
+      const set = Object.fromEntries(Object.entries(v).filter(([, n]) => n));
+      if (Object.keys(set).length) mix[b.id] = set;
+    });
+  return { curves, mix };
+}
+
 function describeState() {
   const s = getState();
   const doc = s.doc;
@@ -98,6 +165,10 @@ function describeState() {
     export_size: out,
     adjustments: changed,
     filter: doc.filter.id === 'none' ? null : { filter: doc.filter.id, strength: Math.round(doc.filter.amount * 100) },
+    tone_curve: describeColour(doc).curves,
+    color_mixer: describeColour(doc).mix,
+    masks: doc.masks.map((m) => describeMask(doc, m)),
+    background_removed: !!doc.cutout,
     layers: doc.layers.map((l) => describeLayer(doc, l)),
     selected_layer: s.selected,
     can_undo: s.past.length > 0,
@@ -124,6 +195,41 @@ const xy = (what: string) => ({
 });
 
 const ADJUST_PROPS = Object.fromEntries(ADJUST_SPECS.map((s) => [s.key, { type: 'number', minimum: s.min, maximum: s.max, description: `${s.label} (${s.min} to ${s.max}, 0 = unchanged)${s.hint ? `: ${s.hint}` : ''}.` }]));
+
+const LOCAL_PROPS = Object.fromEntries(LOCAL_SPECS.map((s) => [s.key, { type: 'number', minimum: s.min, maximum: s.max, description: `${s.label} here only (${s.min} to ${s.max})${s.hint ? `: ${s.hint}` : ''}.` }]));
+const MIX_PROP = { type: 'object', description: 'Colour → value (−100…100).', properties: Object.fromEntries(MIX_BANDS.map((b) => [b.id, { type: 'number', minimum: -100, maximum: 100 }])), additionalProperties: false };
+
+const pickLocal = (a: Record<string, unknown>): Partial<LocalAdjust> => Object.fromEntries(LOCAL_KEYS.filter((k) => typeof a[k] === 'number').map((k) => [k, a[k] as number]));
+
+/** The shape fields of an agent's mask request, in source space. */
+function shapePatch(doc: Doc, m: Mask, a: { x?: number; y?: number; width?: number; height?: number; rotation?: number; feather?: number; outside?: boolean; from?: [number, number]; to?: [number, number] }): Partial<Mask> {
+  const c = doc.geometry.crop;
+  const src = (x: number, y: number) => toSource(doc, c.x + x, c.y + y);
+  if (m.kind === 'radial') {
+    const patch: Record<string, number | boolean> = {};
+    if (a.x !== undefined || a.y !== undefined) {
+      const cur = describeMask(doc, m) as { x: number; y: number };
+      const [x, y] = src(a.x ?? cur.x, a.y ?? cur.y);
+      Object.assign(patch, { x, y });
+    }
+    if (a.width) patch.rx = a.width / 2;
+    if (a.height) patch.ry = a.height / 2;
+    if (a.rotation !== undefined) {
+      const f = maskFrame(doc);
+      patch.rotation = f.mirrored ? f.angle - a.rotation : f.angle + a.rotation;
+    }
+    if (a.feather !== undefined) patch.feather = a.feather;
+    if (a.outside !== undefined) patch.invert = a.outside;
+    return patch as Partial<Mask>;
+  }
+  if (m.kind === 'linear') {
+    const patch: Record<string, number> = {};
+    if (a.from) [patch.x0, patch.y0] = src(a.from[0], a.from[1]);
+    if (a.to) [patch.x1, patch.y1] = src(a.to[0], a.to[1]);
+    return patch as Partial<Mask>;
+  }
+  return {};
+}
 
 export function editorTools({ openFile }: { openFile: (f: File) => Promise<void> }): AnyTool[] {
   return [
@@ -164,7 +270,7 @@ export function editorTools({ openFile }: { openFile: (f: File) => Promise<void>
     defineTool({
       name: 'editor_get_state',
       title: 'Describe the edit',
-      description: 'Describes what is open in the image editor: picture size, crop, rotation, export size, adjustments, filter and every layer (with ids for editor_update_layer). Call editor_preview to see it.',
+      description: 'Describes what is open in the image editor: picture size, crop, rotation, export size, adjustments, filter, tone curve, colour mixer, masks (ids for editor_update_mask) and every layer (ids for editor_update_layer). Call editor_preview to see it.',
       inputSchema: { type: 'object', properties: {} },
       annotations: { readOnlyHint: true },
       execute: () => jsonResult(describeState()),
@@ -524,6 +630,184 @@ export function editorTools({ openFile }: { openFile: (f: File) => Promise<void>
         if (!doc.layers.some((l) => l.id === id)) throw new ToolError(`There is no layer "${id}".`);
         removeLayer(id);
         return 'Deleted.';
+      },
+    }),
+    defineTool<{ kind?: NewMaskKind; fix?: string; name?: string; x?: number; y?: number; width?: number; height?: number; rotation?: number; feather?: number; outside?: boolean; from?: [number, number]; to?: [number, number]; invert?: boolean; look?: string } & Partial<LocalAdjust>>({
+      name: 'editor_add_mask',
+      title: 'Edit part of the picture',
+      description:
+        'Adds a mask: adjustments that apply to one part of the picture only. kind "subject" or "background" finds the main subject with AI on this device (the first time downloads a model); "radial" is an oval that fades out (x, y centre, width, height, rotation, feather 0–100, outside to affect everything but the oval); "linear" is a graduated filter, full effect at "from" fading to none at "to" (points in picture pixels; e.g. from the top edge to the horizon for a sky). Or give "fix", a one-click recipe: ' +
+        QUICK_FIXES.map((f) => `${f.id} (${f.label})`).join(', ') +
+        '. Then give adjustments (−100…100, blur 0–100 for a portrait-lens blur) or a look: ' +
+        MASK_LOOKS.map((l) => l.id).join(', ') +
+        '.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['subject', 'background', 'radial', 'linear'] },
+          fix: { type: 'string', enum: QUICK_FIXES.map((f) => f.id) },
+          name: { type: 'string' },
+          ...xy('oval'),
+          width: { type: 'number', minimum: 1, description: 'Radial: width of the oval in pixels.' },
+          height: { type: 'number', minimum: 1, description: 'Radial: height of the oval in pixels.' },
+          rotation: { type: 'number', minimum: -180, maximum: 180, description: 'Radial: degrees clockwise.' },
+          feather: { type: 'number', minimum: 0, maximum: 100, description: 'Radial: how soft the edge is (default 60).' },
+          outside: { type: 'boolean', description: 'Radial: affect everything outside the oval (a vignette or spotlight).' },
+          from: { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2, description: 'Linear: [x, y] with the full effect.' },
+          to: { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2, description: 'Linear: [x, y] where the effect has faded out.' },
+          invert: { type: 'boolean', description: 'Affect the opposite area.' },
+          look: { type: 'string', enum: MASK_LOOKS.map((l) => l.id) },
+          ...LOCAL_PROPS,
+        },
+      },
+      execute: async (a) => {
+        let doc = needDoc();
+        const fix = a.fix ? QUICK_FIXES.find((f) => f.id === a.fix) : null;
+        if (a.fix && !fix) throw new ToolError(`Unknown fix "${a.fix}".`);
+        const kind = fix?.kind ?? a.kind;
+        if (!kind) throw new ToolError('Give a kind (subject, background, radial or linear) or a fix.');
+        const adjust: Partial<LocalAdjust> = { ...fix?.adjust, ...MASK_LOOKS.find((l) => l.id === a.look)?.adjust, ...pickLocal(a) };
+        let mask: Mask;
+        try {
+          mask = fix ? await runQuickFix({ ...fix, adjust }) : await createMask(kind, { name: a.name, adjust, invert: a.invert });
+        } catch (e) {
+          throw new ToolError((e as Error).message);
+        }
+        doc = getState().doc!;
+        const shape = shapePatch(doc, mask, a);
+        if (Object.keys(shape).length) updateMask(mask.id, shape as Partial<Mask>);
+        doc = getState().doc!;
+        return jsonResult({ mask: describeMask(doc, doc.masks.find((m) => m.id === mask.id)!) }, 'Mask added. Use editor_preview to look at it, editor_update_mask to change it.');
+      },
+    }),
+    defineTool<{ id: string; name?: string; hidden?: boolean; invert?: boolean; reset?: boolean; look?: string; x?: number; y?: number; width?: number; height?: number; rotation?: number; feather?: number; outside?: boolean; from?: [number, number]; to?: [number, number] } & Partial<LocalAdjust>>({
+      name: 'editor_update_mask',
+      title: 'Change a mask',
+      description: 'Changes a mask by id (see masks in editor_get_state): its adjustments (only those given change; reset sets the others to 0), a look, visibility, invert, and the shape of radial and linear masks (same fields as editor_add_mask).',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', minLength: 1 },
+          name: { type: 'string' },
+          hidden: { type: 'boolean' },
+          invert: { type: 'boolean', description: 'true flips the area it affects (subject ↔ background, inside ↔ outside).' },
+          reset: { type: 'boolean' },
+          look: { type: 'string', enum: MASK_LOOKS.map((l) => l.id) },
+          ...xy('oval'),
+          width: { type: 'number', minimum: 1 },
+          height: { type: 'number', minimum: 1 },
+          rotation: { type: 'number', minimum: -180, maximum: 180 },
+          feather: { type: 'number', minimum: 0, maximum: 100 },
+          outside: { type: 'boolean' },
+          from: { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2 },
+          to: { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2 },
+          ...LOCAL_PROPS,
+        },
+        required: ['id'],
+      },
+      execute: (a) => {
+        const doc = needDoc();
+        const m = doc.masks.find((x) => x.id === a.id);
+        if (!m) throw new ToolError(`There is no mask "${a.id}". Masks: ${doc.masks.map((x) => x.id).join(', ') || 'none'}.`);
+        const adjust = { ...(a.reset ? LOCAL_DEFAULTS : m.adjust), ...MASK_LOOKS.find((l) => l.id === a.look)?.adjust, ...pickLocal(a) };
+        const patch: Record<string, unknown> = { adjust, ...shapePatch(doc, m, a) };
+        if (a.name !== undefined) patch.name = a.name;
+        if (a.hidden !== undefined) patch.hidden = a.hidden;
+        if (a.invert) patch.invert = !m.invert;
+        updateMask(m.id, patch as Partial<Mask>);
+        const now = getState().doc!;
+        return jsonResult({ mask: describeMask(now, now.masks.find((x) => x.id === m.id)!) }, 'Updated.');
+      },
+    }),
+    defineTool<{ id: string }>({
+      name: 'editor_delete_mask',
+      title: 'Delete a mask',
+      description: 'Removes a mask and its adjustments (editor_undo brings it back).',
+      inputSchema: { type: 'object', properties: { id: { type: 'string', minLength: 1 } }, required: ['id'] },
+      execute: ({ id }) => {
+        const doc = needDoc();
+        if (!doc.masks.some((m) => m.id === id)) throw new ToolError(`There is no mask "${id}".`);
+        removeMask(id);
+        return 'Deleted.';
+      },
+    }),
+    defineTool<{ restore?: boolean }>({
+      name: 'editor_remove_background',
+      title: 'Remove the background',
+      description: 'Keeps only the main subject (found with AI on this device) and makes the background transparent; export as PNG or WebP to keep the transparency. restore puts the background back.',
+      inputSchema: { type: 'object', properties: { restore: { type: 'boolean' } } },
+      execute: async ({ restore }) => {
+        const doc = needDoc();
+        if (restore) {
+          if (doc.cutout) setCutout(null);
+          return 'The background is back.';
+        }
+        try {
+          await removeBackground();
+        } catch (e) {
+          throw new ToolError((e as Error).message);
+        }
+        return 'Background removed. Export as PNG or WebP to keep it transparent.';
+      },
+    }),
+    defineTool<{ channel?: string; preset?: string; points?: CurvePoint[]; reset?: boolean }>({
+      name: 'editor_tone_curve',
+      title: 'Tone curve',
+      description:
+        'Sets the tone curve of the whole picture (rgb) or of one colour channel: points [input, output] in 0–255, e.g. [[0,0],[64,48],[192,208],[255,255]] adds contrast; lifting [0,0] to [0,30] fades the blacks. Or a preset: ' +
+        CURVE_PRESETS.map((p) => `${p.id} (${p.label})`).join(', ') +
+        '. reset makes every channel straight again.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          channel: { type: 'string', enum: Object.keys(CURVE_CHANNELS), description: 'Default rgb.' },
+          preset: { type: 'string', enum: CURVE_PRESETS.map((p) => p.id) },
+          points: { type: 'array', items: { type: 'array', items: { type: 'number', minimum: 0, maximum: 255 }, minItems: 2, maxItems: 2 }, minItems: 2, maxItems: 14 },
+          reset: { type: 'boolean' },
+        },
+      },
+      execute: ({ channel = 'rgb', preset, points, reset }) => {
+        const doc = needDoc();
+        const ch = CURVE_CHANNELS[channel];
+        if (!ch) throw new ToolError(`Unknown channel "${channel}".`);
+        const base = reset ? { rgb: CURVE_PRESETS[0].points, r: CURVE_PRESETS[0].points, g: CURVE_PRESETS[0].points, b: CURVE_PRESETS[0].points } : doc.curves;
+        const pts = points ?? CURVE_PRESETS.find((p) => p.id === preset)?.points;
+        if (preset && !pts) throw new ToolError(`Unknown preset "${preset}".`);
+        setCurves(pts ? { ...base, [ch]: cleanCurve(pts) } : base);
+        return jsonResult({ tone_curve: describeColour(getState().doc!).curves });
+      },
+    }),
+    defineTool<{ hue?: Record<string, number>; saturation?: Record<string, number>; luminance?: Record<string, number>; reset?: boolean }>({
+      name: 'editor_color_mixer',
+      title: 'Colour mixer',
+      description:
+        'Changes one colour range at a time (' +
+        MIX_BANDS.map((b) => b.id).join(', ') +
+        '): hue shifts it towards its neighbours, saturation makes it richer or greyer, luminance lighter or darker. Values −100…100 by colour, e.g. {"saturation": {"blue": 30}, "luminance": {"blue": -25}} for a deeper sky, {"hue": {"green": -40}} for warmer foliage. Only the given ranges change, unless reset.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          hue: MIX_PROP,
+          saturation: MIX_PROP,
+          luminance: MIX_PROP,
+          reset: { type: 'boolean' },
+        },
+      },
+      execute: (a) => {
+        const doc = needDoc();
+        const mix: ColorMix = a.reset ? { hue: Array(8).fill(0), sat: Array(8).fill(0), lum: Array(8).fill(0) } : { hue: [...doc.mix.hue], sat: [...doc.mix.sat], lum: [...doc.mix.lum] };
+        const put = (into: number[], values?: Record<string, number>) => {
+          for (const [band, v] of Object.entries(values ?? {})) {
+            const i = MIX_BANDS.findIndex((b) => b.id === band);
+            if (i < 0) throw new ToolError(`Unknown colour "${band}". Colours: ${MIX_BANDS.map((b) => b.id).join(', ')}.`);
+            into[i] = Math.round(Math.max(-100, Math.min(100, v)));
+          }
+        };
+        put(mix.hue, a.hue);
+        put(mix.sat, a.saturation);
+        put(mix.lum, a.luminance);
+        setMix(mix);
+        return jsonResult({ color_mixer: describeColour(getState().doc!).mix });
       },
     }),
     defineTool<{ steps?: number }>({
