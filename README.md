@@ -29,7 +29,7 @@ makes, the next one can open.
 | [Image Upscaler](https://framelumo.com/image-upscaler/) | 2× or 4× with Real-ESRGAN on your device, before/after compare, batch + ZIP |
 | [Image to Text (OCR)](https://framelumo.com/image-to-text/) | Copy the text out of screenshots, photos and scanned PDFs with PaddleOCR on your device, 60+ languages, in reading order; searchable PDFs |
 | [Zip & Unzip](https://framelumo.com/zip/) | Make ZIP, 7Z, TAR.GZ (AES-256 passwords, folders, huge files); open ZIP, RAR, 7Z, TAR, XZ, ZST, ISO… |
-| [Quick video tools](https://framelumo.com/video-tools/) | Rotate & flip, remove audio, change speed, merge, extract frames, media info |
+| [Quick video tools](https://framelumo.com/video-tools/) | Stabilize shaky videos, rotate & flip, remove audio, change speed, merge, extract frames, media info |
 | [PDF Tools](https://framelumo.com/pdf/) | 20 PDF tools in one place: merge, split, organize, compress, edit (text, pictures, shapes, highlights), sign, fill in forms, redact, crop, page numbers, watermarks, protect/unlock, PDF ↔ JPG/PNG, PDF to text |
 
 ## Why tools that run in the browser?
@@ -204,7 +204,7 @@ passwords, form values).
 | `image-editor` | Crop 1:1 + B&W filter → PNG; blank canvas + text + undo → resized JPG |
 | `audio-editor` | Cut/undo/redo/fade → MP3; shorter pauses → WAV; volume, echo, normalize, noise reduction, speed, pitch, tones checked in the saved audio; M4A/OGG; joining files; copy/paste; recording; a tone at the right row of the spectrogram |
 | `video-compressor` | Fit Discord's 20 MB (H.264/AAC MP4); convert to WebM (VP9/Opus) |
-| `video-tools` | Media info, remove audio, rotate, 2× speed, merge two clips, extract frames |
+| `video-tools` | Media info, remove audio, rotate, 2× speed, merge two clips, extract frames, stabilize a shaky clip (shake removed, size and sound kept) |
 | `audio-cleaner` | Noise removal + -16 LUFS, with the voice still in time; shortening a long pause |
 | `music-visualizer` | Tempo detection (120 BPM), MP4 render |
 | `music-mixer` | Tempo detection of three songs, ordering by tempo, playback, beat-matched MP3 export with tracklist and CUE sheet; a transition edit and undo; the mix reopening after a reload, its songs found again by name and size |

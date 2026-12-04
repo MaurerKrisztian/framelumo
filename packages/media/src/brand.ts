@@ -42,6 +42,7 @@ export const BRAND_TOOLS: BrandTool[] = [
 
 /** The quick video tools (pages of the `video-tools` app). */
 export const BRAND_QUICK_TOOLS: BrandTool[] = [
+  { slug: 'video-tools/stabilize-video', title: 'Stabilize', icon: '../icons/stabilize-video.svg' },
   { slug: 'video-tools/rotate-video', title: 'Rotate & Flip', icon: '../icons/rotate-video.svg' },
   { slug: 'video-tools/mute-video', title: 'Remove Audio', icon: '../icons/mute-video.svg' },
   { slug: 'video-tools/change-video-speed', title: 'Change Speed', icon: '../icons/change-video-speed.svg' },

@@ -1,6 +1,6 @@
 import list from './pages.json';
 
-export type PageId = 'rotate-video' | 'mute-video' | 'change-video-speed' | 'merge-videos' | 'extract-frames' | 'media-info';
+export type PageId = 'stabilize-video' | 'rotate-video' | 'mute-video' | 'change-video-speed' | 'merge-videos' | 'extract-frames' | 'media-info';
 
 export interface PageInfo {
   path: PageId;

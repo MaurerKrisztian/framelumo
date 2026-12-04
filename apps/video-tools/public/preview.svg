@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Six small video tools: rotate, remove audio, change speed, merge, extract frames and media info">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Seven small video tools: stabilize, rotate, remove audio, change speed, merge, extract frames and media info">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#1f130f"/>
@@ -7,11 +7,12 @@
   </defs>
   <rect width="480" height="300" fill="url(#bg)"/>
   <g font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="650" fill="#e5e7eb">
-    <image href="icons/rotate-video.svg" x="42" y="52" width="56" height="56"/><text x="70" y="132" text-anchor="middle">Rotate</text>
-    <image href="icons/mute-video.svg" x="212" y="52" width="56" height="56"/><text x="240" y="132" text-anchor="middle">Mute</text>
-    <image href="icons/change-video-speed.svg" x="382" y="52" width="56" height="56"/><text x="410" y="132" text-anchor="middle">Speed</text>
-    <image href="icons/merge-videos.svg" x="42" y="170" width="56" height="56"/><text x="70" y="250" text-anchor="middle">Merge</text>
+    <image href="icons/stabilize-video.svg" x="32" y="52" width="56" height="56"/><text x="60" y="132" text-anchor="middle">Stabilize</text>
+    <image href="icons/rotate-video.svg" x="152" y="52" width="56" height="56"/><text x="180" y="132" text-anchor="middle">Rotate</text>
+    <image href="icons/mute-video.svg" x="272" y="52" width="56" height="56"/><text x="300" y="132" text-anchor="middle">Mute</text>
+    <image href="icons/change-video-speed.svg" x="392" y="52" width="56" height="56"/><text x="420" y="132" text-anchor="middle">Speed</text>
+    <image href="icons/merge-videos.svg" x="92" y="170" width="56" height="56"/><text x="120" y="250" text-anchor="middle">Merge</text>
     <image href="icons/extract-frames.svg" x="212" y="170" width="56" height="56"/><text x="240" y="250" text-anchor="middle">Frames</text>
-    <image href="icons/media-info.svg" x="382" y="170" width="56" height="56"/><text x="410" y="250" text-anchor="middle">Media info</text>
+    <image href="icons/media-info.svg" x="332" y="170" width="56" height="56"/><text x="360" y="250" text-anchor="middle">Media info</text>
   </g>
 </svg>

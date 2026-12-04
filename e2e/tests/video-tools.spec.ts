@@ -91,3 +91,27 @@ test('extract frames saves evenly spaced stills as a ZIP', async ({ page }) => {
   expect(entries).toHaveLength(12);
   for (const e of entries) expect(e.name).toMatch(/^clip-.*\.jpg$/);
 });
+
+test('stabilize takes the shake out and keeps the size and the sound', async ({ page }) => {
+  await open(page, 'stabilize-video', ['shaky.mp4']);
+  // The camera movement is measured on its own; then the page says how much shake is gone.
+  const shake = page.locator('.vt-stab-stats > div').first().locator('strong');
+  await expect(shake).toHaveText(/^−\d+%$/, { timeout: 60_000 });
+  const smooth = (await shake.textContent())!;
+  expect(Number(smooth.replace(/\D/g, ''))).toBeGreaterThanOrEqual(90);
+  await expect(page.getByLabel(/^Stabilized preview/)).toBeVisible();
+
+  // Settings apply at once, without measuring again.
+  const camera = page.getByRole('radiogroup', { name: 'Camera' });
+  await camera.getByRole('radio', { name: 'Locked' }).click();
+  await expect(shake).not.toHaveText(smooth);
+  await camera.getByRole('radio', { name: 'Smooth' }).click();
+  await expect(shake).toHaveText(smooth);
+
+  await page.getByRole('button', { name: 'Save stabilized video' }).click();
+  const out = await result(page);
+  expect(out.name).toBe('shaky-stabilized.mp4');
+  expect(out.media.video).toMatchObject({ codec: 'avc', width: 640, height: 360, rotation: 0 });
+  expect(out.media.duration).toBeCloseTo(3, 1);
+  expect(out.media.audio?.codec).toBe('aac');
+});

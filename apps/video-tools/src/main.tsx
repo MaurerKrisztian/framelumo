@@ -10,6 +10,7 @@ import type { PageId } from './pages';
 // its own, so each page only downloads the code it needs.
 const PAGES: Record<PageId | 'hub', () => Promise<{ default: ComponentType }>> = {
   hub: () => import('./hub/Hub'),
+  'stabilize-video': () => import('./tools/Stabilize'),
   'rotate-video': () => import('./tools/Rotate'),
   'mute-video': () => import('./tools/Mute'),
   'change-video-speed': () => import('./tools/Speed'),

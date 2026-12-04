@@ -46,6 +46,27 @@ ffmpeg(
   join(out, 'black.mp4'),
 );
 
+// A shaky handheld-style clip for the stabilizer, 640×360 @ 30 fps, 3 s: a detailed still (a corner
+// of the Mandelbrot set) filmed by a "camera" that pans slowly while it wobbles and rolls.
+{
+  const work = mkdtempSync(join(tmpdir(), 'framelumo-shaky-'));
+  const still = join(work, 'scene.png');
+  ffmpeg(
+    '-f', 'lavfi', '-i', 'mandelbrot=size=1280x720:rate=1:start_x=-0.7436447860:start_y=0.1318252536:start_scale=0.0006:end_scale=0.0006:end_pts=1:maxiter=300,gblur=sigma=1.2',
+    '-frames:v', '1', still,
+  );
+  ffmpeg(
+    '-loop', '1', '-framerate', '30', '-i', still,
+    '-f', 'lavfi', '-i', 'sine=frequency=520:duration=3:sample_rate=48000',
+    '-t', '3',
+    '-vf', "rotate=a='0.010*sin(2*PI*t*2.7)+0.005*sin(2*PI*t*5.3)':c=black,crop=960:540:x='150+26*sin(2*PI*t*2.3)+11*sin(2*PI*t*6.1)+30*t':y='90+19*sin(2*PI*t*3.1)+8*sin(2*PI*t*7.9)',scale=640:360,format=yuv420p",
+    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30', '-g', '30',
+    '-c:a', 'aac', '-b:a', '64k', '-ac', '2', '-shortest', '-movflags', '+faststart',
+    join(out, 'shaky.mp4'),
+  );
+  rmSync(work, { recursive: true, force: true });
+}
+
 // Colourful pictures: a big high-quality JPEG (worth compressing) and a small PNG.
 ffmpeg('-f', 'lavfi', '-i', 'testsrc2=size=1280x960', '-frames:v', '1', '-q:v', '1', join(out, 'photo.jpg'));
 ffmpeg('-f', 'lavfi', '-i', 'testsrc2=size=640x480', '-frames:v', '1', join(out, 'photo.png'));
@@ -70,6 +91,6 @@ copyFileSync(join(out, 'captions.srt'), join(work, 'docs', 'captions.srt'));
 execFileSync('tar', ['-cJf', join(out, 'docs.tar.xz'), 'docs'], { cwd: work });
 rmSync(work, { recursive: true, force: true });
 
-for (const f of ['clip.mp4', 'clip.webm', 'black.mp4', 'photo.jpg', 'photo.png', 'captions.srt', 'secret.7z', 'docs.tar.xz', 'solid.rar']) {
+for (const f of ['clip.mp4', 'clip.webm', 'black.mp4', 'shaky.mp4', 'photo.jpg', 'photo.png', 'captions.srt', 'secret.7z', 'docs.tar.xz', 'solid.rar']) {
   console.log(`${f.padEnd(14)} ${(statSync(join(out, f)).size / 1024).toFixed(1)} kB`);
 }

@@ -26,6 +26,7 @@ export type ToolSlug =
   | 'object-remover'
   | 'zip'
   | 'video-tools'
+  | 'video-tools/stabilize-video'
   | 'video-tools/rotate-video'
   | 'video-tools/mute-video'
   | 'video-tools/change-video-speed'
@@ -97,6 +98,7 @@ export const TOOL_ACTIONS: ToolAction[] = [
   { id: 'pdf/pdf-to-image', slug: 'pdf/pdf-to-image', label: 'Convert to images', hint: 'Every page as a JPG or PNG', accepts: ['pdf'], group: 'main' },
   { id: 'pdf/protect-pdf', slug: 'pdf/protect-pdf', label: 'Protect with a password', hint: 'Lock it with AES-256 encryption', accepts: ['pdf'], group: 'main' },
   { id: 'zip', slug: 'zip', label: 'Put in a ZIP', hint: 'One file to send, with a password if you like', accepts: ['video', 'audio', 'image', 'pdf'], group: 'main' },
+  { id: 'video-tools/stabilize-video', slug: 'video-tools/stabilize-video', label: 'Stabilize', hint: 'Take the shake out', accepts: ['video'], group: 'quick' },
   { id: 'video-tools/rotate-video', slug: 'video-tools/rotate-video', label: 'Rotate or flip', hint: 'Fix sideways phone videos', accepts: ['video'], group: 'quick' },
   { id: 'video-tools/change-video-speed', slug: 'video-tools/change-video-speed', label: 'Change speed', hint: 'Slow motion or time-lapse', accepts: ['video'], group: 'quick' },
   { id: 'video-tools/mute-video', slug: 'video-tools/mute-video', label: 'Remove sound', hint: 'Mute without re-encoding', accepts: ['video'], group: 'quick' },
@@ -170,6 +172,7 @@ export const TOOL_TITLES: Record<string, string> = {
   'image-to-text': 'Image to Text',
   'object-remover': 'Object Remover',
   zip: 'Zip & Unzip',
+  'video-tools/stabilize-video': 'Stabilize Video',
   'video-tools/rotate-video': 'Rotate & Flip',
   'video-tools/mute-video': 'Remove Audio',
   'video-tools/change-video-speed': 'Change Speed',

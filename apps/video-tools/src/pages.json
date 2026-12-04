@@ -1,5 +1,11 @@
 [
   {
+    "path": "stabilize-video",
+    "title": "Stabilize Video",
+    "short": "Stabilize",
+    "description": "Take the shake out of handheld, walking and action-camera videos. Pans you meant to make stay; zooms in only as much as needed."
+  },
+  {
     "path": "rotate-video",
     "title": "Rotate & Flip Video",
     "short": "Rotate & flip",

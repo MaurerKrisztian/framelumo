@@ -2,20 +2,21 @@
   "name": "@framelumo/video-tools",
   "private": true,
   "version": "1.0.0",
-  "description": "Small single-purpose video tools that run in the browser: rotate and flip, remove audio, change speed, merge clips, extract frames and inspect files.",
+  "description": "Small single-purpose video tools that run in the browser: stabilize shaky footage, rotate and flip, remove audio, change speed, merge clips, extract frames and inspect files.",
   "type": "module",
   "framelumo": {
     "slug": "video-tools",
     "title": "Quick Video Tools",
     "order": 70,
     "icon": "favicon.svg",
-    "description": "Small tools for everyday fixes: rotate and flip, remove audio, change speed, merge clips, extract frames and look inside files.",
+    "description": "Small tools for everyday fixes: stabilize, rotate, mute, change speed, merge clips, extract frames and look inside files.",
     "preview": "preview.svg",
     "accent": [
       "#fb923c",
       "#f472b6"
     ],
     "tags": [
+      "Stabilize",
       "Rotate",
       "Mute",
       "Speed",
@@ -24,6 +25,17 @@
       "Media info"
     ],
     "pages": [
+      {
+        "path": "stabilize-video",
+        "title": "Stabilize Video",
+        "description": "Take the shake out of handheld, walking and action-camera videos. Pans you meant to make stay, and the picture is zoomed in only as much as needed.",
+        "icon": "icons/stabilize-video.svg",
+        "tags": [
+          "Smooth or locked",
+          "Least zoom",
+          "Live preview"
+        ]
+      },
       {
         "path": "rotate-video",
         "title": "Rotate & Flip Video",
@@ -100,7 +112,8 @@
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
   },
   "dependencies": {
     "@framelumo/media": "workspace:*",
@@ -116,6 +129,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "typescript": "5.9.3",
-    "vite": "8.3.8"
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
   }
 }
