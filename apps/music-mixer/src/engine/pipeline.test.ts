@@ -73,5 +73,6 @@ describe('streaming a mix from files', () => {
     }
     expect(max).toBeLessThan(1e-6);
     await Promise.all(Object.values(files).map((s) => s.close()));
-  });
+    // Renders two 40-second songs; CI machines need more than the default 5 s.
+  }, 30_000);
 });

@@ -63,7 +63,8 @@ describe('live features', () => {
         expect(m.precision).toBeGreaterThan(0.9);
         expect(Math.abs(r.bpm - 150)).toBeLessThan(1);
         expect(r.drops).toBeGreaterThanOrEqual(1);
-    });
+        // Analyses a 38-second track frame by frame; CI machines need more than the default 5 s.
+    }, 30_000);
 
     it('follows note onsets when there is no kick drum (piano)', () => {
         const s = synthPiano({ bpm: 100, bars: 12, pitch: 2 });
