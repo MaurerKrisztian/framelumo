@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -41,7 +41,7 @@ import {
   Type,
   Wand2,
 } from 'lucide-react';
-import { Button, Segmented, Select } from '@framelumo/ui';
+import { Button, Segmented, Select, usePersistentState } from '@framelumo/ui';
 import {
   ADJUST_DEFAULTS,
   ADJUST_SPECS,
@@ -52,6 +52,8 @@ import {
   flip,
   imageSize,
   isNeutral,
+  isNeutralCurves,
+  isNeutralMix,
   removeLayer,
   resetGeometry,
   rotate90,
@@ -78,6 +80,10 @@ import { toolUnit, type ToolOptions } from '../editor/options';
 import { renderBase } from '../editor/render';
 import { ColorPicker, Section, Slider, TileGroup } from './controls';
 import { TEXT_PRESETS, type TextStyle } from '../editor/text-styles';
+
+/** The tone curve and colour mixer load when their tab is first opened. */
+const CurvePanel = lazy(() => import('./ColorPanels').then((m) => ({ default: m.CurvePanel })));
+const MixerPanel = lazy(() => import('./ColorPanels').then((m) => ({ default: m.MixerPanel })));
 
 type SetOptions = (fn: (o: ToolOptions) => ToolOptions) => void;
 
@@ -181,12 +187,39 @@ export function CropPanel({ doc, options, setOptions }: { doc: Doc; options: Too
 // Adjust
 // ---------------------------------------------------------------------------
 
+type AdjustTab = 'basic' | 'curve' | 'mixer';
+const isAdjustTab = (v: unknown): v is AdjustTab => v === 'basic' || v === 'curve' || v === 'mixer';
+
 export function AdjustPanel({ doc, onAuto, autoBusy }: { doc: Doc; onAuto: () => void; autoBusy: boolean }) {
   const groups = useMemo(() => {
     const map = new Map<string, AdjustSpec[]>();
     for (const s of ADJUST_SPECS) map.set(s.group, [...(map.get(s.group) ?? []), s]);
     return [...map.entries()];
   }, []);
+  const [tab, setTab] = usePersistentState<AdjustTab>('framelumo.editor.adjust-tab', 'basic', isAdjustTab);
+  const mark = (label: string, on: boolean) => (on ? `${label} •` : label);
+  return (
+    <>
+      <Segmented<AdjustTab>
+        label="Adjustments"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'basic', label: mark('Basic', !isNeutral(doc.adjust)) },
+          { value: 'curve', label: mark('Curve', !isNeutralCurves(doc.curves)) },
+          { value: 'mixer', label: mark('Mixer', !isNeutralMix(doc.mix)) },
+        ]}
+      />
+      <Suspense fallback={null}>
+        {tab === 'curve' && <CurvePanel doc={doc} />}
+        {tab === 'mixer' && <MixerPanel doc={doc} />}
+      </Suspense>
+      {tab === 'basic' && <BasicAdjust doc={doc} onAuto={onAuto} autoBusy={autoBusy} groups={groups} />}
+    </>
+  );
+}
+
+function BasicAdjust({ doc, onAuto, autoBusy, groups }: { doc: Doc; onAuto: () => void; autoBusy: boolean; groups: [string, AdjustSpec[]][] }) {
   return (
     <>
       <div className="ie-auto-row">

@@ -23,8 +23,20 @@ export interface RedactOptions {
   strength: number;
 }
 
+export interface MaskBrushOptions {
+  /** 2–400, relative to the picture (see `toolUnit`). */
+  size: number;
+  /** 0 = hard edge, 100 = very soft. */
+  softness: number;
+  /** 5–100: how much one stroke paints. */
+  flow: number;
+}
+
 export interface ToolOptions {
   brush: BrushOptions;
+  maskBrush: MaskBrushOptions;
+  /** Always tint the selected mask's area (otherwise only while it has no adjustments yet). */
+  maskOverlay: boolean;
   shape: ShapeOptions;
   redact: RedactOptions;
   /** Crop aspect ratio (w/h), or null for free. */
@@ -33,6 +45,8 @@ export interface ToolOptions {
 
 export const DEFAULT_OPTIONS: ToolOptions = {
   brush: { kind: 'pen', color: '#ff3b5c', size: 12, opacity: 1 },
+  maskBrush: { size: 90, softness: 60, flow: 100 },
+  maskOverlay: false,
   shape: { kind: 'rect', fill: null, stroke: '#ffd60a', strokeWidth: 8 },
   redact: { mode: 'pixelate', shape: 'rect', strength: 50 },
   cropAspect: null,

@@ -181,11 +181,12 @@ export function ExportDialog({ open, onClose, doc, name, onExported }: { open: b
             )}
           </div>
         </Field>
-        {(!info.alpha || doc.blank) && (
+        {(!info.alpha || doc.blank || !!doc.cutout) && (
           <Field label={info.alpha ? 'Background' : 'Background (JPG has no transparency)'}>
             <ColorPicker label="Background" value={info.alpha ? background : (background ?? '#ffffff')} allowNone={info.alpha} onChange={setBackground} />
           </Field>
         )}
+        {doc.cutout && !info.alpha && <p className="ie-note">The background is removed: pick PNG or WebP to keep it transparent.</p>}
         <div className="ie-estimate fl-num">
           {prefs.format === 'avif' ? 'AVIF takes a few seconds to save; the size shows when it is done.' : estimate === 'busy' ? 'Estimating size…' : estimate ? <>About {formatBytes(estimate.size)}</> : null}
         </div>
